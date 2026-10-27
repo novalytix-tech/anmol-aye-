@@ -27,8 +27,8 @@ export const Footer: React.FC = () => {
           
           {/* Column 1: Brand & Doctor Info (4 cols) */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="flex items-center gap-3">
-              <EyeLogo variant="light" className="w-9 h-9" />
+            <div className="flex items-center gap-3.5">
+              <EyeLogo variant="light" className="w-12 h-12 shadow-md" />
               <div>
                 <span className="font-display font-bold text-lg text-white block leading-tight">
                   {CLINIC_INFO.name}

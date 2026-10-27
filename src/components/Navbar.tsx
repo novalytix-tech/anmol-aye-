@@ -53,7 +53,7 @@ export const Navbar: React.FC = () => {
             href="#hero" 
             className="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-teal rounded-lg p-1"
           >
-            <EyeLogo className="w-9 h-9 sm:w-10 sm:h-10 transition-transform group-hover:scale-105" />
+            <EyeLogo className="w-11 h-11 sm:w-12 sm:h-12 transition-transform group-hover:scale-105 drop-shadow-sm" />
             <div>
               <span className="font-display font-bold text-lg sm:text-xl text-navy tracking-tight block leading-tight">
                 {CLINIC_INFO.name}
