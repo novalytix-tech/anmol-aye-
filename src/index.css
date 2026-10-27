@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-navy: #142B46;
+  --color-teal: #126B68;
+  --color-teal-hover: #0D5553;
+  --color-ivory: #FAF8F3;
+  --color-gold: #C49A52;
+  --color-charcoal: #292F36;
+  --color-steel: #65768A;
+  --color-surface: #E9EFF2;
+  --color-ink: #17232F;
+}
+
+/* Custom Base Tweaks */
+html {
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  color: var(--color-ink);
+  background-color: var(--color-ivory);
+  overflow-x: hidden;
+}
+
+/* Glassmorphism System - Disciplined & Realistic */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 16px 36px rgba(20, 43, 70, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+@supports not (backdrop-filter: blur(10px)) {
+  .glass-panel {
+    background: #ffffff;
+    box-shadow: 0 12px 28px rgba(20, 43, 70, 0.12);
+  }
+}
+
+.glass-dark {
+  background: rgba(20, 43, 70, 0.72);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 40px rgba(10, 24, 40, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+@supports not (backdrop-filter: blur(10px)) {
+  .glass-dark {
+    background: #142B46;
+  }
+}
+
+.glass-teal {
+  background: rgba(18, 107, 104, 0.82);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 20px 40px rgba(13, 85, 83, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Editorial Utilities */
+.text-balance {
+  text-wrap: balance;
+}
+
+.text-pretty {
+  text-wrap: pretty;
+}
+
+/* Subtle gold highlight borders */
+.border-gold-subtle {
+  border-color: rgba(196, 154, 82, 0.28);
+}
+
+/* Smooth Focus Outlines */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #126B68;
+  outline-offset: 2px;
+}
+
+/* Accessibility: Prefers Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
