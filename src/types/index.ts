@@ -24,3 +24,4 @@ export interface AppointmentFormData {
   additionalMessage?: string;
   consent: boolean;
 }
+

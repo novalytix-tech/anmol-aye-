@@ -1,5 +1,6 @@
 import React from 'react';
 import { EyeLogo } from './common/EyeLogo';
+import { WhatsAppIcon } from './common/WhatsAppIcon';
 import { CLINIC_INFO, SERVICES_DATA } from '../data/clinicData';
 import { Phone, MapPin, Clock, ShieldCheck } from 'lucide-react';
 
@@ -108,6 +109,20 @@ export const Footer: React.FC = () => {
                 </a>
                 <a href={`tel:${CLINIC_INFO.phones[1].raw}`} className="hover:text-white block mt-0.5">
                   {CLINIC_INFO.phones[1].number}
+                </a>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5">
+              <WhatsAppIcon variant="brand" className="w-4 h-4 shrink-0 mt-0.5" />
+              <div>
+                <a 
+                  href={`https://wa.me/${CLINIC_INFO.whatsappNumber}?text=${encodeURIComponent("Hello Anmol Eye Clinic, I would like to inquire about an appointment.")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-emerald-400 text-steel-subtle transition-colors block"
+                >
+                  WhatsApp: +91 94540 77294
                 </a>
               </div>
             </div>

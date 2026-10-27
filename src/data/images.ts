@@ -35,3 +35,4 @@ export const IMAGES = {
     caption: "Dedicated patient consultation"
   }
 };
+

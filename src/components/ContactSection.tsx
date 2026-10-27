@@ -1,13 +1,13 @@
 import React from 'react';
 import { CLINIC_INFO } from '../data/clinicData';
 import { SectionHeader } from './common/SectionHeader';
+import { WhatsAppIcon } from './common/WhatsAppIcon';
 import { 
   MapPin, 
   Phone, 
   Clock, 
-  MessageCircle, 
   Navigation, 
-  ExternalLink,
+  ExternalLink, 
   Building2
 } from 'lucide-react';
 
@@ -114,16 +114,16 @@ export const ContactSection: React.FC = () => {
                     ))}
                   </div>
 
-                  {/* Direct WhatsApp Channel */}
+                  {/* Direct WhatsApp Channel with Original Logo */}
                   <div className="mt-4 pt-4 border-t border-warm-border/60">
                     <a
                       href={whatsappInquiryUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors text-xs font-semibold"
+                      className="w-full flex items-center justify-center gap-2.5 p-3 rounded-xl bg-white hover:bg-emerald-50 text-navy border border-emerald-300 hover:border-[#25D366] transition-all text-xs font-semibold shadow-subtle group"
                     >
-                      <MessageCircle className="w-4 h-4 text-emerald-600" />
-                      <span>Inquire via WhatsApp (+91 94540 77294)</span>
+                      <WhatsAppIcon variant="brand" className="w-5 h-5 shrink-0" />
+                      <span className="group-hover:text-emerald-800 transition-colors">Inquire via WhatsApp (+91 94540 77294)</span>
                     </a>
                   </div>
                 </div>

@@ -226,3 +226,4 @@ export const PATIENT_GUIDELINES = {
   ],
   emergencyWarning: "EMERGENCY NOTICE: If you experience sudden, painless loss of vision in one or both eyes, severe acute eye pain accompanied by nausea, flashes of light, or a sudden shower of dark floating spots (like a curtain falling across your vision), please visit an emergency eye hospital immediately rather than waiting for an elective outpatient consultation."
 };
+

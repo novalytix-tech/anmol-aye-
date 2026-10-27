@@ -60,3 +60,4 @@ export const EyeLogo: React.FC<EyeLogoProps> = ({
     </div>
   );
 };
+

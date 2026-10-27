@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CLINIC_INFO, SERVICES_DATA } from '../data/clinicData';
 import { AppointmentFormData } from '../types';
+import { WhatsAppIcon } from './common/WhatsAppIcon';
 import { 
   Calendar, 
   Clock, 
@@ -8,7 +9,6 @@ import {
   User, 
   CheckCircle, 
   AlertCircle, 
-  ExternalLink,
   ShieldCheck,
   Send,
   RotateCcw
@@ -465,16 +465,16 @@ export const AppointmentSection: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Quick WhatsApp Action Button */}
+                  {/* Quick WhatsApp Action Button with Original Logo */}
                   {submittedData && (
                     <div className="space-y-3">
                       <a
                         href={getWhatsAppLink(submittedData)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-all shadow-sm"
+                        className="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-semibold text-sm transition-all shadow-md active:scale-[0.99] group"
                       >
-                        <ExternalLink className="w-4 h-4" />
+                        <WhatsAppIcon variant="brand" className="w-5 h-5 shrink-0 shadow-sm" />
                         <span>Send Details to Clinic WhatsApp (+91 94540 77294)</span>
                       </a>
 
