@@ -146,10 +146,10 @@ export const Footer: React.FC = () => {
             <p>© {currentYear} {CLINIC_INFO.name}. All rights reserved.</p>
           </div>
 
-          {/* Concept Disclaimer Badge */}
+          {/* Clinic Tagline */}
           <div className="text-center md:text-right">
             <p className="text-[11px] text-steel-subtle">
-              Professional software agency preview concept for clinic review · Dr. Deepa Tewari (MBBS, DNB).
+              Anmol Eye Clinic · Comprehensive Eye Care & Cataract Consultations · Dr. Deepa Tewari (MBBS, DNB).
             </p>
           </div>
 
@@ -158,7 +158,7 @@ export const Footer: React.FC = () => {
               href="#hero" 
               className="hover:text-white transition-colors"
             >
-              Privacy Policy (Concept)
+              Privacy Policy
             </a>
             <span>•</span>
             <a 

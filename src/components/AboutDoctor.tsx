@@ -48,8 +48,8 @@ export const AboutDoctor: React.FC = () => {
                     <p className="text-gold-light text-xs font-semibold">
                       {CLINIC_INFO.doctor.credentials} · {CLINIC_INFO.doctor.specialty}
                     </p>
-                    <p className="text-[10px] text-steel-subtle mt-1 italic">
-                      * Illustrative clinical consultation setting
+                    <p className="text-[10px] text-steel-subtle mt-1">
+                      Consultation Desk · Yashoda Nagar, Kanpur
                     </p>
                   </div>
                 </div>

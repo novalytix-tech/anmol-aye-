@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { EyeLogo } from './common/EyeLogo';
+import { WhatsAppIcon } from './common/WhatsAppIcon';
 import { CLINIC_INFO } from '../data/clinicData';
-import { Phone, Calendar, Menu, X } from 'lucide-react';
+import { Phone, Calendar, Menu, X, ChevronRight } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -9,19 +10,33 @@ export const Navbar: React.FC = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > 15);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Lock body scroll when mobile menu is open
+  // Handle escape key to close menu
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
+
+  // Lock body scroll cleanly
   useEffect(() => {
     if (mobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
+      document.body.classList.add('overflow-hidden');
     } else {
-      document.body.style.overflow = '';
+      document.body.classList.remove('overflow-hidden');
     }
+    return () => {
+      document.body.classList.remove('overflow-hidden');
+    };
   }, [mobileMenuOpen]);
 
   const navLinks = [
@@ -29,134 +44,218 @@ export const Navbar: React.FC = () => {
     { label: "About Doctor", href: "#about-doctor" },
     { label: "Eye Care Services", href: "#services" },
     { label: "Patient Guide", href: "#patient-guide" },
+    { label: "Symptom Checklist", href: "#vision-checklist" },
     { label: "Location & Timings", href: "#location" },
     { label: "FAQs", href: "#faqs" },
   ];
 
-  const handleLinkClick = () => {
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    e.preventDefault();
     setMobileMenuOpen(false);
+    document.body.classList.remove('overflow-hidden');
+
+    const targetId = href.replace('#', '');
+    const element = document.getElementById(targetId);
+
+    if (element) {
+      setTimeout(() => {
+        const navHeight = 75;
+        const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({
+          top: Math.max(0, elementPosition - navHeight),
+          behavior: 'smooth'
+        });
+      }, 60);
+    }
   };
 
+  const whatsappInquiryUrl = `https://wa.me/${CLINIC_INFO.whatsappNumber}?text=${encodeURIComponent(
+    "Hello Anmol Eye Clinic, I would like to inquire about an eye appointment with Dr. Deepa Tewari."
+  )}`;
+
   return (
-    <header 
-      className={`sticky top-0 z-40 transition-all duration-300 ${
-        isScrolled 
-          ? 'bg-warm-ivory/95 backdrop-blur-md shadow-sm border-b border-warm-border/80 py-3' 
-          : 'bg-warm-ivory/80 backdrop-blur-sm border-b border-warm-border/40 py-4'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          
-          {/* Brand Logo & Title */}
-          <a 
-            href="#hero" 
-            className="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-teal rounded-lg p-1"
-          >
-            <EyeLogo className="w-11 h-11 sm:w-12 sm:h-12 transition-transform group-hover:scale-105 drop-shadow-sm" />
-            <div>
-              <span className="font-display font-bold text-lg sm:text-xl text-navy tracking-tight block leading-tight">
-                {CLINIC_INFO.name}
-              </span>
-              <span className="text-[11px] sm:text-xs text-steel tracking-wide block font-medium">
-                Yashoda Nagar · Kanpur
-              </span>
-            </div>
-          </a>
-
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-7" aria-label="Main Navigation">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-charcoal-muted hover:text-teal transition-colors py-1 relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-teal hover:after:w-full after:transition-all"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-
-          {/* Desktop Actions */}
-          <div className="hidden sm:flex items-center gap-3">
-            <a
-              href={`tel:${CLINIC_INFO.phones[0].raw}`}
-              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-navy hover:text-teal transition-colors rounded-lg border border-steel/30 hover:border-teal/50 hover:bg-white/60"
-              title="Call Clinic"
+    <>
+      <header 
+        className={`sticky top-0 z-40 transition-all duration-300 ${
+          isScrolled 
+            ? 'bg-warm-ivory/95 backdrop-blur-md shadow-sm border-b border-warm-border/80 py-2.5' 
+            : 'bg-warm-ivory/90 backdrop-blur-sm border-b border-warm-border/40 py-3.5'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
+            
+            {/* Brand Logo & Title */}
+            <a 
+              href="#hero" 
+              onClick={(e) => handleNavClick(e, '#hero')}
+              className="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-teal rounded-lg p-1"
             >
-              <Phone className="w-3.5 h-3.5 text-teal" />
-              <span>{CLINIC_INFO.phones[0].number}</span>
+              <EyeLogo className="w-11 h-11 sm:w-12 sm:h-12 transition-transform group-hover:scale-105 drop-shadow-sm" />
+              <div>
+                <span className="font-display font-bold text-lg sm:text-xl text-navy tracking-tight block leading-tight">
+                  {CLINIC_INFO.name}
+                </span>
+                <span className="text-[11px] sm:text-xs text-steel tracking-wide block font-medium">
+                  Yashoda Nagar · Kanpur
+                </span>
+              </div>
             </a>
 
-            <a
-              href="#appointment"
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-teal hover:bg-teal-hover transition-all rounded-lg shadow-sm hover:shadow active:scale-[0.99]"
-            >
-              <Calendar className="w-3.5 h-3.5" />
-              <span>Book Appointment</span>
-            </a>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-lg text-charcoal hover:text-teal hover:bg-warm-border/50 focus:outline-none focus:ring-2 focus:ring-teal"
-            aria-expanded={mobileMenuOpen}
-            aria-label="Toggle navigation menu"
-          >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Drawer Navigation */}
-      {mobileMenuOpen && (
-        <div 
-          className="lg:hidden fixed inset-x-0 top-[65px] bottom-0 bg-warm-ivory/98 backdrop-blur-lg border-t border-warm-border p-6 flex flex-col justify-between overflow-y-auto animate-in fade-in slide-in-from-top-4 duration-200 z-50"
-        >
-          <div className="space-y-4">
-            <nav className="flex flex-col space-y-1" aria-label="Mobile Navigation">
-              {navLinks.map((link) => (
+            {/* Desktop Navigation Links */}
+            <nav className="hidden lg:flex items-center gap-7" aria-label="Main Navigation">
+              {navLinks.slice(0, 6).map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
-                  onClick={handleLinkClick}
-                  className="px-4 py-3 text-base font-semibold text-navy hover:bg-white hover:text-teal rounded-lg transition-colors border-b border-warm-border/40"
+                  onClick={(e) => handleNavClick(e, link.href)}
+                  className="text-sm font-medium text-charcoal-muted hover:text-teal transition-colors py-1 relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-teal hover:after:w-full after:transition-all"
                 >
                   {link.label}
                 </a>
               ))}
             </nav>
 
-            <div className="pt-4 space-y-3">
-              <a
-                href="#appointment"
-                onClick={handleLinkClick}
-                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 text-sm font-semibold text-white bg-teal hover:bg-teal-hover rounded-xl shadow-sm text-center"
-              >
-                <Calendar className="w-4 h-4" />
-                <span>Request an Appointment</span>
-              </a>
-
+            {/* Desktop Actions */}
+            <div className="hidden sm:flex items-center gap-3">
               <a
                 href={`tel:${CLINIC_INFO.phones[0].raw}`}
-                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 text-sm font-semibold text-navy bg-white border border-steel/30 rounded-xl"
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-navy hover:text-teal transition-colors rounded-lg border border-steel/30 hover:border-teal/50 hover:bg-white/60"
+                title="Call Clinic"
               >
-                <Phone className="w-4 h-4 text-teal" />
-                <span>Call {CLINIC_INFO.phones[0].number}</span>
+                <Phone className="w-3.5 h-3.5 text-teal" />
+                <span>{CLINIC_INFO.phones[0].number}</span>
+              </a>
+
+              <a
+                href="#appointment"
+                onClick={(e) => handleNavClick(e, '#appointment')}
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-teal hover:bg-teal-hover transition-all rounded-lg shadow-sm hover:shadow active:scale-[0.99]"
+              >
+                <Calendar className="w-3.5 h-3.5" />
+                <span>Book Appointment</span>
               </a>
             </div>
-          </div>
 
-          <div className="pt-6 border-t border-warm-border/60 text-center text-xs text-steel">
-            <p className="font-medium text-navy">{CLINIC_INFO.name}</p>
-            <p className="mt-1">{CLINIC_INFO.address.street}, {CLINIC_INFO.address.area}, Kanpur</p>
-            <p className="mt-1 text-teal font-medium">Timings: {CLINIC_INFO.timings.days}, {CLINIC_INFO.timings.hours}</p>
+            {/* Mobile Hamburger Button */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(prev => !prev)}
+              className="lg:hidden relative z-50 p-2.5 rounded-xl text-navy hover:text-teal bg-white/80 border border-steel/20 shadow-subtle hover:bg-white focus:outline-none focus:ring-2 focus:ring-teal transition-all active:scale-95"
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            >
+              {mobileMenuOpen ? (
+                <X className="w-6 h-6 text-teal" />
+              ) : (
+                <Menu className="w-6 h-6" />
+              )}
+            </button>
+
           </div>
         </div>
+      </header>
+
+      {/* Fully Functional Mobile Navigation Drawer & Backdrop */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex justify-end animate-in fade-in duration-200">
+          
+          {/* Dark Backdrop */}
+          <div 
+            onClick={() => setMobileMenuOpen(false)}
+            className="fixed inset-0 bg-navy-dark/60 backdrop-blur-sm transition-opacity"
+            aria-hidden="true"
+          />
+
+          {/* Drawer Container */}
+          <div 
+            className="relative w-full max-w-sm bg-warm-ivory h-full shadow-2xl flex flex-col justify-between overflow-y-auto border-l border-warm-border p-6 z-10 animate-in slide-in-from-right duration-300"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation Menu"
+          >
+            <div>
+              {/* Drawer Top Header */}
+              <div className="flex items-center justify-between pb-5 border-b border-warm-border">
+                <div className="flex items-center gap-2.5">
+                  <EyeLogo className="w-10 h-10" />
+                  <div>
+                    <span className="font-display font-bold text-base text-navy block leading-tight">
+                      {CLINIC_INFO.name}
+                    </span>
+                    <span className="text-[11px] text-teal font-medium block">
+                      Yashoda Nagar · Kanpur
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="p-2 rounded-xl text-steel hover:text-navy bg-white border border-steel/20 hover:bg-warm-card transition-colors"
+                  aria-label="Close menu"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Mobile Nav Links */}
+              <nav className="mt-5 space-y-1" aria-label="Mobile Navigation Links">
+                {navLinks.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    onClick={(e) => handleNavClick(e, link.href)}
+                    className="flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold text-navy hover:text-teal hover:bg-white transition-all border border-transparent hover:border-warm-border"
+                  >
+                    <span>{link.label}</span>
+                    <ChevronRight className="w-4 h-4 text-steel-light" />
+                  </a>
+                ))}
+              </nav>
+
+              {/* Quick Mobile Action Buttons */}
+              <div className="mt-6 pt-5 border-t border-warm-border space-y-2.5">
+                <a
+                  href="#appointment"
+                  onClick={(e) => handleNavClick(e, '#appointment')}
+                  className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-teal hover:bg-teal-hover text-white text-sm font-semibold shadow-sm transition-all"
+                >
+                  <Calendar className="w-4 h-4" />
+                  <span>Request an Appointment</span>
+                </a>
+
+                <a
+                  href={whatsappInquiryUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white text-sm font-semibold shadow-sm transition-all"
+                >
+                  <WhatsAppIcon variant="brand" className="w-5 h-5 shrink-0" />
+                  <span>Chat on WhatsApp</span>
+                </a>
+
+                <a
+                  href={`tel:${CLINIC_INFO.phones[0].raw}`}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white border border-steel/30 text-navy text-xs font-semibold hover:border-teal transition-all"
+                >
+                  <Phone className="w-4 h-4 text-teal" />
+                  <span>Call {CLINIC_INFO.phones[0].number}</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Bottom Clinic Info in Drawer */}
+            <div className="pt-6 mt-6 border-t border-warm-border/80 text-xs text-steel leading-relaxed">
+              <p className="font-semibold text-navy">Dr. Deepa Tewari (MBBS, DNB)</p>
+              <p className="mt-0.5">R-26, Near Shukla Bakery, Yashoda Nagar, Kanpur</p>
+              <p className="text-teal font-medium mt-1">Timings: Mon – Sun: 11 AM – 2 PM</p>
+            </div>
+
+          </div>
+
+        </div>
       )}
-    </header>
+    </>
   );
 };
-

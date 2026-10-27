@@ -1,5 +1,4 @@
 import React from 'react';
-import { ConceptReviewBanner } from './components/ConceptReviewBanner';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { TrustStrip } from './components/TrustStrip';
@@ -16,10 +15,7 @@ import { FloatingQuickContact } from './components/FloatingQuickContact';
 export const App: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-warm-ivory text-ink selection:bg-teal selection:text-white">
-      {/* 1. Agency Review Banner */}
-      <ConceptReviewBanner />
-
-      {/* 2. Primary Navigation */}
+      {/* 1. Primary Navigation */}
       <Navbar />
 
       {/* Main Content Sections */}

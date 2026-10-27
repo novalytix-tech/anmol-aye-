@@ -144,8 +144,8 @@ export const Hero: React.FC = () => {
             </div>
 
             {/* Editorial Caption below image */}
-            <p className="text-[11px] text-steel mt-8 text-center lg:text-left italic">
-              * Clinical biomicroscopy evaluation. Timings subject to clinic confirmation prior to visit.
+            <p className="text-[11px] text-steel mt-8 text-center lg:text-left">
+              Clinical biomicroscopy & comprehensive eye examinations at Anmol Eye Clinic.
             </p>
 
           </div>
