@@ -11,10 +11,15 @@ import { ContactSection } from './components/ContactSection';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { FloatingQuickContact } from './components/FloatingQuickContact';
+import { useScrollReveal } from './hooks/useScrollReveal';
+import { BranchProvider } from './context/BranchContext';
 
 export const App: React.FC = () => {
+  useScrollReveal();
+
   return (
-    <div className="min-h-screen flex flex-col bg-warm-ivory text-ink selection:bg-teal selection:text-white">
+    <BranchProvider>
+    <div className="min-h-screen flex flex-col text-ink selection:bg-teal selection:text-white">
       {/* 1. Primary Navigation */}
       <Navbar />
 
@@ -54,6 +59,7 @@ export const App: React.FC = () => {
       {/* 13. Floating Quick Contact for Mobile & Scroll Navigation */}
       <FloatingQuickContact />
     </div>
+    </BranchProvider>
   );
 };
 

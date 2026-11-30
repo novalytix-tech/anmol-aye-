@@ -1,7 +1,9 @@
 import React from 'react';
+import { useClinic } from '../context/BranchContext';
 import { Eye, Stethoscope, Glasses, MapPin } from 'lucide-react';
 
 export const TrustStrip: React.FC = () => {
+  const clinic = useClinic();
   const trustPoints = [
     {
       title: "Ophthalmology Consultation",
@@ -19,8 +21,8 @@ export const TrustStrip: React.FC = () => {
       icon: Glasses
     },
     {
-      title: "Yashoda Nagar, Kanpur",
-      subtitle: "Near Shukla Bakery (R-26)",
+      title: `${clinic.area}, Kanpur`,
+      subtitle: clinic.landmarkShort,
       icon: MapPin
     }
   ];
@@ -28,9 +30,9 @@ export const TrustStrip: React.FC = () => {
   return (
     <section 
       aria-label="Clinic Highlights" 
-      className="bg-white border-y border-steel/15 py-6 sm:py-8 shadow-subtle relative z-20"
+      className="glass-panel py-6 sm:py-8 relative z-20"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="site-container">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-4 divide-y md:divide-y-0 md:divide-x divide-steel/15">
           {trustPoints.map((item, index) => {
             const IconComponent = item.icon;
@@ -48,7 +50,7 @@ export const TrustStrip: React.FC = () => {
                   <h3 className="text-xs sm:text-sm font-bold text-navy leading-snug">
                     {item.title}
                   </h3>
-                  <p className="text-[11px] sm:text-xs text-steel mt-0.5 font-normal">
+                  <p className="text-xs sm:text-xs text-steel mt-0.5 font-normal">
                     {item.subtitle}
                   </p>
                 </div>

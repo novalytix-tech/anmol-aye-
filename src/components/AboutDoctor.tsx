@@ -1,10 +1,11 @@
 import React from 'react';
-import { CLINIC_INFO } from '../data/clinicData';
+import { useClinic } from '../context/BranchContext';
 import { IMAGES } from '../data/images';
 import { SafeImage } from './common/SafeImage';
 import { CheckCircle2, Calendar, Phone } from 'lucide-react';
 
 export const AboutDoctor: React.FC = () => {
+  const clinic = useClinic();
   return (
     <section 
       id="about-doctor" 
@@ -17,7 +18,7 @@ export const AboutDoctor: React.FC = () => {
         aria-hidden="true" 
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="site-container relative z-10">
         
         {/* Two-Column Editorial Composition */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
@@ -43,13 +44,13 @@ export const AboutDoctor: React.FC = () => {
                 <div className="absolute bottom-4 left-4 right-4">
                   <div className="glass-dark p-3.5 rounded-lg border border-white/20">
                     <p className="font-display font-bold text-white text-base">
-                      {CLINIC_INFO.doctor.name}
+                      {clinic.doctor.name}
                     </p>
                     <p className="text-gold-light text-xs font-semibold">
-                      {CLINIC_INFO.doctor.credentials} · {CLINIC_INFO.doctor.specialty}
+                      {clinic.doctor.credentials} · {clinic.doctor.specialty}
                     </p>
-                    <p className="text-[10px] text-steel-subtle mt-1">
-                      Consultation Desk · Yashoda Nagar, Kanpur
+                    <p className="text-xs text-steel-subtle mt-1">
+                      Consultation Desk · {clinic.area}, Kanpur
                     </p>
                   </div>
                 </div>
@@ -77,7 +78,7 @@ export const AboutDoctor: React.FC = () => {
 
             <div className="space-y-4 text-steel-subtle text-base sm:text-lg leading-relaxed">
               <p>
-                <strong className="text-white font-medium">{CLINIC_INFO.doctor.name} ({CLINIC_INFO.doctor.credentials})</strong> provides ophthalmology consultations and eye care services at <strong className="text-white font-medium">{CLINIC_INFO.name}</strong> in Yashoda Nagar, Kanpur.
+                <strong className="text-white font-medium">{clinic.doctor.name} ({clinic.doctor.credentials})</strong> provides ophthalmology consultations and eye care services at <strong className="text-white font-medium">{clinic.name}</strong> in {clinic.area}, Kanpur.
               </p>
               
               <p className="text-sm sm:text-base text-steel-subtle/90">
@@ -115,7 +116,7 @@ export const AboutDoctor: React.FC = () => {
                 <CheckCircle2 className="w-5 h-5 text-gold shrink-0 mt-0.5" />
                 <div>
                   <h3 className="text-sm font-semibold text-white">Kanpur Community Care</h3>
-                  <p className="text-xs text-steel-subtle mt-0.5">Conveniently located for Yashoda Nagar & South Kanpur residents.</p>
+                  <p className="text-xs text-steel-subtle mt-0.5">{clinic.nearbyNote}</p>
                 </div>
               </div>
             </div>
@@ -124,18 +125,18 @@ export const AboutDoctor: React.FC = () => {
             <div className="mt-8 flex flex-wrap items-center gap-4 pt-4 border-t border-white/15">
               <a
                 href="#appointment"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-teal hover:bg-teal-light text-white text-sm font-semibold transition-all shadow-sm active:scale-[0.98]"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl liquid-btn bg-teal hover:bg-teal-hover text-white text-sm font-semibold transition-all shadow-sm active:scale-[0.98]"
               >
                 <Calendar className="w-4 h-4" />
                 <span>Request Doctor Consultation</span>
               </a>
 
               <a
-                href={`tel:${CLINIC_INFO.phones[0].raw}`}
+                href={`tel:${clinic.phones[0].raw}`}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/20 text-sm font-medium transition-all"
               >
                 <Phone className="w-4 h-4 text-gold" />
-                <span>Clinic Desk: {CLINIC_INFO.phones[0].number}</span>
+                <span>Clinic Desk: {clinic.phones[0].number}</span>
               </a>
             </div>
 

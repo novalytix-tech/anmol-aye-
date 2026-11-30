@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useClinic } from '../context/BranchContext';
+import { PREFILL_NOTES_EVENT } from './AppointmentSection';
 import { CheckSquare, Square, ClipboardCheck, ArrowDownCircle, Info, Sparkles } from 'lucide-react';
 
 interface SymptomOption {
@@ -18,8 +20,9 @@ const SYMPTOM_OPTIONS: SymptomOption[] = [
 ];
 
 export const VisionChecklist: React.FC = () => {
+  const clinic = useClinic();
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   const toggleSymptom = (id: string) => {
     setSelectedSymptoms(prev => 
@@ -31,37 +34,48 @@ export const VisionChecklist: React.FC = () => {
     .filter(s => selectedSymptoms.includes(s.id))
     .map(s => s.label);
 
-  const handleCopyNotes = () => {
+  const handleCopyNotes = async () => {
     if (selectedLabels.length === 0) return;
-    const notes = `Consultation Symptoms Summary for Dr. Deepa Tewari:\n- ${selectedLabels.join('\n- ')}\n(Prepared at Anmol Eye Clinic Website)`;
-    navigator.clipboard.writeText(notes);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+    const notes = `Consultation Symptoms Summary for Dr. Deepa Tewari:\n- ${selectedLabels.join('\n- ')}\n(Prepared at ${clinic.name} Website)`;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(notes);
+      ok = true;
+    } catch {
+      // Clipboard API blocked (insecure context / permissions) - fall back to a hidden textarea
+      const helper = document.createElement('textarea');
+      helper.value = notes;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.opacity = '0';
+      document.body.appendChild(helper);
+      helper.select();
+      ok = document.execCommand('copy');
+      helper.remove();
+    }
+    setCopyState(ok ? 'copied' : 'failed');
+    setTimeout(() => setCopyState('idle'), 2500);
   };
 
   const handlePreFillAppointment = () => {
-    const messageBox = document.getElementById('additional-message') as HTMLTextAreaElement | null;
-    const appointmentSection = document.getElementById('appointment');
-
-    if (appointmentSection) {
-      appointmentSection.scrollIntoView({ behavior: 'smooth' });
+    if (selectedLabels.length > 0) {
+      // AppointmentSection listens for this and writes it into its form state
+      window.dispatchEvent(
+        new CustomEvent<string>(PREFILL_NOTES_EVENT, {
+          detail: `Patient symptoms noted for consultation: ${selectedLabels.join(', ')}.`,
+        })
+      );
     }
-
-    if (messageBox && selectedLabels.length > 0) {
-      messageBox.value = `Patient symptoms noted for consultation: ${selectedLabels.join(', ')}.`;
-      // Dispatch event so React state updates
-      const event = new Event('input', { bubbles: true });
-      messageBox.dispatchEvent(event);
-    }
+    document.getElementById('appointment')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
     <section 
       id="vision-checklist"
-      className="py-14 sm:py-20 bg-warm-ivory border-t border-warm-border relative"
+      className="py-14 sm:py-20 relative"
       aria-labelledby="checklist-title"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="site-container">
         
         <div className="max-w-4xl mx-auto">
           
@@ -95,8 +109,8 @@ export const VisionChecklist: React.FC = () => {
                   aria-pressed={isChecked}
                   className={`text-left p-4 rounded-xl border transition-all flex items-start gap-3.5 ${
                     isChecked 
-                      ? 'bg-teal-subtle/80 border-teal shadow-sm' 
-                      : 'bg-white border-warm-border hover:border-steel/40'
+                      ? 'bg-teal-subtle/90 backdrop-blur-md border-teal shadow-liquid' 
+                      : 'bg-white/70 backdrop-blur-md border-white shadow-liquid hover:border-teal/40'
                   }`}
                 >
                   <div className={`mt-0.5 shrink-0 ${isChecked ? 'text-teal' : 'text-steel'}`}>
@@ -122,7 +136,7 @@ export const VisionChecklist: React.FC = () => {
           </div>
 
           {/* Dynamic Summary Panel */}
-          <div className="bg-white rounded-2xl p-6 border border-warm-border shadow-subtle">
+          <div className="glass-panel rounded-2xl p-6 ">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-steel">
@@ -144,14 +158,14 @@ export const VisionChecklist: React.FC = () => {
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-steel/30 text-xs font-semibold text-navy hover:bg-warm-card disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   <ClipboardCheck className="w-4 h-4 text-teal" />
-                  <span>{copied ? 'Copied to Clipboard!' : 'Copy Summary'}</span>
+                  <span>{copyState === 'copied' ? 'Copied to Clipboard!' : copyState === 'failed' ? 'Copy failed, select text manually' : 'Copy Summary'}</span>
                 </button>
 
                 <button
                   type="button"
                   disabled={selectedSymptoms.length === 0}
                   onClick={handlePreFillAppointment}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-teal hover:bg-teal-hover text-white text-xs font-semibold shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg liquid-btn bg-teal hover:bg-teal-hover text-white text-xs font-semibold shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   <ArrowDownCircle className="w-4 h-4" />
                   <span>Include in Appointment</span>
@@ -159,7 +173,7 @@ export const VisionChecklist: React.FC = () => {
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-warm-border/60 flex items-center gap-2 text-[11px] text-steel">
+            <div className="mt-4 pt-3 border-t border-warm-border/60 flex items-center gap-2 text-xs text-steel">
               <Info className="w-3.5 h-3.5 text-teal shrink-0" />
               <span>This checklist is an educational preparation aid and does not constitute a diagnostic medical result. Full evaluation takes place in person at the clinic.</span>
             </div>

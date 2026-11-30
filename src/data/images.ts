@@ -1,27 +1,27 @@
 export const IMAGES = {
   hero: {
-    src: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=80",
-    alt: "Ophthalmologist examining a patient using a slit-lamp biomicroscope in a clean clinical environment",
-    caption: "Clinical slit-lamp biomicroscopy for anterior segment and cataract evaluation"
+    src: "https://images.unsplash.com/photo-1539036776273-021ec1d78bec?auto=format&fit=crop&w=1200&q=80",
+    alt: "Young patient looking through a phoropter during a vision test",
+    caption: "Gentle, thorough vision testing for every age"
   },
   doctor: {
-    src: "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=1000&q=80",
-    alt: "Medical doctor in thoughtful consultation with a patient in an ophthalmology clinic",
-    caption: "Dr. Deepa Tewari (MBBS, DNB) — Ophthalmology & Cataract Consultation"
+    src: "https://images.unsplash.com/photo-1766310549795-dd0fc75d499f?auto=format&fit=crop&w=1000&q=80",
+    alt: "Ophthalmologist examining a patient's eye at a slit-lamp microscope",
+    caption: "Detailed slit-lamp examination of the eye"
   },
   cataractFeature: {
-    src: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1000&q=80",
-    alt: "Modern ophthalmic diagnostic microscope and clinical equipment",
+    src: "https://images.unsplash.com/photo-1483519173755-be893fab1f46?auto=format&fit=crop&w=1000&q=80",
+    alt: "Close-up of a human iris and pupil",
     caption: "High-precision optical assessment for cataract & phacoemulsification"
   },
   refraction: {
-    src: "https://images.unsplash.com/photo-1591076482161-42ce6da69f67?auto=format&fit=crop&w=800&q=80",
-    alt: "Ophthalmic trial lenses and optical testing frame for vision prescription",
+    src: "https://images.unsplash.com/photo-1542432389-f0617e6b09bd?auto=format&fit=crop&w=800&q=80",
+    alt: "Patient wearing an optical trial frame during refraction testing",
     caption: "Refraction & vision assessment"
   },
   retina: {
-    src: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80",
-    alt: "Clinical specialist analyzing detailed ophthalmic diagnostic scans",
+    src: "https://images.unsplash.com/photo-1757386320806-e3f03c9f41e8?auto=format&fit=crop&w=800&q=80",
+    alt: "Patient looking into an ophthalmic diagnostic instrument",
     caption: "Retinal & posterior segment evaluation"
   },
   geriatric: {

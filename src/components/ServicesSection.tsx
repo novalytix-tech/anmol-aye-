@@ -1,5 +1,6 @@
 import React from 'react';
 import { SERVICES_DATA } from '../data/clinicData';
+import { useClinic } from '../context/BranchContext';
 import { IMAGES } from '../data/images';
 import { SectionHeader } from './common/SectionHeader';
 import { SafeImage } from './common/SafeImage';
@@ -32,22 +33,23 @@ const iconMap: Record<string, React.ElementType> = {
 };
 
 export const ServicesSection: React.FC = () => {
+  const clinic = useClinic();
   const diagnosticServices = SERVICES_DATA.filter(s => s.category === 'diagnostic');
   const specialtyServices = SERVICES_DATA.filter(s => s.category === 'specialty' || s.id === 'geriatric-eye-care');
 
   return (
     <section 
       id="services" 
-      className="py-16 sm:py-24 bg-warm-ivory relative"
+      className="py-16 sm:py-24 relative"
       aria-labelledby="services-title"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="site-container">
         
         {/* Section Header */}
         <SectionHeader
           eyebrow="Clinical Ophthalmology & Consultations"
           title="Eye Care for Different Stages of Life."
-          description="From routine vision check-ups to specialized cataract grading and phacoemulsification counseling, Anmol Eye Clinic offers patient-focused ophthalmic care in Yashoda Nagar, Kanpur."
+          description={`From routine vision check-ups to specialized cataract grading and phacoemulsification counseling, ${clinic.name} offers patient-focused ophthalmic care in ${clinic.area}, Kanpur.`}
         />
 
         {/* 1. FEATURED COMPOSITION: Cataract Care & Phacoemulsification (Distinctive Hero Feature) */}
@@ -98,7 +100,7 @@ export const ServicesSection: React.FC = () => {
               <div className="flex flex-wrap items-center gap-4">
                 <a
                   href="#appointment"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-teal hover:bg-teal-light text-white text-sm font-semibold transition-all shadow-sm"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl liquid-btn bg-teal hover:bg-teal-hover text-white text-sm font-semibold transition-all shadow-sm"
                 >
                   <Calendar className="w-4 h-4" />
                   <span>Request Cataract Consultation</span>
@@ -119,7 +121,7 @@ export const ServicesSection: React.FC = () => {
                 />
                 <div className="absolute bottom-3 left-3 right-3 glass-dark p-3 rounded-lg text-xs text-white">
                   <p className="font-semibold text-gold-light">Optical Diagnostics</p>
-                  <p className="text-[11px] text-steel-subtle">Precision biomicroscope for ocular assessment</p>
+                  <p className="text-xs text-steel-subtle">Precision biomicroscope for ocular assessment</p>
                 </div>
               </div>
             </div>
@@ -134,7 +136,7 @@ export const ServicesSection: React.FC = () => {
             <h3 className="font-display text-xl sm:text-2xl font-bold text-navy">
               Comprehensive Diagnostic & Care Services
             </h3>
-            <span className="text-xs text-steel">Clinical evaluations in Yashoda Nagar</span>
+            <span className="text-xs text-steel">Clinical evaluations in {clinic.area}</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -143,10 +145,10 @@ export const ServicesSection: React.FC = () => {
               return (
                 <div 
                   key={service.id}
-                  className="bg-white rounded-2xl p-6 border border-warm-border hover:border-teal/40 transition-all duration-300 shadow-subtle hover:shadow-card flex flex-col justify-between group"
+                  className="glass-panel rounded-2xl p-6 hover:border-teal/40 transition-all duration-300 hover:shadow-card flex flex-col justify-between group"
                 >
                   <div>
-                    <div className="w-12 h-12 rounded-xl bg-warm-ivory text-teal group-hover:bg-teal group-hover:text-white transition-colors flex items-center justify-center mb-4">
+                    <div className="w-12 h-12 rounded-xl bg-teal-subtle text-teal group-hover:bg-teal group-hover:text-white transition-colors flex items-center justify-center mb-4">
                       <IconComponent className="w-6 h-6" />
                     </div>
 
@@ -190,7 +192,7 @@ export const ServicesSection: React.FC = () => {
               return (
                 <div 
                   key={service.id}
-                  className="bg-white/80 rounded-2xl p-6 border border-steel/20 hover:border-teal/30 hover:bg-white transition-all shadow-subtle flex flex-col sm:flex-row gap-5 items-start"
+                  className="glass-panel rounded-2xl p-6 hover:border-teal/30 transition-all flex flex-col sm:flex-row gap-5 items-start"
                 >
                   <div className="w-12 h-12 rounded-xl bg-teal-subtle text-teal shrink-0 flex items-center justify-center">
                     <IconComponent className="w-6 h-6" />
@@ -202,7 +204,7 @@ export const ServicesSection: React.FC = () => {
                         {service.title}
                       </h4>
                       {service.tag && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-gold-subtle text-gold border border-gold/30">
+                        <span className="px-2 py-0.5 rounded text-xs font-semibold bg-gold-subtle text-gold border border-gold/30">
                           {service.tag}
                         </span>
                       )}
@@ -213,9 +215,9 @@ export const ServicesSection: React.FC = () => {
                     </p>
 
                     {service.keyBenefits && (
-                      <div className="flex flex-wrap gap-2 text-[11px] text-steel">
+                      <div className="flex flex-wrap gap-2 text-xs text-steel">
                         {service.keyBenefits.map((benefit, i) => (
-                          <span key={i} className="bg-warm-card px-2.5 py-1 rounded-md border border-warm-border">
+                          <span key={i} className="bg-white/60 px-2.5 py-1 rounded-md border border-white">
                             {benefit}
                           </span>
                         ))}
@@ -229,7 +231,7 @@ export const ServicesSection: React.FC = () => {
         </div>
 
         {/* Reassurance note */}
-        <div className="mt-12 p-4 rounded-xl bg-warm-card border border-warm-border text-center text-xs text-charcoal-muted max-w-2xl mx-auto">
+        <div className="mt-12 p-4 rounded-xl bg-white/60 border border-white text-center text-xs text-charcoal-muted max-w-2xl mx-auto">
           <p>
             * All surgical procedures or interventions are discussed following a complete in-person clinical examination. We prioritize clinical indications and transparent patient education.
           </p>

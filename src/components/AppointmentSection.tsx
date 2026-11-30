@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { CLINIC_INFO, SERVICES_DATA } from '../data/clinicData';
+import React, { useState, useEffect } from 'react';
+import { SERVICES_DATA } from '../data/clinicData';
+import { useClinic } from '../context/BranchContext';
 import { AppointmentFormData } from '../types';
 import { WhatsAppIcon } from './common/WhatsAppIcon';
 import { 
@@ -14,9 +15,18 @@ import {
   RotateCcw
 } from 'lucide-react';
 
+/** Fired by the symptom checklist to drop its summary into the notes field */
+export const PREFILL_NOTES_EVENT = 'appointment:prefill-notes';
+
+// Local calendar date as YYYY-MM-DD (toISOString would use UTC and be a day behind in early-morning IST)
+const localToday = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 export const AppointmentSection: React.FC = () => {
-  // Today's date formatted as YYYY-MM-DD
-  const today = new Date().toISOString().split('T')[0];
+  const clinic = useClinic();
+  const today = localToday();
 
   const [formData, setFormData] = useState<AppointmentFormData>({
     patientName: '',
@@ -29,6 +39,17 @@ export const AppointmentSection: React.FC = () => {
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Accept symptom notes from the checklist section
+  useEffect(() => {
+    const onPrefill = (e: Event) => {
+      const notes = (e as CustomEvent<string>).detail;
+      setIsSubmitted(false);
+      setFormData(prev => ({ ...prev, additionalMessage: notes }));
+    };
+    window.addEventListener(PREFILL_NOTES_EVENT, onPrefill);
+    return () => window.removeEventListener(PREFILL_NOTES_EVENT, onPrefill);
+  }, []);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submittedData, setSubmittedData] = useState<AppointmentFormData | null>(null);
 
@@ -112,7 +133,7 @@ export const AppointmentSection: React.FC = () => {
   // WhatsApp prefilled message link
   const getWhatsAppLink = (data: AppointmentFormData) => {
     const text = encodeURIComponent(
-      `Hello Anmol Eye Clinic (Dr. Deepa Tewari), I would like to request an eye appointment.\n\n` +
+      `Hello ${clinic.name} (Dr. Deepa Tewari), I would like to request an eye appointment.\n\n` +
       `Patient Name: ${data.patientName}\n` +
       `Phone: ${data.phoneNumber}\n` +
       `Preferred Date: ${data.preferredDate}\n` +
@@ -121,7 +142,7 @@ export const AppointmentSection: React.FC = () => {
       (data.additionalMessage ? `Notes: ${data.additionalMessage}\n` : '') +
       `\nPlease let me know if this slot is available.`
     );
-    return `https://wa.me/${CLINIC_INFO.whatsappNumber}?text=${text}`;
+    return `https://wa.me/${clinic.whatsappNumber}?text=${text}`;
   };
 
   return (
@@ -136,7 +157,7 @@ export const AppointmentSection: React.FC = () => {
         aria-hidden="true"
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="site-container relative z-10">
         
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           
@@ -169,7 +190,7 @@ export const AppointmentSection: React.FC = () => {
                   <p className="text-xs text-steel-subtle mt-0.5">
                     Monday to Sunday: <span className="text-gold-light font-medium">11:00 AM – 2:00 PM</span>
                   </p>
-                  <p className="text-[11px] text-steel-light mt-1">
+                  <p className="text-xs text-steel-light mt-1">
                     * Doctor timings subject to clinic confirmation on consultation day.
                   </p>
                 </div>
@@ -184,16 +205,16 @@ export const AppointmentSection: React.FC = () => {
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2 text-xs">
                     <a 
-                      href={`tel:${CLINIC_INFO.phones[0].raw}`}
+                      href={`tel:${clinic.phones[0].raw}`}
                       className="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-white font-medium transition-colors"
                     >
-                      {CLINIC_INFO.phones[0].number}
+                      {clinic.phones[0].number}
                     </a>
                     <a 
-                      href={`tel:${CLINIC_INFO.phones[1].raw}`}
+                      href={`tel:${clinic.phones[1].raw}`}
                       className="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-white font-medium transition-colors"
                     >
-                      {CLINIC_INFO.phones[1].number}
+                      {clinic.phones[1].number}
                     </a>
                   </div>
                 </div>
@@ -208,7 +229,7 @@ export const AppointmentSection: React.FC = () => {
 
           {/* Right Column: High-Craft Glassmorphism Form (7 cols) */}
           <div className="lg:col-span-7">
-            <div className="relative rounded-2xl p-6 sm:p-8 bg-white/95 text-ink shadow-2xl border border-white/80">
+            <div className="relative rounded-2xl p-6 sm:p-8 glass-strong text-ink">
               
               {!isSubmitted ? (
                 <form onSubmit={handleSubmit} noValidate className="space-y-5">
@@ -393,7 +414,7 @@ export const AppointmentSection: React.FC = () => {
                         className="mt-0.5 rounded border-steel/40 text-teal focus:ring-teal w-4 h-4"
                       />
                       <span className="text-xs text-charcoal-muted leading-snug">
-                        I consent to Anmol Eye Clinic contacting me via phone call or WhatsApp regarding this appointment request.
+                        I consent to {clinic.name} contacting me via phone call or WhatsApp regarding this appointment request.
                       </span>
                     </label>
                     {errors.consent && (
@@ -408,12 +429,12 @@ export const AppointmentSection: React.FC = () => {
                   <div className="pt-2">
                     <button
                       type="submit"
-                      className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-teal hover:bg-teal-hover text-white font-semibold text-sm sm:text-base transition-all shadow-md hover:shadow-lg active:scale-[0.99]"
+                      className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl liquid-btn bg-teal hover:bg-teal-hover text-white font-semibold text-sm sm:text-base transition-all shadow-md hover:shadow-lg active:scale-[0.99]"
                     >
                       <Send className="w-4 h-4" />
                       <span>Submit Appointment Request</span>
                     </button>
-                    <p className="text-[11px] text-steel text-center mt-2">
+                    <p className="text-xs text-steel text-center mt-2">
                       Submitting prepares your request. Direct clinic confirmation is provided upon verification.
                     </p>
                   </div>
@@ -436,7 +457,7 @@ export const AppointmentSection: React.FC = () => {
                   </div>
 
                   {/* Request Summary Box */}
-                  <div className="p-4 rounded-xl bg-warm-ivory border border-warm-border text-left text-xs space-y-2">
+                  <div className="p-4 rounded-xl bg-white/60 border border-white text-left text-xs space-y-2">
                     <div className="flex justify-between">
                       <span className="text-steel">Patient:</span>
                       <span className="font-semibold text-navy">{submittedData?.patientName}</span>
@@ -479,11 +500,11 @@ export const AppointmentSection: React.FC = () => {
                       </a>
 
                       <a
-                        href={`tel:${CLINIC_INFO.phones[0].raw}`}
+                        href={`tel:${clinic.phones[0].raw}`}
                         className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white border border-steel/30 hover:border-teal text-navy font-medium text-xs transition-all"
                       >
                         <Phone className="w-3.5 h-3.5 text-teal" />
-                        <span>Or Call Clinic Directly: {CLINIC_INFO.phones[0].number}</span>
+                        <span>Or Call Clinic Directly: {clinic.phones[0].number}</span>
                       </a>
                     </div>
                   )}

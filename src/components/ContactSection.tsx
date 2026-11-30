@@ -1,5 +1,5 @@
 import React from 'react';
-import { CLINIC_INFO } from '../data/clinicData';
+import { useClinic } from '../context/BranchContext';
 import { SectionHeader } from './common/SectionHeader';
 import { WhatsAppIcon } from './common/WhatsAppIcon';
 import { 
@@ -12,23 +12,24 @@ import {
 } from 'lucide-react';
 
 export const ContactSection: React.FC = () => {
-  const whatsappInquiryUrl = `https://wa.me/${CLINIC_INFO.whatsappNumber}?text=${encodeURIComponent(
-    "Hello Anmol Eye Clinic, I would like to inquire about consultation timings and book an eye appointment with Dr. Deepa Tewari in Yashoda Nagar, Kanpur."
+  const clinic = useClinic();
+  const whatsappInquiryUrl = `https://wa.me/${clinic.whatsappNumber}?text=${encodeURIComponent(
+    `Hello ${clinic.name}, I would like to inquire about consultation timings and book an eye appointment with Dr. Deepa Tewari in ${clinic.area}, Kanpur.`
   )}`;
 
   return (
     <section 
       id="location" 
-      className="py-16 sm:py-24 bg-warm-ivory relative"
+      className="py-16 sm:py-24 relative"
       aria-labelledby="contact-heading"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="site-container">
         
         {/* Section Header */}
         <SectionHeader
           eyebrow="Clinic Location & Contact"
-          title="Visiting Anmol Eye Clinic in Yashoda Nagar."
-          description="Find us easily in Shankaracharya Nagar, Kanpur. We are conveniently situated near Shukla Bakery and Central Bank of India."
+          title={`Visiting ${clinic.name} in ${clinic.area}.`}
+          description={clinic.locationBlurb}
         />
 
         {/* Location & Contact Grid */}
@@ -38,7 +39,7 @@ export const ContactSection: React.FC = () => {
           <div className="lg:col-span-5 space-y-6">
             
             {/* Address Card */}
-            <div className="bg-white rounded-2xl p-6 sm:p-7 border border-warm-border shadow-subtle">
+            <div className="glass-panel rounded-2xl p-6 sm:p-7 ">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-xl bg-teal-subtle text-teal flex items-center justify-center shrink-0">
                   <MapPin className="w-6 h-6" />
@@ -48,21 +49,21 @@ export const ContactSection: React.FC = () => {
                     Clinic Address
                   </span>
                   <h3 className="font-display font-bold text-lg text-navy mt-1">
-                    {CLINIC_INFO.name}
+                    {clinic.name}
                   </h3>
                   <address className="not-italic text-sm text-charcoal-muted mt-2 leading-relaxed">
-                    <p>{CLINIC_INFO.address.street}</p>
-                    <p>{CLINIC_INFO.address.area}, {CLINIC_INFO.address.city}</p>
-                    <p>{CLINIC_INFO.address.state} — {CLINIC_INFO.address.pincode}</p>
+                    <p>{clinic.address.street}</p>
+                    <p>{clinic.address.area}, {clinic.address.city}</p>
+                    <p>{clinic.address.state} — {clinic.address.pincode}</p>
                     <p className="text-xs font-medium text-navy mt-1.5 flex items-center gap-1.5">
                       <Building2 className="w-3.5 h-3.5 text-gold" />
-                      Landmark: {CLINIC_INFO.address.landmark}
+                      Landmark: {clinic.address.landmark}
                     </p>
                   </address>
 
                   <div className="mt-5">
                     <a
-                      href={CLINIC_INFO.googleMapsUrl}
+                      href={clinic.googleMapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-navy hover:bg-navy-light rounded-lg transition-colors"
@@ -77,7 +78,7 @@ export const ContactSection: React.FC = () => {
             </div>
 
             {/* Direct Phone Numbers Card */}
-            <div className="bg-white rounded-2xl p-6 sm:p-7 border border-warm-border shadow-subtle">
+            <div className="glass-panel rounded-2xl p-6 sm:p-7 ">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gold-subtle text-gold flex items-center justify-center shrink-0">
                   <Phone className="w-6 h-6" />
@@ -94,11 +95,11 @@ export const ContactSection: React.FC = () => {
                   </p>
 
                   <div className="mt-4 space-y-2.5">
-                    {CLINIC_INFO.phones.map((p) => (
+                    {clinic.phones.map((p) => (
                       <a
                         key={p.raw}
                         href={`tel:${p.raw}`}
-                        className="flex items-center justify-between p-3 rounded-xl bg-warm-ivory border border-warm-border hover:border-teal transition-all group"
+                        className="flex items-center justify-between p-3 rounded-xl bg-white/60 border border-white hover:border-teal transition-all group"
                       >
                         <div className="flex items-center gap-2.5">
                           <Phone className="w-4 h-4 text-teal group-hover:scale-110 transition-transform" />
@@ -131,7 +132,7 @@ export const ContactSection: React.FC = () => {
             </div>
 
             {/* Timings Card */}
-            <div className="bg-white rounded-2xl p-6 sm:p-7 border border-warm-border shadow-subtle">
+            <div className="glass-panel rounded-2xl p-6 sm:p-7 ">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-xl bg-teal/10 text-teal flex items-center justify-center shrink-0">
                   <Clock className="w-6 h-6" />
@@ -141,13 +142,13 @@ export const ContactSection: React.FC = () => {
                     Consultation Hours
                   </span>
                   <h3 className="font-display font-bold text-lg text-navy mt-1">
-                    {CLINIC_INFO.timings.days}
+                    {clinic.timings.days}
                   </h3>
                   <p className="text-base font-bold text-teal mt-1">
-                    {CLINIC_INFO.timings.hours}
+                    {clinic.timings.hours}
                   </p>
                   <p className="text-xs text-charcoal-muted mt-2 leading-relaxed">
-                    {CLINIC_INFO.timings.verificationNotice}
+                    {clinic.timings.verificationNotice}
                   </p>
                 </div>
               </div>
@@ -158,19 +159,19 @@ export const ContactSection: React.FC = () => {
           {/* Right Column: Interactive Maps & Landmark Context (7 cols) */}
           <div className="lg:col-span-7 flex flex-col h-full">
             
-            <div className="bg-white rounded-2xl p-6 border border-warm-border shadow-subtle flex-1 flex flex-col">
+            <div className="glass-panel rounded-2xl p-6 flex-1 flex flex-col">
               
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="font-display font-bold text-base sm:text-lg text-navy">
-                    Clinic Location in Yashoda Nagar
+                    Clinic Location in {clinic.area}
                   </h3>
                   <p className="text-xs text-steel mt-0.5">
-                    Kanpur, Uttar Pradesh 208011
+                    {clinic.address.city}, {clinic.address.state} {clinic.address.pincode}
                   </p>
                 </div>
                 
-                <span className="px-3 py-1 rounded-full bg-warm-ivory text-teal text-xs font-medium border border-warm-border">
+                <span className="px-3 py-1 rounded-full bg-white/60 text-teal text-xs font-medium border border-white">
                   Kanpur South
                 </span>
               </div>
@@ -178,17 +179,17 @@ export const ContactSection: React.FC = () => {
               {/* Responsive Embedded Google Map */}
               <div className="w-full h-[320px] sm:h-[400px] rounded-xl overflow-hidden border border-steel/20 relative bg-surface">
                 <iframe
-                  title="Anmol Eye Clinic Location Map"
-                  src="https://maps.google.com/maps?q=Yashoda+Nagar+Kanpur+Shukla+Bakery&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                  title={`${clinic.name} Location Map`}
+                  src={`https://maps.google.com/maps?q=${clinic.mapEmbedQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
                   className="w-full h-full border-0"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  aria-label="Google Map showing Yashoda Nagar Kanpur location"
+                  aria-label={`Google Map showing ${clinic.area} Kanpur location`}
                 />
               </div>
 
               {/* Landmark Guidance Card */}
-              <div className="mt-5 p-4 rounded-xl bg-warm-ivory border border-warm-border">
+              <div className="mt-5 p-4 rounded-xl bg-white/60 border border-white">
                 <h4 className="text-xs font-bold text-navy uppercase tracking-wider mb-2 flex items-center gap-1.5">
                   <Navigation className="w-3.5 h-3.5 text-teal" />
                   How to Reach the Clinic
@@ -196,11 +197,11 @@ export const ContactSection: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-charcoal-muted">
                   <div>
                     <span className="font-semibold text-navy block">From By-pass / Highway:</span>
-                    <span>Reach Yashoda Nagar main intersection, proceed towards Shankaracharya Nagar lane near Central Bank.</span>
+                    <span>{clinic.directions.route}</span>
                   </div>
                   <div>
                     <span className="font-semibold text-navy block">Key Landmark:</span>
-                    <span>Look for Shukla Bakery on the approach road (R-26). Ask locally for Dr. Deepa Tewari's clinic.</span>
+                    <span>{clinic.directions.landmark}</span>
                   </div>
                 </div>
               </div>

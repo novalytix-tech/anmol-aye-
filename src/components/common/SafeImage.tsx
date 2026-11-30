@@ -42,7 +42,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
             </svg>
           </div>
           <p className="text-sm font-medium text-navy">{alt}</p>
-          <span className="text-xs text-steel mt-1">Anmol Eye Clinic · Clinical Image</span>
+          <span className="text-xs text-steel mt-1">Eye Care · Clinical Image</span>
         </div>
       )}
 

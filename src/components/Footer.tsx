@@ -1,10 +1,12 @@
 import React from 'react';
 import { EyeLogo } from './common/EyeLogo';
 import { WhatsAppIcon } from './common/WhatsAppIcon';
-import { CLINIC_INFO, SERVICES_DATA } from '../data/clinicData';
+import { SERVICES_DATA } from '../data/clinicData';
+import { useClinic } from '../context/BranchContext';
 import { Phone, MapPin, Clock, ShieldCheck } from 'lucide-react';
 
 export const Footer: React.FC = () => {
+  const clinic = useClinic();
   const currentYear = new Date().getFullYear();
 
   const mainLinks = [
@@ -20,7 +22,7 @@ export const Footer: React.FC = () => {
 
   return (
     <footer className="bg-navy-dark text-white pt-16 pb-12 border-t border-navy-light/40 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="site-container">
         
         {/* Main Footer Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-14 border-b border-white/10">
@@ -31,16 +33,16 @@ export const Footer: React.FC = () => {
               <EyeLogo variant="light" className="w-12 h-12 shadow-md" />
               <div>
                 <span className="font-display font-bold text-lg text-white block leading-tight">
-                  {CLINIC_INFO.name}
+                  {clinic.name}
                 </span>
                 <span className="text-xs text-gold-light tracking-wide block">
-                  Yashoda Nagar · Kanpur
+                  {clinic.area} · Kanpur
                 </span>
               </div>
             </div>
 
             <p className="text-xs sm:text-sm text-steel-subtle leading-relaxed pr-4">
-              Dedicated ophthalmology consultations, cataract grading, and phacoemulsification care led by <strong className="text-white font-medium">{CLINIC_INFO.doctor.name} ({CLINIC_INFO.doctor.credentials})</strong>. Providing thoughtful eye care to patients in Kanpur.
+              Dedicated ophthalmology consultations, cataract grading, and phacoemulsification care led by <strong className="text-white font-medium">{clinic.doctor.name} ({clinic.doctor.credentials})</strong>. Providing thoughtful eye care to patients in Kanpur.
             </p>
 
             <div className="pt-2">
@@ -97,18 +99,18 @@ export const Footer: React.FC = () => {
             <div className="flex items-start gap-2.5">
               <MapPin className="w-4 h-4 text-teal-light shrink-0 mt-0.5" />
               <address className="not-italic leading-relaxed">
-                {CLINIC_INFO.address.street}, {CLINIC_INFO.address.area}, Kanpur 208011.
+                {clinic.address.street}, {clinic.address.landmark ? `${clinic.address.landmark}, ` : ''}{clinic.address.area}, Kanpur {clinic.address.pincode}.
               </address>
             </div>
 
             <div className="flex items-start gap-2.5">
               <Phone className="w-4 h-4 text-teal-light shrink-0 mt-0.5" />
               <div>
-                <a href={`tel:${CLINIC_INFO.phones[0].raw}`} className="hover:text-white block">
-                  {CLINIC_INFO.phones[0].number}
+                <a href={`tel:${clinic.phones[0].raw}`} className="hover:text-white block">
+                  {clinic.phones[0].number}
                 </a>
-                <a href={`tel:${CLINIC_INFO.phones[1].raw}`} className="hover:text-white block mt-0.5">
-                  {CLINIC_INFO.phones[1].number}
+                <a href={`tel:${clinic.phones[1].raw}`} className="hover:text-white block mt-0.5">
+                  {clinic.phones[1].number}
                 </a>
               </div>
             </div>
@@ -117,7 +119,7 @@ export const Footer: React.FC = () => {
               <WhatsAppIcon variant="brand" className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
                 <a 
-                  href={`https://wa.me/${CLINIC_INFO.whatsappNumber}?text=${encodeURIComponent("Hello Anmol Eye Clinic, I would like to inquire about an appointment.")}`}
+                  href={`https://wa.me/${clinic.whatsappNumber}?text=${encodeURIComponent(`Hello ${clinic.name}, I would like to inquire about an appointment.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-emerald-400 text-steel-subtle transition-colors block"
@@ -131,7 +133,7 @@ export const Footer: React.FC = () => {
               <Clock className="w-4 h-4 text-gold shrink-0 mt-0.5" />
               <div>
                 <span className="text-white font-medium block">Mon – Sun: 11:00 AM – 2:00 PM</span>
-                <span className="text-[10px] text-steel-light block mt-0.5">
+                <span className="text-xs text-steel-light block mt-0.5">
                   * Verify prior to visiting
                 </span>
               </div>
@@ -143,24 +145,17 @@ export const Footer: React.FC = () => {
         {/* Bottom Sub-footer */}
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-steel-light">
           <div>
-            <p>© {currentYear} {CLINIC_INFO.name}. All rights reserved.</p>
+            <p>© {currentYear} {clinic.name}. All rights reserved.</p>
           </div>
 
           {/* Clinic Tagline */}
           <div className="text-center md:text-right">
-            <p className="text-[11px] text-steel-subtle">
-              Anmol Eye Clinic · Comprehensive Eye Care & Cataract Consultations · Dr. Deepa Tewari (MBBS, DNB).
+            <p className="text-xs text-steel-subtle">
+              {clinic.name} · Comprehensive Eye Care & Cataract Consultations · Dr. Deepa Tewari (MBBS, DNB).
             </p>
           </div>
 
-          <div className="flex items-center gap-4 text-[11px]">
-            <a 
-              href="#hero" 
-              className="hover:text-white transition-colors"
-            >
-              Privacy Policy
-            </a>
-            <span>•</span>
+          <div className="flex items-center gap-4 text-xs">
             <a 
               href="#appointment" 
               className="text-gold-light hover:underline"

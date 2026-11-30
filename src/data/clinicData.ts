@@ -1,24 +1,13 @@
 import { ServiceItem, FaqItem } from '../types';
 
+// Details shared by every branch (doctor, phones, timings)
 export const CLINIC_INFO = {
-  name: "Anmol Eye Clinic",
-  tagline: "Personalized Eye Care in Yashoda Nagar, Kanpur",
   doctor: {
     name: "Dr. Deepa Tewari",
     credentials: "MBBS, DNB",
     designation: "Consultant Ophthalmologist & Eye Surgeon",
     specialty: "Ophthalmology, Cataract Care & Phacoemulsification",
     note: "General clinical photograph shown for illustration pending clinic photo session."
-  },
-  address: {
-    street: "R-26, Near Shukla Bakery, Shankaracharya Nagar",
-    area: "Yashoda Nagar",
-    city: "Kanpur",
-    state: "Uttar Pradesh",
-    pincode: "208011",
-    country: "India",
-    landmark: "Near Shukla Bakery & Central Bank of India",
-    full: "R-26, Near Shukla Bakery, Shankaracharya Nagar, Yashoda Nagar, Kanpur, Uttar Pradesh 208011, India"
   },
   phones: [
     { label: "Primary Contact", number: "+91 94540 77294", raw: "+919454077294" },
@@ -30,8 +19,63 @@ export const CLINIC_INFO = {
     hours: "11:00 AM – 2:00 PM",
     verificationNotice: "Timings are listed as published on public directories and are subject to clinic verification prior to consultation."
   },
-  googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Anmol+Eye+Clinic+R-26+Shankaracharya+Nagar+Yashoda+Nagar+Kanpur+208011",
   justDialRefUrl: "https://www.justdial.com/Kanpur/Anmol-Eye-Clinic-Nr-Shukla-Bakery-And-Central-Bank-Yashoda-Nagar/0512PX512-X512-170821102116-S4J4_BZDET"
+};
+
+export type BranchId = 'yashoda' | 'kidwai';
+
+// Per-branch name and location. The header toggle switches between these.
+export const BRANCHES = {
+  yashoda: {
+    id: 'yashoda' as BranchId,
+    name: "Anmol Eye Clinic",
+    area: "Yashoda Nagar",
+    address: {
+      street: "R-26, Near Shukla Bakery, Shankaracharya Nagar",
+      area: "Yashoda Nagar",
+      city: "Kanpur",
+      state: "Uttar Pradesh",
+      pincode: "208011",
+      country: "India",
+      landmark: "Near Shukla Bakery & Central Bank of India",
+      full: "R-26, Near Shukla Bakery, Shankaracharya Nagar, Yashoda Nagar, Kanpur, Uttar Pradesh 208011, India"
+    },
+    shortAddress: "R-26, Nr Shukla Bakery & Central Bank",
+    landmarkShort: "Near Shukla Bakery (R-26)",
+    locationBlurb: "Find us easily in Shankaracharya Nagar, Kanpur. We are conveniently situated near Shukla Bakery and Central Bank of India.",
+    directions: {
+      route: "Reach Yashoda Nagar main intersection, proceed towards Shankaracharya Nagar lane near Central Bank.",
+      landmark: "Look for Shukla Bakery on the approach road (R-26). Ask locally for Dr. Deepa Tewari's clinic."
+    },
+    nearbyNote: "Conveniently located for Yashoda Nagar & South Kanpur residents.",
+    googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Anmol+Eye+Clinic+R-26+Shankaracharya+Nagar+Yashoda+Nagar+Kanpur+208011",
+    mapEmbedQuery: "Yashoda+Nagar+Kanpur+Shukla+Bakery"
+  },
+  kidwai: {
+    id: 'kidwai' as BranchId,
+    name: "Hemlata Clinic",
+    area: "Kidwai Nagar",
+    address: {
+      street: "Site No. 1, Marble Market, Chauraha Road",
+      area: "Kidwai Nagar",
+      city: "Kanpur",
+      state: "Uttar Pradesh",
+      pincode: "208023",
+      country: "India",
+      landmark: "Beside Kotak Mahindra Bank",
+      full: "Site No. 1, Marble Market, Chauraha Road, beside Kotak Mahindra Bank, Kidwai Nagar, Kanpur, Uttar Pradesh 208023"
+    },
+    shortAddress: "Site No. 1, Marble Market, beside Kotak Mahindra Bank",
+    landmarkShort: "Beside Kotak Mahindra Bank",
+    locationBlurb: "Find us at Marble Market on Chauraha Road, Kidwai Nagar, right beside Kotak Mahindra Bank.",
+    directions: {
+      route: "Reach Kidwai Nagar Chauraha and take Chauraha Road towards Marble Market.",
+      landmark: "Look for Kotak Mahindra Bank. The clinic is at Site No. 1, right beside it."
+    },
+    nearbyNote: "Conveniently located for Kidwai Nagar & South Kanpur residents.",
+    googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Hemlata+Clinic+Marble+Market+Chauraha+Road+Kidwai+Nagar+Kanpur+208023",
+    mapEmbedQuery: "Marble+Market+Chauraha+Road+Kidwai+Nagar+Kanpur+208023"
+  }
 };
 
 export const SERVICES_DATA: ServiceItem[] = [
@@ -170,10 +214,11 @@ export const SERVICES_DATA: ServiceItem[] = [
   }
 ];
 
+// {name}, {area} and {address} are filled in with the selected branch's details
 export const FAQS_DATA: FaqItem[] = [
   {
     id: "faq-appointment",
-    question: "How can I request an appointment at Anmol Eye Clinic?",
+    question: "How can I request an appointment at {name}?",
     answer: "You can request an appointment using our online booking form on this website, or by calling the clinic directly at +91 94540 77294 or +91 9054763969. You can also send a direct WhatsApp message to check same-day or upcoming consultation availability."
   },
   {
@@ -193,8 +238,8 @@ export const FAQS_DATA: FaqItem[] = [
   },
   {
     id: "faq-location",
-    question: "How do I find the clinic in Yashoda Nagar?",
-    answer: "Anmol Eye Clinic is located at R-26, Shankaracharya Nagar in Yashoda Nagar, Kanpur (Pincode 208011). Familiar local landmarks include Shukla Bakery and Central Bank of India. You can use the Google Maps link on this page for turn-by-turn directions."
+    question: "How do I find the clinic in {area}?",
+    answer: "{name} is located at {address}. You can use the Google Maps link on this page for turn-by-turn directions."
   },
   {
     id: "faq-timings",

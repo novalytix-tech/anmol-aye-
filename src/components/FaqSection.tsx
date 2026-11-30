@@ -1,9 +1,16 @@
 import React, { useState } from 'react';
 import { FAQS_DATA } from '../data/clinicData';
+import { useClinic } from '../context/BranchContext';
 import { SectionHeader } from './common/SectionHeader';
 import { ChevronDown, PhoneCall } from 'lucide-react';
 
 export const FaqSection: React.FC = () => {
+  const clinic = useClinic();
+  const fillBranch = (text: string) =>
+    text
+      .replace(/\{name\}/g, clinic.name)
+      .replace(/\{area\}/g, clinic.area)
+      .replace(/\{address\}/g, clinic.address.full);
   // First item open by default
   const [openIds, setOpenIds] = useState<string[]>([FAQS_DATA[0].id]);
 
@@ -16,7 +23,7 @@ export const FaqSection: React.FC = () => {
   return (
     <section 
       id="faqs" 
-      className="py-16 sm:py-24 bg-surface-light relative"
+      className="py-16 sm:py-24 relative"
       aria-labelledby="faq-title"
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -25,7 +32,7 @@ export const FaqSection: React.FC = () => {
         <SectionHeader
           eyebrow="Frequently Asked Questions"
           title="Common Questions About Your Visit."
-          description="Straightforward answers regarding consultation appointments, clinic location in Yashoda Nagar, and eye care preparation."
+          description={`Straightforward answers regarding consultation appointments, clinic location in ${clinic.area}, and eye care preparation.`}
           align="center"
         />
 
@@ -39,7 +46,7 @@ export const FaqSection: React.FC = () => {
             return (
               <div 
                 key={faq.id}
-                className="bg-white rounded-2xl border border-steel/20 shadow-subtle overflow-hidden transition-all duration-200"
+                className="glass-panel rounded-2xl overflow-hidden transition-all duration-200"
               >
                 <h3>
                   <button
@@ -55,7 +62,7 @@ export const FaqSection: React.FC = () => {
                         0{index + 1}.
                       </span>
                       <span className="font-display font-bold text-sm sm:text-base text-navy leading-snug">
-                        {faq.question}
+                        {fillBranch(faq.question)}
                       </span>
                     </span>
 
@@ -79,7 +86,7 @@ export const FaqSection: React.FC = () => {
                     !isOpen ? 'hidden' : 'block'
                   }`}
                 >
-                  <p>{faq.answer}</p>
+                  <p>{fillBranch(faq.answer)}</p>
                 </div>
               </div>
             );
@@ -87,7 +94,7 @@ export const FaqSection: React.FC = () => {
         </div>
 
         {/* Additional Help Callout */}
-        <div className="mt-10 p-5 rounded-2xl bg-white border border-warm-border text-center flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-10 p-5 rounded-2xl glass-panel text-center flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3 text-left">
             <div className="w-10 h-10 rounded-xl bg-teal-subtle text-teal flex items-center justify-center shrink-0">
               <PhoneCall className="w-5 h-5" />
