@@ -4,8 +4,13 @@ import type { AdminBooking } from '../../types';
 import { BookingActions, ReasonText, SOURCE_LABEL } from './BookingActions';
 import { StatusBadge } from './StatusBadge';
 
-/** One booking as a card, used under 768px instead of the table. */
-export const BookingCard: React.FC<{ booking: AdminBooking }> = ({ booking: b }) => {
+interface BookingCardProps {
+  booking: AdminBooking;
+  slotFree?: boolean;
+}
+
+/** One booking as a card, used under 1024px instead of the table. */
+export const BookingCard: React.FC<BookingCardProps> = ({ booking: b, slotFree = false }) => {
   const waitlisted = b.status === 'Waitlisted';
   return (
     <div
@@ -40,7 +45,7 @@ export const BookingCard: React.FC<{ booking: AdminBooking }> = ({ booking: b })
         </p>
       )}
       <div className="mt-2">
-        <BookingActions booking={b} />
+        <BookingActions booking={b} slotFree={slotFree} />
       </div>
     </div>
   );

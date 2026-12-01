@@ -57,3 +57,6 @@ export const useBranch = () => {
 
 /** Current branch's details merged with the shared clinic info */
 export const useClinic = () => useBranch().clinic;
+
+/** Like useBranch, but returns null outside BranchProvider (e.g. the reception dashboard) */
+export const useOptionalBranch = () => useContext(BranchContext);

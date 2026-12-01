@@ -1,6 +1,6 @@
 import React from 'react';
 import { useDashboard } from '../admin';
-import { addDays, closedWeekdays, dayLabel, isClosedDate, MAX_DAYS_AHEAD, nextOpenDate, weekdayName } from '../dates';
+import { addDays, closedWeekdays, dayLabel, isClosedDate, MAX_DAYS_AHEAD, nextOpenDate, openWindow, weekdayName } from '../dates';
 import type { ClinicLocation } from '../../types';
 import { inputClass } from './FormFields';
 
@@ -8,27 +8,40 @@ import { inputClass } from './FormFields';
 export const closedFor = (locations: ClinicLocation[], locationId: string) =>
   closedWeekdays(locations.find(l => l.id === locationId)?.closedDays);
 
-/** The date if the branch is open that day, else its next open day */
+/** Block mode: the date if the branch is open that day, else its next open day */
 export const openDateFor = (locations: ClinicLocation[], locationId: string, date: string) =>
   nextOpenDate(date, closedFor(locations, locationId));
+
+/** The branch's booking window: today plus the next open days (as the backend allows) */
+export const bookingWindowFor = (locations: ClinicLocation[], locationId: string, today: string, daysAhead: number) =>
+  openWindow(today, closedFor(locations, locationId), daysAhead);
+
+/** Booking mode: the date if it is in the window, else the first window date after it, else the first one */
+export const windowDateFor = (window: string[], date: string) =>
+  window.includes(date) ? date : window.find(d => d > date) ?? window[0] ?? date;
 
 interface DayPickerProps {
   id: string;
   value: string;
   onChange: (date: string) => void;
   locationId: string;
+  /** booking: only the open-day window is selectable (walk-in, reschedule). block: today to +30 days. */
+  mode: 'booking' | 'block';
   error?: string;
   describedBy?: string;
 }
 
 /**
- * Today to 30 days ahead, as a select. The branch's weekly closed days are listed but disabled,
- * e.g. "Sun, 6 Dec (closed on Sundays)".
+ * A date select. Dates that cannot be used are still listed but disabled, with the reason:
+ * "Sun, 6 Dec (closed on Sundays)" or "Thu, 4 Dec (not open for booking yet)".
  */
-export const DayPicker: React.FC<DayPickerProps> = ({ id, value, onChange, locationId, error, describedBy }) => {
-  const { today, locations } = useDashboard();
+export const DayPicker: React.FC<DayPickerProps> = ({ id, value, onChange, locationId, mode, error, describedBy }) => {
+  const { today, locations, daysAhead } = useDashboard();
   const closed = closedFor(locations, locationId);
-  const days = Array.from({ length: MAX_DAYS_AHEAD + 1 }, (_, i) => addDays(today, i));
+  const window = mode === 'booking' ? openWindow(today, closed, daysAhead) : null;
+  // Booking mode lists two weeks so the next few unavailable days are visible too.
+  const count = mode === 'booking' ? 14 : MAX_DAYS_AHEAD + 1;
+  const days = Array.from({ length: count }, (_, i) => addDays(today, i));
 
   return (
     <select
@@ -41,12 +54,14 @@ export const DayPicker: React.FC<DayPickerProps> = ({ id, value, onChange, locat
     >
       {days.map((d, i) => {
         const isClosed = isClosedDate(d, closed);
+        const outside = !isClosed && !!window && !window.includes(d);
         const prefix = i === 0 ? 'Today · ' : i === 1 ? 'Tomorrow · ' : '';
+        const why = isClosed ? ` (closed on ${weekdayName(d)}s)` : outside ? ' (not open for booking yet)' : '';
         return (
-          <option key={d} value={d} disabled={isClosed}>
+          <option key={d} value={d} disabled={isClosed || outside}>
             {prefix}
             {dayLabel(d)}
-            {isClosed ? ` (closed on ${weekdayName(d)}s)` : ''}
+            {why}
           </option>
         );
       })}

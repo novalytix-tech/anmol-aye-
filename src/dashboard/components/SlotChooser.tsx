@@ -1,7 +1,8 @@
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useMemo, useState } from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { useDashboard } from '../admin';
 import { buildSchedule, type SlotRow } from '../schedule';
+import type { BookingListData } from '../../types';
 import { ErrorText, labelClass } from './FormFields';
 
 export interface SlotChoice {
@@ -40,10 +41,8 @@ export const SlotChooser: React.FC<SlotChooserProps> = ({
   reloadKey = 0,
   label = 'Time slot',
 }) => {
-  const { admin, waitlistCap } = useDashboard();
-  const [rows, setRows] = useState<SlotRow[] | null>(null);
-  /** Weekday name when the branch is closed on this date (e.g. "Sunday") */
-  const [closedDay, setClosedDay] = useState<string | null>(null);
+  const { admin, waitlistCap, locations, today, nowMin } = useDashboard();
+  const [listData, setListData] = useState<BookingListData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
   const labelId = useId();
@@ -51,12 +50,11 @@ export const SlotChooser: React.FC<SlotChooserProps> = ({
 
   useEffect(() => {
     if (!locationId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      setRows(null);
+      setListData(null);
       return;
     }
     let cancelled = false;
-    setRows(null);
-    setClosedDay(null);
+    setListData(null);
     setLoadError(null);
     admin.listBookings({ date, locationId }).then(res => {
       if (cancelled) return;
@@ -64,33 +62,52 @@ export const SlotChooser: React.FC<SlotChooserProps> = ({
         setLoadError(res.error);
         return;
       }
-      const schedule = buildSchedule(res).find(s => s.summary.locationId === locationId);
-      setClosedDay(schedule?.summary.closed ? schedule.summary.closedDay ?? 'this day' : null);
-      setRows(schedule?.summary.closed ? [] : schedule?.rows ?? []);
+      setListData(res);
     });
     return () => {
       cancelled = true;
     };
   }, [admin, locationId, date, reloadKey, retry]);
 
-  // Drop a selection that is no longer offered after a reload.
-  const options: Option[] = (rows ?? []).map(row => {
-    const occupant = row.occupants[0];
-    if (row.block) return { row, selectable: false, tag: 'Blocked' };
-    if (mode === 'block') return { row, selectable: true, waitlist: false, tag: occupant ? 'Booked' : undefined };
-    if (!occupant) return { row, selectable: true, waitlist: false };
-    if (mode === 'reschedule') return { row, selectable: false, tag: occupant.bookingId === currentBookingId ? 'Current' : 'Booked' };
-    if (row.waitlist.length < waitlistCap) {
-      return { row, selectable: true, waitlist: true, tag: `Waitlist ${row.waitlist.length}/${waitlistCap}` };
-    }
-    return { row, selectable: false, tag: 'Full' };
-  });
+  const slotMinutesByLoc = useMemo(() => {
+    const map: Record<string, number> = {};
+    locations.forEach(l => {
+      if (l.slotMinutes > 0) map[l.id] = l.slotMinutes;
+    });
+    return map;
+  }, [locations]);
 
+  const schedule = useMemo(() => {
+    if (!listData) return null;
+    return buildSchedule(listData, { today, nowMin, slotMinutesByLoc }).find(s => s.summary.locationId === locationId) ?? null;
+  }, [listData, locationId, today, nowMin, slotMinutesByLoc]);
+
+  const closedDay = schedule?.summary.closed ? schedule.summary.closedDay ?? 'this day' : null;
+  const rows = listData ? (schedule?.summary.closed ? [] : schedule?.rows ?? []) : null;
+
+  // Walk-in and reschedule hide ended slots on today.
+  const options: Option[] = useMemo(() => {
+    return (rows ?? [])
+      .filter(row => mode === 'block' || !row.ended)
+      .map(row => {
+        const occupant = row.occupants[0];
+        if (row.block) return { row, selectable: false, tag: 'Blocked' };
+        if (mode === 'block') return { row, selectable: true, waitlist: false, tag: occupant ? 'Booked' : undefined };
+        if (!occupant) return { row, selectable: true, waitlist: false };
+        if (mode === 'reschedule') return { row, selectable: false, tag: occupant.bookingId === currentBookingId ? 'Current' : 'Booked' };
+        if (row.waitlist.length < waitlistCap) {
+          return { row, selectable: true, waitlist: true, tag: `Waitlist ${row.waitlist.length}/${waitlistCap}` };
+        }
+        return { row, selectable: false, tag: 'Full' };
+      });
+  }, [rows, mode, currentBookingId, waitlistCap]);
+
+  // Drop a selection that is no longer offered after a reload or minute rollover.
   useEffect(() => {
     if (!value || !rows) return;
     const still = options.find(o => o.row.time === value.time);
     if (!still || !still.selectable || still.waitlist !== value.waitlist) onChange(null);
-  }, [rows]); // only when fresh slots arrive
+  }, [rows, options]);
 
   const anySelectable = options.some(o => o.selectable);
 
@@ -120,6 +137,8 @@ export const SlotChooser: React.FC<SlotChooserProps> = ({
         <p className="text-sm text-steel">The clinic is closed on {closedDay}s. Choose another date.</p>
       ) : rows.length === 0 ? (
         <p className="text-sm text-steel">No slots are set up for this branch.</p>
+      ) : options.length === 0 ? (
+        <p className="text-sm text-steel">Today&apos;s slots are already over. Try another date or branch.</p>
       ) : (
         <>
           {!anySelectable && <p className="mb-2 text-sm text-steel">No free slots on this date. Try another date or branch.</p>}

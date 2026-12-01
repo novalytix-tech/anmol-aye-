@@ -4,7 +4,7 @@ import { useDashboard } from '../admin';
 import type { WalkInPreset } from '../actions';
 import { isSlotError, NO_ERRORS, toFormErrors, type FormErrors } from '../errors';
 import type { BookingResult, WalkInPayload } from '../../types';
-import { DayPicker, openDateFor } from './DayPicker';
+import { bookingWindowFor, DayPicker, windowDateFor } from './DayPicker';
 import { ErrorBox, Field, inputClass, labelClass } from './FormFields';
 import { Modal } from './Modal';
 import { SlotChooser, type SlotChoice } from './SlotChooser';
@@ -18,13 +18,13 @@ interface WalkInModalProps {
 
 /** Reception booking: a walk-in at the desk or a booking taken over the phone. */
 export const WalkInModal: React.FC<WalkInModalProps> = ({ preset, defaultLocationId, onClose, onDone }) => {
-  const { admin, locations, today } = useDashboard();
+  const { admin, locations, today, daysAhead } = useDashboard();
+  // Only the next open days can be booked (same window as the public site); any of today's slots is fine.
+  const inWindow = (loc: string, d: string) => windowDateFor(bookingWindowFor(locations, loc, today, daysAhead), d);
   const [source, setSource] = useState<'WalkIn' | 'Reception'>('WalkIn');
   const [locationId, setLocationId] = useState(preset?.locationId ?? defaultLocationId);
-  // Start on the preset date, or the next day this branch is open.
-  const [date, setDate] = useState(() =>
-    openDateFor(locations, preset?.locationId ?? defaultLocationId, preset?.date && preset.date >= today ? preset.date : today)
-  );
+  // Start on the preset date, or the nearest date in the booking window.
+  const [date, setDate] = useState(() => inWindow(preset?.locationId ?? defaultLocationId, preset?.date ?? today));
   const [choice, setChoice] = useState<SlotChoice | null>(
     preset?.slotTime && preset.date === date ? { time: preset.slotTime, label: preset.slotTime, waitlist: false } : null
   );
@@ -39,7 +39,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({ preset, defaultLocatio
 
   const changeWhere = (loc: string, d: string) => {
     setLocationId(loc);
-    setDate(openDateFor(locations, loc, d)); // never land on the branch's closed day
+    setDate(inWindow(loc, d)); // never land on a closed day or outside the booking window
     setChoice(null);
     setErrors(NO_ERRORS);
   };
@@ -136,7 +136,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({ preset, defaultLocatio
           </Field>
           <Field id="wi-date" label="Date" required error={errors.fields.date}>
             {d => (
-              <DayPicker id="wi-date" value={date} onChange={v => changeWhere(locationId, v)} locationId={locationId} error={errors.fields.date} describedBy={d} />
+              <DayPicker id="wi-date" mode="booking" value={date} onChange={v => changeWhere(locationId, v)} locationId={locationId} error={errors.fields.date} describedBy={d} />
             )}
           </Field>
         </div>
@@ -169,7 +169,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({ preset, defaultLocatio
         {errors.patient && <ErrorBox>{errors.patient}</ErrorBox>}
 
         <div className="grid grid-cols-[6rem_1fr] gap-3">
-          <Field id="wi-age" label="Age" error={errors.fields.age}>
+          <Field id="wi-age" label="Age" required error={errors.fields.age}>
             {(d, inv) => (
               <input id="wi-age" inputMode="numeric" value={age} onChange={e => setAge(e.target.value)} aria-describedby={d} aria-invalid={inv} className={inputClass(errors.fields.age)} />
             )}

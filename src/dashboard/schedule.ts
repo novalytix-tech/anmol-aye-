@@ -1,4 +1,5 @@
 import type { AdminBooking, BlockedEntry, BookingFullStatus, BookingListData, LocationSummary } from '../types';
+import { isSlotEnded, toMinutes } from './dates';
 
 /** Statuses that hold a slot's single seat (same rule as the backend) */
 export const OCCUPYING: BookingFullStatus[] = ['Confirmed', 'Arrived', 'Completed', 'NoShow'];
@@ -6,6 +7,8 @@ export const OCCUPYING: BookingFullStatus[] = ['Confirmed', 'Arrived', 'Complete
 export interface SlotRow {
   time: string;
   label: string;
+  /** True only for today's slots whose end time has passed */
+  ended: boolean;
   /** Slot or whole-day block covering this slot */
   block: BlockedEntry | null;
   occupants: AdminBooking[];
@@ -19,8 +22,25 @@ export interface BranchSchedule {
   rows: SlotRow[];
 }
 
+export interface BuildScheduleOptions {
+  today?: string;
+  nowMin?: number;
+  slotMinutesByLoc?: Record<string, number>;
+}
+
+/** Infer slot duration from consecutive summary slots when getLocations hasn't loaded slotMinutes. */
+function inferSlotMinutes(summary: LocationSummary, explicit?: number): number {
+  if (explicit && explicit > 0) return explicit;
+  const list = summary.slots ?? [];
+  if (list.length >= 2) {
+    const diff = toMinutes(list[1].time) - toMinutes(list[0].time);
+    if (diff > 0) return diff;
+  }
+  return 15;
+}
+
 /** One schedule per branch in the list: every slot of the day in time order with its bookings. */
-export function buildSchedule(data: BookingListData): BranchSchedule[] {
+export function buildSchedule(data: BookingListData, opts?: BuildScheduleOptions): BranchSchedule[] {
   return data.summary.map(summary => {
     const id = summary.locationId;
     const bookings = data.bookings.filter(b => b.locationId === id);
@@ -28,18 +48,25 @@ export function buildSchedule(data: BookingListData): BranchSchedule[] {
     const dayBlock = blocks.find(b => b.wholeDay) ?? null;
 
     // Slots come from the backend; older deployments without `slots` still show booked times.
-    const slots = new Map<string, string>();
-    (summary.slots ?? []).forEach(s => slots.set(s.time, s.label));
-    bookings.forEach(b => slots.has(b.slotTime) || slots.set(b.slotTime, b.slotLabel));
-    blocks.forEach(b => b.slotTime && !slots.has(b.slotTime) && slots.set(b.slotTime, b.slotTime));
+    const slots = new Map<string, { label: string; ended: boolean }>();
+    (summary.slots ?? []).forEach(s => slots.set(s.time, { label: s.label, ended: !!s.ended }));
+    bookings.forEach(b => slots.has(b.slotTime) || slots.set(b.slotTime, { label: b.slotLabel, ended: false }));
+    blocks.forEach(b => b.slotTime && !slots.has(b.slotTime) && slots.set(b.slotTime, { label: b.slotTime, ended: false }));
+
+    const slotMinutes = inferSlotMinutes(summary, opts?.slotMinutesByLoc?.[id]);
 
     const rows = [...slots.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([time, label]) => {
+      .map(([time, meta]) => {
         const here = bookings.filter(b => b.slotTime === time);
+        const clientEnded =
+          opts?.today !== undefined && opts?.nowMin !== undefined
+            ? isSlotEnded(time, slotMinutes, data.date, opts.today, opts.nowMin)
+            : false;
         return {
           time,
-          label,
+          label: meta.label,
+          ended: meta.ended || clientEnded,
           block: dayBlock ?? blocks.find(b => b.slotTime === time) ?? null,
           occupants: here.filter(b => OCCUPYING.includes(b.status)),
           waitlist: here.filter(b => b.status === 'Waitlisted').sort((a, b) => (a.waitlistPos ?? 99) - (b.waitlistPos ?? 99)),

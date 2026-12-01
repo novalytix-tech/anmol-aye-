@@ -48,6 +48,10 @@ export type ApiErrorCode =
   /** The branch's weekly closed day (e.g. Sunday) */
   | 'CLOSED_DAY'
   | 'OUT_OF_WINDOW'
+  /** Reception booking/reschedule outside the next open days */
+  | 'OUTSIDE_WINDOW'
+  /** Reception booking/reschedule into a slot on today whose end time has passed */
+  | 'SLOT_ENDED'
   | 'PAST_DATE'
   | 'RATE_LIMIT'
   | 'REJECTED'
@@ -188,6 +192,8 @@ export interface AdminBooking {
 export interface SummarySlot {
   time: string;
   label: string;
+  /** True only for today's slots whose end time has passed (India time) */
+  ended?: boolean;
 }
 
 export interface LocationSummary {

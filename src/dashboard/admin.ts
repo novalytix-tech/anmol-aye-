@@ -47,7 +47,11 @@ export interface DashboardContextValue {
   /** Active clinic locations (names from getLocations, falling back to listBookings) */
   locations: ClinicLocation[];
   waitlistCap: number;
+  /** Open days reception (and patients) can book: today plus the next open days */
+  daysAhead: number;
   today: string;
+  /** Current minute of day (0..1439) in India time, updated every minute */
+  nowMin: number;
   toast: (t: ToastInput) => void;
   locationName: (id: string) => string;
 }
