@@ -99,7 +99,7 @@ const SOURCES = ['Online', 'WalkIn', 'Reception'];
 
 const REASON_MAX = 500;            // reason for visit (online form sends its notes here)
 const PHONE_DAILY_LIMIT = 3;       // active bookings per phone per date, both clinics together
-const ADMIN_DAYS_AHEAD = 30;       // reception can book/reschedule up to this many days after today
+const BLOCK_DAYS_AHEAD = 30;       // reception can block slots/days up to this many days after today
 const RATE_LIMIT_MAX = 8;          // public book() attempts per phone per hour
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 
@@ -336,7 +336,7 @@ function apiListBookings_(p, ctx) {
     .map(publicBooking_);
 
   const locs = ctx.locations.filter(l => (locFilter ? l.id === locFilter : l.active));
-  const summary = locs.map(loc => summarizeLocation_(loc, date, dayRows, blockIdx));
+  const summary = locs.map(loc => summarizeLocation_(loc, date, dayRows, blockIdx, ctx));
 
   return {
     date: date,
@@ -472,7 +472,10 @@ function apiBlockSlot_(p, ctx) {
   const loc = findLocation_(ctx, p.locationId, false);
   const date = readDate_(p.date);
   if (!isRealDate_(date)) fail_('Please choose a valid date.', 'VALIDATION');
-  if (date < ctx.today) fail_('You cannot block a date in the past.', 'VALIDATION');
+  if (date < ctx.today) fail_('You cannot block a date in the past.', 'VALIDATION', 'date');
+  if (date > addDays_(ctx, BLOCK_DAYS_AHEAD)) {
+    fail_('Slots can be blocked up to ' + BLOCK_DAYS_AHEAD + ' days ahead. Please choose an earlier date.', 'VALIDATION', 'date');
+  }
   const slot = str_(p.slotTime) ? readTime_(p.slotTime) : '';
   if (slot && generateSlots_(loc).indexOf(slot) === -1) {
     fail_(slot + ' is not an appointment time at ' + loc.name + '.', 'VALIDATION');
@@ -532,7 +535,7 @@ function apiUnblockSlot_(p, ctx) {
 function createBooking_(p, ctx, opts) {
   const name = validateName_(p.name);
   const phone = normalizePhone_(p.phone);
-  const age = validateAge_(p.age);
+  const age = validateAge_(p.age, true);
   const reason = cleanText_(p.reason, REASON_MAX, 'Reason for visit', false, 'reason');
   const loc = findLocation_(ctx, p.locationId, true);
   const date = readDate_(p.date);
@@ -595,22 +598,24 @@ function createBooking_(p, ctx, opts) {
 
 /**
  * Throws a patient-friendly error unless the date/slot can be booked right now.
- * Public: only dates in the open-day window (DaysAhead open days), and not within the cutoff.
- * Reception (adminMode): today (any slot, even one that has started) up to ADMIN_DAYS_AHEAD days ahead.
+ * Both use the same window: the next DaysAhead OPEN days (weekly closed days skipped).
+ * Public: also not within the cutoff (OUT_OF_WINDOW outside the window).
+ * Reception (adminMode): any of today's slots, even one that has started; OUTSIDE_WINDOW outside
+ * the window, PAST_DATE for an earlier day.
  * Both: never on the branch's weekly closed days (CLOSED_DAY).
  */
 function assertSlotBookable_(ctx, loc, date, slot, blockIdx, adminMode) {
   if (!isRealDate_(date)) fail_('Please choose a valid date.', 'VALIDATION', 'date');
-  if (adminMode) {
-    if (date < ctx.today) fail_('That date has already passed. Please choose today or a later date.', 'PAST_DATE', 'date');
-    if (date > addDays_(ctx, ADMIN_DAYS_AHEAD)) {
-      fail_('Reception can book up to ' + ADMIN_DAYS_AHEAD + ' days ahead. Please choose an earlier date.', 'OUT_OF_WINDOW', 'date');
-    }
+  if (adminMode && date < ctx.today) {
+    fail_('That date has already passed. Please choose today or a later date.', 'PAST_DATE', 'date');
   }
   if (isClosedDay_(loc, date)) {
     fail_('The clinic is closed on ' + closedDayName_(loc, date) + 's. Please choose another date.', 'CLOSED_DAY', 'date');
   }
-  if (!adminMode && windowDates_(ctx, loc).indexOf(date) === -1) {
+  if (windowDates_(ctx, loc).indexOf(date) === -1) {
+    if (adminMode) {
+      fail_('Bookings can only be made for the next ' + ctx.cfg.DaysAhead + ' open days. Please choose one of those dates.', 'OUTSIDE_WINDOW', 'date');
+    }
     fail_('Appointments can only be booked for the next ' + ctx.cfg.DaysAhead + ' open days. Please choose another date.', 'OUT_OF_WINDOW', 'date');
   }
   if (generateSlots_(loc).indexOf(slot) === -1) {
@@ -618,6 +623,10 @@ function assertSlotBookable_(ctx, loc, date, slot, blockIdx, adminMode) {
   }
   if (isPast_(ctx, date, slot, adminMode)) {
     fail_('Online booking for this time has closed. Please choose a later slot, or call the clinic.', 'CLOSED', 'slotTime');
+  }
+  // Reception may use today's running slot, but not one whose end time has passed.
+  if (adminMode && isSlotEnded_(ctx, loc, date, slot)) {
+    fail_('This time slot is already over.', 'SLOT_ENDED', 'slotTime');
   }
   const block = findBlock_(blockIdx, loc.id, date, slot);
   if (block) {
@@ -792,12 +801,17 @@ function addDays_(ctx, n) {
   return fmt_(new Date(ctx.now.getTime() + n * DAY_MS), 'yyyy-MM-dd');
 }
 
-/** Online: a slot is past once it starts within the cutoff. Reception: any slot today is still usable. */
+/** Online: a slot is past once it starts within the cutoff. Reception: see isSlotEnded_. */
 function isPast_(ctx, date, slot, adminMode) {
   if (date < ctx.today) return true;
   if (date > ctx.today) return false;
   if (adminMode) return false;
   return toMin_(slot) < ctx.nowMin + ctx.cfg.BookingCutoffMinutes;
+}
+
+/** Today's slot whose END (start + SlotMinutes) is now or earlier, India time. The running slot is not ended. */
+function isSlotEnded_(ctx, loc, date, slot) {
+  return date === ctx.today && toMin_(slot) + loc.slotMinutes <= ctx.nowMin;
 }
 
 function slotKey_(locId, date, slot) {
@@ -844,7 +858,7 @@ function compareBookings_(a, b) {
     byWaitlist_(a, b);
 }
 
-function summarizeLocation_(loc, date, dayRows, blockIdx) {
+function summarizeLocation_(loc, date, dayRows, blockIdx, ctx) {
   const slots = generateSlots_(loc);
   const closed = isClosedDay_(loc, date);
   const counts = {};
@@ -868,7 +882,8 @@ function summarizeLocation_(loc, date, dayRows, blockIdx) {
     closed: closed,
     closedDay: closed ? closedDayName_(loc, date) : null,
     // Every slot of the day, so the dashboard can show free rows (Settings-generated, with labels).
-    slots: slots.map(t => ({ time: t, label: timeLabel_(t) })),
+    // ended: today's slots whose end time has passed (India time), so the dashboard need not work it out.
+    slots: slots.map(t => ({ time: t, label: timeLabel_(t), ended: isSlotEnded_(ctx, loc, date, t) })),
   };
 }
 
@@ -921,11 +936,18 @@ function stripPhonePrefix_(d) {
   return d;
 }
 
-/** Returns the age as a string ("" when not given), since the Age column is plain text. */
-function validateAge_(v) {
-  if (v === undefined || v === null || str_(v) === '') return '';
-  const n = Number(v);
-  if (!Number.isInteger(n) || n < 0 || n > 120) fail_('Please enter a valid age (0 to 120).', 'VALIDATION', 'age');
+/**
+ * Age as a whole number 0–120, returned as a string (the Age column is plain text).
+ * required: new bookings must give it; edits may leave it blank (older rows have no age).
+ */
+function validateAge_(v, required) {
+  const s = str_(v);
+  if (s === '') {
+    if (required) fail_("Please enter the patient's age.", 'VALIDATION', 'age');
+    return '';
+  }
+  const n = /^\d{1,3}$/.test(s) ? Number(s) : NaN;
+  if (!(n >= 0 && n <= 120)) fail_('Please enter the age as a whole number from 0 to 120.', 'VALIDATION', 'age');
   return String(n);
 }
 
@@ -1422,7 +1444,7 @@ function testAll() {
   if (!loc) throw new Error('testAll needs at least one active location in Settings.');
   const loc2 = active[1] || null;
   const slots = generateSlots_(loc);
-  if (slots.length < 5) throw new Error('testAll needs a location with at least 5 slots.');
+  if (slots.length < 9) throw new Error('testAll needs a location with at least 9 slots.');
 
   const date = ctx.today;              // 2099-01-05
   const tomorrow = addDays_(ctx, 1);   // 2099-01-06
@@ -1556,11 +1578,53 @@ function testAll() {
       () => apiReschedule_({ bookingId: c.bookingId, date: addDays_(ctx, -1), slotTime: slots[3] }, ctx), 'PAST_DATE');
     expectError('walk-in: reception cannot book a past day',
       () => apiAddWalkIn_(patient('Test Past', '9999900007', slots[1], { date: addDays_(ctx, -1) }), ctx), 'PAST_DATE');
-    const later = attempt('walk-in: reception can book beyond the public window',
-      () => apiAddWalkIn_(patient('Test Later', '9999900007', slots[1], { date: addDays_(ctx, 10) }), ctx));
-    check('walk-in: reception can book 10 days ahead', later && later.status === 'Confirmed', later);
-    expectError('walk-in: reception cannot book more than 30 days ahead',
-      () => apiAddWalkIn_(patient('Test Far', '9999900007', slots[1], { date: addDays_(ctx, ADMIN_DAYS_AHEAD + 1) }), ctx), 'OUT_OF_WINDOW');
+    // Reception uses the same window as the public site: the next DaysAhead open days.
+    const lastOpen = addDays_(ctx, 2); // Mon window = Mon, Tue, Wed
+    const edge = attempt('walk-in: reception can book on the last day of the window',
+      () => apiAddWalkIn_(patient('Test Edge', '9999900007', slots[6], { date: lastOpen }), ctx));
+    check('walk-in: reception can book on the last open day of the window', edge && edge.status === 'Confirmed', edge);
+    expectError('walk-in: reception cannot book beyond the window (10 days ahead)',
+      () => apiAddWalkIn_(patient('Test Later', '9999900021', slots[1], { date: addDays_(ctx, 10) }), ctx), 'OUTSIDE_WINDOW');
+    expectError('walk-in: reception cannot book the day after the window',
+      () => apiAddWalkIn_(patient('Test Later', '9999900021', slots[1], { date: addDays_(ctx, 3) }), ctx), 'OUTSIDE_WINDOW');
+    expectError('reschedule: reception cannot move a booking beyond the window',
+      () => apiReschedule_({ bookingId: c.bookingId, date: addDays_(ctx, 5), slotTime: slots[3] }, ctx), 'OUTSIDE_WINDOW');
+    const ctxLate = makeCtx_(new Date('2099-01-05T13:50:00+05:30')); // Monday, all morning slots started
+    ctxLate.test = true;
+    sundayClosed(ctxLate);
+    // 13:50: a slot that ended (12:45–13:00) is refused; the running one (start <= 13:50 < end) is allowed.
+    const step = loc.slotMinutes;
+    const running = slots.find(t => toMin_(t) <= toMin_('13:50') && toMin_(t) + step > toMin_('13:50'));
+    expectError('walk-in: reception cannot book a slot that has already ended today',
+      () => apiAddWalkIn_(patient('Test Ended', '9999900022', slots[7]), ctxLate), 'SLOT_ENDED');
+    expectError('reschedule: reception cannot move a booking into a slot that has ended today',
+      () => apiReschedule_({ bookingId: c.bookingId, date: ctxLate.today, slotTime: slots[8] }, ctxLate), 'SLOT_ENDED');
+    const started = attempt('walk-in: reception can book the slot that is running now',
+      () => apiAddWalkIn_(patient('Test Running', '9999900022', running), ctxLate));
+    check('walk-in: reception can book the slot that is running now (' + running + ')', started && started.status === 'Confirmed', started);
+    const lateSlots = apiListBookings_({ date: ctxLate.today, locationId: loc.id }, ctxLate).summary[0].slots;
+    check('listBookings: ended is true for finished slots today and false for the running one',
+      lateSlots[0].ended === true && lateSlots.find(x => x.time === running).ended === false &&
+        apiListBookings_({ date: addDays_(ctx, 1), locationId: loc.id }, ctxLate).summary[0].slots.every(x => x.ended === false),
+      lateSlots.map(x => x.time + ':' + x.ended).join(' '));
+    expectError('block: reception cannot block more than 30 days ahead',
+      () => apiBlockSlot_({ locationId: loc.id, date: addDays_(ctx, BLOCK_DAYS_AHEAD + 1), reason: 'Test far block' }, ctx), 'VALIDATION');
+
+    // Age is required for new bookings (book and walk-in), whole number 0–120.
+    const ageError = (name, fn) => {
+      try {
+        fn();
+        check(name, false, 'no error was thrown');
+      } catch (e) {
+        check(name, e.code === 'VALIDATION' && e.field === 'age', (e.code || 'internal') + '/' + e.field + ': ' + e.message);
+      }
+    };
+    ageError('age: online booking without an age is rejected (field age)',
+      () => apiBook_(patient('Test No Age', '9999900023', slots[8], { age: '' }), ctx));
+    ageError('age: 121 is rejected', () => apiBook_(patient('Test Old', '9999900023', slots[8], { age: 121 }), ctx));
+    ageError('age: 4.5 is rejected', () => apiBook_(patient('Test Half', '9999900023', slots[8], { age: '4.5' }), ctx));
+    ageError('age: walk-in without an age is rejected (field age)',
+      () => apiAddWalkIn_(patient('Test No Age', '9999900023', slots[8], { age: null }), ctx));
 
     // --- Blocking -------------------------------------------------------------------------------
     apiBlockSlot_({ locationId: loc.id, date: date, slotTime: slots[3], reason: 'Test block' }, ctx);
@@ -1584,14 +1648,14 @@ function testAll() {
     const d = apiBook_(patient('Test Patient D', '9999900004', slots[3]), ctx);
     check('unblock: the slot can be booked again', d.status === 'Confirmed', d);
 
-    // Whole-day unblock promotes in every slot of the day (Thursday 2099-01-08).
-    const day3 = addDays_(ctx, 3);
+    // Whole-day unblock promotes in every slot of the day (Wednesday 2099-01-07).
+    const day3 = addDays_(ctx, 2); // Wednesday, last day of the window
     const walk = (n, ph, s, extra) => apiAddWalkIn_(patient(n, ph, s, Object.assign({ date: day3 }, extra || {})), ctx);
-    const z1 = walk('Test Day One', '9999900015', slots[0]);
-    const z2 = walk('Test Day Two', '9999900016', slots[0], { joinWaitlist: true });
-    const z3 = walk('Test Day Three', '9999900017', slots[1]);
-    const z4 = walk('Test Day Four', '9999900018', slots[1], { joinWaitlist: true });
-    const z5 = walk('Test Day Five', '9999900019', slots[1], { joinWaitlist: true });
+    const z1 = walk('Test Day One', '9999900015', slots[2]);
+    const z2 = walk('Test Day Two', '9999900016', slots[2], { joinWaitlist: true });
+    const z3 = walk('Test Day Three', '9999900017', slots[3]);
+    const z4 = walk('Test Day Four', '9999900018', slots[3], { joinWaitlist: true });
+    const z5 = walk('Test Day Five', '9999900019', slots[3], { joinWaitlist: true });
     apiBlockSlot_({ locationId: loc.id, date: day3, reason: 'Test day block' }, ctx);
     const c1 = apiSetStatus_({ bookingId: z1.bookingId, status: 'Cancelled' }, ctx);
     const c3 = apiSetStatus_({ bookingId: z3.bookingId, status: 'Cancelled' }, ctx);

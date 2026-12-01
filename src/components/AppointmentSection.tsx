@@ -47,12 +47,14 @@ const SLOT_FIELDS: ApiErrorField[] = ['date', 'slotTime', 'locationId'];
 const FIELD_TO_INPUT: Partial<Record<ApiErrorField, string>> = {
   name: 'patientName',
   phone: 'phoneNumber',
+  age: 'age',
   reason: 'additionalMessage',
   notes: 'additionalMessage',
 };
 /** Form error key -> element to focus */
 const ERROR_FOCUS_ID: Record<string, string> = {
   patientName: 'patientName',
+  age: 'age',
   phoneNumber: 'phoneNumber',
   additionalMessage: 'additional-message',
   consent: 'consent',
@@ -68,6 +70,7 @@ const emptyForm = (): AppointmentFormData => ({
   consent: true,
   joinWaitlist: false,
   website: '',
+  age: '',
 });
 
 const isBranchId = (id: string): id is BranchId => id === 'yashoda' || id === 'kidwai';
@@ -247,6 +250,10 @@ export const AppointmentSection: React.FC = () => {
     else if (name.length < 2 || name.length > 60) e.patientName = 'Please enter the patient name (2 to 60 characters).';
     else if (!NAME_RE.test(name)) e.patientName = 'Please use only letters, spaces, dots, hyphens or apostrophes in the name.';
 
+    const age = (d.age ?? '').trim();
+    if (!age) e.age = "Please enter the patient's age.";
+    else if (!/^\d{1,3}$/.test(age) || Number(age) > 120) e.age = 'Please enter the age as a whole number from 0 to 120.';
+
     if (!d.phoneNumber.trim()) {
       e.phoneNumber = 'Please enter your phone number.';
     } else if (!validatePhone(d.phoneNumber)) {
@@ -274,7 +281,7 @@ export const AppointmentSection: React.FC = () => {
   });
 
   const focusFirstError = (errs: Record<string, string>) => {
-    const key = ['patientName', 'phoneNumber', 'additionalMessage', 'consent'].find(k => errs[k]);
+    const key = ['patientName', 'age', 'phoneNumber', 'additionalMessage', 'consent'].find(k => errs[k]);
     if (key) document.getElementById(ERROR_FOCUS_ID[key])?.focus();
   };
 
@@ -628,6 +635,34 @@ export const AppointmentSection: React.FC = () => {
                         <p id="patientName-error" role="alert" className="mt-1 text-xs text-red-600 flex items-center gap-1">
                           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                           <span>{errors.patientName}</span>
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Patient Age */}
+                    <div>
+                      <label htmlFor="age" className={labelClass}>
+                        Patient age (years) <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        id="age"
+                        name="age"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        maxLength={3}
+                        autoComplete="off"
+                        value={formData.age ?? ''}
+                        onChange={handleChange}
+                        placeholder="e.g. 58"
+                        className={`${inputClass(!!errors.age)} !pl-4 max-w-[8rem]`}
+                        aria-invalid={!!errors.age}
+                        aria-describedby={errors.age ? 'age-error' : undefined}
+                      />
+                      {errors.age && (
+                        <p id="age-error" role="alert" className="mt-1 text-xs text-red-600 flex items-center gap-1">
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                          <span>{errors.age}</span>
                         </p>
                       )}
                     </div>

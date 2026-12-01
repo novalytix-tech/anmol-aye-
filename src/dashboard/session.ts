@@ -1,5 +1,7 @@
+import { STAFF_TOKEN_KEY } from '../lib/staffSession';
+
 /** Reception session token. sessionStorage: it is gone when the tab or browser closes. */
-const KEY = 'aec-reception-token';
+const KEY = STAFF_TOKEN_KEY;
 
 export const readToken = (): string | null => {
   try {

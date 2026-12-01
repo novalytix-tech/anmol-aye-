@@ -1,13 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, Ban, LogOut, Plus, Printer, RefreshCw, Sparkles, X } from 'lucide-react';
+import { AlertCircle, Ban, LogOut, Plus, Printer, RefreshCw, Search, Sparkles, X } from 'lucide-react';
 import { getLocations } from '../lib/api';
 import type { AdminBooking, BookingListData, ClinicLocation, SettableStatus } from '../types';
+import { BRANCHES, type BranchId } from '../data/clinicData';
 import { WhatsAppIcon } from '../components/common/WhatsAppIcon';
+import { BranchLogo } from '../components/common/BranchLogo';
+import { BranchToggle, readBranchChoice, storeBranchChoice } from './components/BranchToggle';
 import { DashboardContext, type Admin, type DashboardContextValue, type ToastInput } from './admin';
 import { ActionsContext, type ActionsContextValue, type WalkInPreset } from './actions';
-import { istToday } from './dates';
+import { closedWeekdays, istNowMinutes, istToday, openWindow } from './dates';
 import { messageLink } from './messages';
-import { buildSchedule, type StatusFilter } from './schedule';
+import { buildSchedule, matchesFilters, type StatusFilter } from './schedule';
 import { AffectedBookingsDialog } from './components/AffectedBookingsDialog';
 import { BlockSlotModal } from './components/BlockSlotModal';
 import { EditBookingModal } from './components/EditBookingModal';
@@ -16,7 +19,7 @@ import { ConfirmDialog } from './components/Modal';
 import { RescheduleModal } from './components/RescheduleModal';
 import { PrintDayList, ScheduleView } from './components/ScheduleView';
 import { STATUS_LABEL } from './components/StatusBadge';
-import { SummaryCards } from './components/SummaryCards';
+import { SummaryBar } from './components/SummaryBar';
 import { Toasts, type Toast } from './components/Toasts';
 import { WalkInModal } from './components/WalkInModal';
 
@@ -29,6 +32,10 @@ type ModalEntry =
   | { kind: 'affected'; label: string; items: AdminBooking[]; handled: Record<string, string> };
 
 const AUTO_REFRESH_MS = 60_000;
+/** Full width with 16 / 24 / 32px side padding; capped at 1920px only on very wide screens.
+    Shared by the header and the content so the logo lines up with the cards and tables. */
+const PAGE = 'w-full max-w-[1920px] mx-auto px-4 md:px-6 xl:px-8';
+const ACTIVE_STATUSES = ['Confirmed', 'Waitlisted'];
 
 interface DashboardPageProps {
   admin: Admin;
@@ -37,8 +44,15 @@ interface DashboardPageProps {
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout }) => {
   const [today, setToday] = useState(istToday);
+  const [nowMin, setNowMin] = useState(istNowMinutes);
   const [date, setDate] = useState(today);
-  const [branch, setBranch] = useState('all');
+  // The branch on screen, remembered for this tab (Refresh and auto-refresh keep it).
+  // First load: Yashoda Nagar before 4 PM India time, Kidwai Nagar after.
+  const [branch, setBranchState] = useState<BranchId>(readBranchChoice);
+  const setBranch = (v: BranchId) => {
+    setBranchState(v);
+    storeBranchChoice(v);
+  };
   const [status, setStatus] = useState<StatusFilter>('active');
   const [query, setQuery] = useState('');
 
@@ -46,7 +60,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
   const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const [locationsData, setLocationsData] = useState<{ locations: ClinicLocation[]; waitlistCap: number } | null>(null);
+  const [locationsData, setLocationsData] = useState<{ locations: ClinicLocation[]; waitlistCap: number; daysAhead: number } | null>(null);
 
   const [modals, setModals] = useState<ModalEntry[]>([]);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -76,7 +90,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
       const id = ++requestId.current;
       lastLoadAt.current = Date.now();
       if (mode !== 'silent') setRefreshing(true);
-      const res = await admin.listBookings({ date, locationId: branch === 'all' ? undefined : branch });
+      const res = await admin.listBookings({ date }); // both branches: badges and search need them
       if (id !== requestId.current) return;
       setRefreshing(false);
       if (res.ok) {
@@ -87,7 +101,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
         setLoadError(res.error);
       }
     },
-    [admin, date, branch]
+    [admin, date]
   );
 
   useEffect(() => {
@@ -97,7 +111,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
 
   useEffect(() => {
     getLocations().then(res => {
-      if (res.ok) setLocationsData({ locations: res.locations, waitlistCap: res.waitlistCap });
+      if (res.ok) setLocationsData({ locations: res.locations, waitlistCap: res.waitlistCap, daysAhead: res.daysAhead });
     });
   }, []);
 
@@ -105,6 +119,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
   useEffect(() => {
     const tick = () => {
       setToday(istToday());
+      setNowMin(istNowMinutes());
       if (document.visibilityState === 'visible' && !modalOpenRef.current) load('silent');
     };
     const timer = window.setInterval(tick, AUTO_REFRESH_MS);
@@ -117,6 +132,31 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [load]);
+
+  // Recompute slot states every minute (aligned to minute boundary) even when modals are open or no refresh fires.
+  useEffect(() => {
+    let timer = 0;
+    const syncClock = () => {
+      setToday(istToday());
+      setNowMin(istNowMinutes());
+    };
+    const scheduleNext = () => {
+      const msUntilNextMinute = (60 - new Date().getSeconds()) * 1000 + 50;
+      timer = window.setTimeout(() => {
+        syncClock();
+        scheduleNext();
+      }, msUntilNextMinute);
+    };
+    scheduleNext();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') syncClock();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
 
   // ---- Locations: getLocations names, falling back to the summary ----------------------------
   const locations: ClinicLocation[] = useMemo(() => {
@@ -137,8 +177,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
   );
 
   const ctx: DashboardContextValue = useMemo(
-    () => ({ admin, locations, waitlistCap: locationsData?.waitlistCap ?? 3, today, toast, locationName }),
-    [admin, locations, locationsData, today, toast, locationName]
+    () => ({ admin, locations, waitlistCap: locationsData?.waitlistCap ?? 3, daysAhead: locationsData?.daysAhead ?? 3, today, nowMin, toast, locationName }),
+    [admin, locations, locationsData, today, nowMin, toast, locationName]
   );
 
   // ---- Modal stack --------------------------------------------------------------------------
@@ -183,6 +223,32 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
     return true;
   };
 
+  const confirmWaitlisted = async (b: AdminBooking) => {
+    setBusyKey(b.bookingId, true);
+    const res = await admin.reschedule({
+      bookingId: b.bookingId,
+      date: b.date,
+      slotTime: b.slotTime,
+      locationId: b.locationId,
+    });
+    setBusyKey(b.bookingId, false);
+    if (!res.ok) {
+      if (res.code !== 'AUTH') {
+        toast({ kind: 'error', message: res.error });
+        load('silent');
+      }
+      return false;
+    }
+    toast({
+      kind: 'success',
+      message: `${res.booking.name} confirmed for ${res.booking.slotLabel}.`,
+      action: { label: 'Send confirmation on WhatsApp', href: messageLink('confirmation', res.booking) },
+    });
+    addPromoted(res.promoted);
+    load('silent');
+    return true;
+  };
+
   const unblock = async (locationId: string, day: string, slotTime: string | null) => {
     const key = `block:${locationId}|${slotTime ?? ''}`;
     setBusyKey(key, true);
@@ -203,23 +269,57 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
     }
   };
 
+  // Main date selector: today plus the selected branch's next open days; nothing after that window.
+  const daysAhead = locationsData?.daysAhead ?? 3;
+  const bookingWindow = openWindow(today, closedWeekdays(locations.find(l => l.id === branch)?.closedDays), daysAhead);
+  const quickDates = [today, ...bookingWindow.filter(d => d !== today)];
+  const maxDate = bookingWindow[bookingWindow.length - 1] ?? today;
+  const isPast = date < today;
+
+  useEffect(() => {
+    if (date > maxDate) setDate(today); // e.g. after the branch filter changes
+  }, [date, maxDate, today]);
+
   const actions: ActionsContextValue = {
     changeStatus: (b, s) => void changeStatus(b, s),
+    confirmWaitlisted: b => void confirmWaitlisted(b),
     askCancel: b => push({ kind: 'cancel', booking: b }),
     openEdit: b => push({ kind: 'edit', booking: b }),
     openReschedule: b => push({ kind: 'reschedule', booking: b }),
     openWalkIn: preset => push({ kind: 'walkin', preset }),
     unblock: (loc, day, slot) => void unblock(loc, day, slot),
     busy,
+    readOnly: isPast,
   };
 
-  // ---- View ---------------------------------------------------------------------------------
-  const schedules = useMemo(() => (data ? buildSchedule(data) : []), [data]);
+  // ---- View: only the selected branch is shown -----------------------------------------------
+  const slotMinutesByLoc = useMemo(() => {
+    const map: Record<string, number> = {};
+    locations.forEach(l => {
+      if (l.slotMinutes > 0) map[l.id] = l.slotMinutes;
+    });
+    return map;
+  }, [locations]);
+  const schedules = useMemo(
+    () => (data ? buildSchedule(data, { today, nowMin, slotMinutesByLoc }).filter(s => s.summary.locationId === branch) : []),
+    [data, today, nowMin, slotMinutesByLoc, branch]
+  );
+  const summary = data?.summary.find(s => s.locationId === branch) ?? null;
   const filters = { status, query };
-  // Weekly closed day for every branch on screen: no "Add booking" for this date.
-  const allClosed = !!data && data.summary.length > 0 && data.summary.every(s => s.closed);
-  const openSummary = data?.summary.find(s => !s.closed);
-  const defaultLocation = branch !== 'all' ? branch : openSummary?.locationId ?? locations[0]?.id ?? 'yashoda';
+  // Active bookings (Confirmed + Waitlisted) per branch for the toggle's badges
+  const counts = useMemo(() => {
+    const c: Partial<Record<BranchId, number>> = {};
+    (data?.bookings ?? []).forEach(b => {
+      if (ACTIVE_STATUSES.includes(b.status)) c[b.locationId as BranchId] = (c[b.locationId as BranchId] ?? 0) + 1;
+    });
+    return c;
+  }, [data]);
+  // Search looks across both branches; matches at the other one are announced above the schedule.
+  const otherBranch: BranchId = branch === 'yashoda' ? 'kidwai' : 'yashoda';
+  const otherMatches = query.trim() && data ? data.bookings.filter(b => b.locationId === otherBranch && matchesFilters(b, filters)).length : 0;
+  // Weekly closed day at this branch: no "Add booking" for this date.
+  const branchClosed = !!summary?.closed;
+  const defaultLocation = branch;
   const top = modals[modals.length - 1];
 
   return (
@@ -227,45 +327,55 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
       <ActionsContext.Provider value={actions}>
         <div className="min-h-screen bg-surface-light/80">
           <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-warm-border print:hidden">
-            <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center gap-2">
-              <div className="mr-auto min-w-0">
-                <h1 className="font-display font-extrabold text-navy text-base sm:text-lg leading-tight">Reception</h1>
-                <p className="text-xs text-steel truncate">Anmol Eye Clinic · {data?.dateLabel ?? '…'}</p>
+            <div className={`${PAGE} py-2.5 flex flex-wrap md:flex-nowrap items-center gap-1.5 sm:gap-2`}>
+              <div className="min-w-0 flex items-center gap-3">
+                {/* The selected clinic's logo (from lg up) */}
+                <a href="/" aria-label="Clinic website" className="hidden lg:flex items-center rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-teal">
+                  <BranchLogo branch={branch} className="h-8" />
+                </a>
+                <div className="min-w-0 lg:pl-3 lg:border-l lg:border-warm-border">
+                  <h1 className="font-display font-extrabold text-navy text-base sm:text-lg leading-tight">Reception</h1>
+                  <p className="text-xs text-steel truncate">{data?.dateLabel ?? '…'}</p>
+                </div>
               </div>
+              <BranchToggle value={branch} onChange={setBranch} counts={counts} className="hidden md:block mr-auto ml-1" />
               <button
                 type="button"
                 onClick={() => push({ kind: 'walkin', preset: { locationId: defaultLocation, date } })}
-                disabled={allClosed}
-                title={allClosed ? `Closed on ${data?.summary[0]?.closedDay ?? 'this day'}` : undefined}
-                className="btn-primary"
+                disabled={branchClosed || isPast}
+                title={isPast ? 'Past date, view only' : branchClosed ? `Closed on ${summary?.closedDay ?? 'this day'}` : undefined}
+                className="btn-primary !px-3 sm:!px-3.5 ml-auto md:ml-0"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
-                <span>Add booking</span>
-                {allClosed && <span className="sr-only"> (clinic closed on this day)</span>}
+                <span className="sm:hidden">Add</span>
+                <span className="hidden sm:inline">Add booking</span>
+                {(branchClosed || isPast) && <span className="sr-only">{isPast ? ' (past date, view only)' : ' (clinic closed on this day)'}</span>}
               </button>
-              <button type="button" onClick={() => push({ kind: 'block' })} className="btn-secondary" aria-label="Block slot or day">
+              <button type="button" onClick={() => push({ kind: 'block' })} className="btn-secondary !px-2.5 sm:!px-3.5" aria-label="Block slot or day">
                 <Ban className="w-4 h-4" aria-hidden="true" />
-                <span className="hidden sm:inline">Block slot / day</span>
+                <span className="hidden xl:inline">Block slot / day</span>
               </button>
-              <button type="button" onClick={() => window.print()} className="btn-secondary" aria-label="Print day list">
+              <button type="button" onClick={() => window.print()} className="btn-secondary !px-2.5 sm:!px-3.5" aria-label="Print day list">
                 <Printer className="w-4 h-4" aria-hidden="true" />
-                <span className="hidden sm:inline">Print</span>
+                <span className="hidden xl:inline">Print</span>
               </button>
-              <button type="button" onClick={onLogout} className="btn-secondary" aria-label="Log out">
+              <button type="button" onClick={onLogout} className="btn-secondary !px-2.5 sm:!px-3.5" aria-label="Log out">
                 <LogOut className="w-4 h-4" aria-hidden="true" />
-                <span className="hidden md:inline">Log out</span>
+                <span className="hidden xl:inline">Log out</span>
               </button>
             </div>
           </header>
 
-          <main className="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+          <main className={`${PAGE} py-4 space-y-4`}>
+            {/* Under 768px the clinic toggle gets its own full-width row */}
+            <BranchToggle value={branch} onChange={setBranch} counts={counts} fullWidth className="md:hidden print:hidden" />
             <Filters
               today={today}
+              quickDates={quickDates}
+              maxDate={maxDate}
+              viewOnly={isPast}
               date={date}
               onDate={setDate}
-              locations={locations}
-              branch={branch}
-              onBranch={setBranch}
               status={status}
               onStatus={setStatus}
               query={query}
@@ -318,7 +428,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
 
             {data && (
               <>
-                <SummaryCards summary={data.summary} />
+                {summary && <SummaryBar summary={summary} />}
+                {otherMatches > 0 && (
+                  <div role="status" className="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-teal-subtle border border-teal/30 text-sm text-navy print:hidden">
+                    <Search className="w-4 h-4 text-teal" aria-hidden="true" />
+                    <span className="flex-1">
+                      {otherMatches} match{otherMatches === 1 ? '' : 'es'} in {BRANCHES[otherBranch].area}
+                    </span>
+                    <button type="button" onClick={() => setBranch(otherBranch)} className="btn-chip">
+                      Show
+                    </button>
+                  </div>
+                )}
                 {schedules.map(s => (
                   <ScheduleView key={s.summary.locationId} schedule={s} date={data.date} filters={filters} isPast={data.date < today} />
                 ))}

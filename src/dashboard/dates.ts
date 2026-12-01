@@ -5,10 +5,30 @@ const TZ = 'Asia/Kolkata';
 export const MAX_DAYS_AHEAD = 30;
 
 const ymd = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+const hm = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const clock = new Intl.DateTimeFormat('en-IN', { timeZone: TZ, hour: 'numeric', minute: '2-digit', second: '2-digit' });
 
 /** Today in India as "yyyy-MM-dd" */
 export const istToday = () => ymd.format(new Date());
+
+/** Current minute of day (0..1439) in India time */
+export const istNowMinutes = () => {
+  const [h, m] = hm.format(new Date()).split(':').map(Number);
+  return (h === 24 ? 0 : h) * 60 + m;
+};
+
+/** Parse "HH:mm" into minutes since midnight (NaN if invalid) */
+export const toMinutes = (hhmm: string) => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
+  return m ? Number(m[1]) * 60 + Number(m[2]) : NaN;
+};
+
+/** True when a slot on `date` has reached or passed its end time (start + slotMinutes) in India time */
+export const isSlotEnded = (slotTime: string, slotMinutes: number, date: string, today: string, nowMin: number) => {
+  if (date !== today || !(slotMinutes > 0)) return false;
+  const start = toMinutes(slotTime);
+  return !Number.isNaN(start) && start + slotMinutes <= nowMin;
+};
 
 /** "yyyy-MM-dd" plus n days */
 export const addDays = (date: string, n: number) => {
@@ -40,6 +60,16 @@ export const nextOpenDate = (date: string, closed: number[]) => {
     if (!isClosedDate(d, closed)) return d;
   }
   return date;
+};
+
+/** The booking window: the next `daysAhead` open days starting today (same rule as the backend) */
+export const openWindow = (today: string, closed: number[], daysAhead: number) => {
+  const out: string[] = [];
+  for (let i = 0; out.length < daysAhead && i < 60; i++) {
+    const d = addDays(today, i);
+    if (!isClosedDate(d, closed)) out.push(d);
+  }
+  return out;
 };
 
 /** "Mon, 7 Dec" for date pickers */

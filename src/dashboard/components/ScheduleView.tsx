@@ -1,5 +1,5 @@
-import React from 'react';
-import { Ban, CalendarOff, Loader2, Plus, Unlock } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Ban, CalendarOff, ChevronDown, ChevronUp, Loader2, Plus, Unlock } from 'lucide-react';
 import { useActions } from '../actions';
 import { isFiltering, matchesFilters, OCCUPYING, type BranchSchedule, type Filters, type SlotRow } from '../schedule';
 import type { AdminBooking, BookingListData } from '../../types';
@@ -21,10 +21,16 @@ const visible = (row: SlotRow, f: Filters) => ({
   cancelled: row.cancelled.filter(b => matchesFilters(b, f)),
 });
 
-/** Every slot of the day for one branch: a table on desktop, cards under 768px. */
+/** Every slot of the day for one branch: a table at 1024px+, cards under 1024px. */
 export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filters, isPast }) => {
-  const { openWalkIn, unblock, busy } = useActions();
+  const { openWalkIn, unblock, busy, readOnly } = useActions();
   const { summary, dayBlock } = schedule;
+  const [showEarlier, setShowEarlier] = useState(false);
+
+  useEffect(() => {
+    setShowEarlier(false);
+  }, [date, summary.locationId]);
+
   const filtering = isFiltering(filters);
   // Weekly closed day: no free rows or "Add here", but bookings already on this day stay visible.
   const closed = !!summary.closed;
@@ -33,22 +39,28 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
     .map(row => ({ row, ...visible(row, filters) }))
     .filter(r => !(filtering || closed) || r.occupants.length + r.waitlist.length + r.cancelled.length > 0);
 
+  const isPastFree = (r: (typeof rows)[number]) =>
+    r.row.ended && !r.row.block && r.occupants.length + r.waitlist.length + r.cancelled.length === 0;
+  const earlierFreeCount = rows.filter(isPastFree).length;
+  const visibleRows = showEarlier || earlierFreeCount === 0 ? rows : rows.filter(r => !isPastFree(r));
+
   const blockKey = (slot: string | null) => `block:${summary.locationId}|${slot ?? ''}`;
 
-  const unblockButton = (slot: string | null, label: string) => (
-    <button
-      type="button"
-      onClick={() => unblock(summary.locationId, date, slot)}
-      disabled={!!busy[blockKey(slot)]}
-      className="btn-chip"
-      aria-label={label}
-    >
-      {busy[blockKey(slot)] ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Unlock className="w-3.5 h-3.5" aria-hidden="true" />}
-      Unblock
-    </button>
-  );
+  const unblockButton = (slot: string | null, label: string) =>
+    readOnly ? null : (
+      <button
+        type="button"
+        onClick={() => unblock(summary.locationId, date, slot)}
+        disabled={!!busy[blockKey(slot)]}
+        className="btn-chip"
+        aria-label={label}
+      >
+        {busy[blockKey(slot)] ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Unlock className="w-3.5 h-3.5" aria-hidden="true" />}
+        Unblock
+      </button>
+    );
 
-  /** What an empty slot says: Blocked (with reason) or Free (with Add here) */
+  /** What an empty slot says: Blocked (with reason), Time over (ended today), or Free (with Add here) */
   const emptySlot = (row: SlotRow) =>
     row.block ? (
       <span className="flex flex-wrap items-center gap-2 text-sm">
@@ -58,6 +70,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
         {row.block.reason && <span className="text-charcoal-muted">{row.block.reason}</span>}
         {!row.block.wholeDay && unblockButton(row.time, `Unblock ${row.label}`)}
       </span>
+    ) : row.ended ? (
+      <span className="text-sm font-medium text-steel">Time over</span>
     ) : (
       <span className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-emerald-700 font-medium">Free</span>
@@ -73,6 +87,19 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
         )}
       </span>
     );
+
+  const earlierLabel = `${showEarlier ? 'Hide' : 'Show'} ${earlierFreeCount} earlier ${earlierFreeCount === 1 ? 'slot' : 'slots'}`;
+  const earlierToggleButton = (
+    <button
+      type="button"
+      onClick={() => setShowEarlier(v => !v)}
+      aria-expanded={showEarlier}
+      className="w-full flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold text-steel hover:text-navy hover:bg-warm-card/70 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal"
+    >
+      {showEarlier ? <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" /> : <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />}
+      {earlierLabel}
+    </button>
+  );
 
   return (
     <section aria-labelledby={`sched-${summary.locationId}`} className="bg-white rounded-xl border border-warm-border shadow-subtle print:hidden">
@@ -104,43 +131,55 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
 
       {rows.length === 0 ? (
         !closed && (
-        <p className="px-4 py-6 text-sm text-steel text-center">
-          {filtering ? 'No bookings match the filters.' : 'No slots are set up for this branch.'}
-        </p>
+          <p className="px-4 py-6 text-sm text-steel text-center">
+            {filtering ? 'No bookings match the filters.' : 'No slots are set up for this branch.'}
+          </p>
         )
       ) : (
         <>
-          {/* Desktop table */}
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left">
+          {/* Desktop table (1024px–1920px+) with fixed column widths */}
+          <div className="hidden lg:block overflow-x-auto">
+            <table className="w-full table-fixed text-left">
               <caption className="sr-only">
                 Schedule for {summary.locationName}
               </caption>
               <thead className="bg-warm-card/70 text-[11px] uppercase tracking-wide text-charcoal-muted">
                 <tr>
-                  <th scope="col" className="py-2 pl-3 pr-2 font-semibold w-28">Time</th>
+                  <th scope="col" className="py-2 pl-3 pr-2 font-semibold w-[90px]">Time</th>
                   <th scope="col" className="py-2 px-2 font-semibold">Patient</th>
-                  <th scope="col" className="py-2 px-2 font-semibold">Phone</th>
+                  <th scope="col" className="py-2 px-2 font-semibold w-[130px]">Phone</th>
                   <th scope="col" className="py-2 px-2 font-semibold">Reason</th>
-                  <th scope="col" className="py-2 px-2 font-semibold">Status</th>
-                  <th scope="col" className="py-2 pl-2 pr-3 font-semibold">Actions</th>
+                  <th scope="col" className="py-2 px-2 font-semibold w-[130px]">Status</th>
+                  <th scope="col" className="py-2 pl-2 pr-3 font-semibold text-right w-[260px]">Actions</th>
                 </tr>
               </thead>
-              {rows.map(({ row, occupants, waitlist, cancelled }) => {
+              {earlierFreeCount > 0 && (
+                <tbody className="border-t border-warm-border bg-warm-card/40">
+                  <tr>
+                    <td colSpan={6} className="p-0">
+                      {earlierToggleButton}
+                    </td>
+                  </tr>
+                </tbody>
+              )}
+              {visibleRows.map(({ row, occupants, waitlist, cancelled }) => {
                 const list: AdminBooking[] = [...occupants, ...waitlist, ...cancelled];
+                const slotFree = !row.block && !row.ended && row.occupants.length === 0;
                 return (
                   <tbody key={row.time} className="border-t border-warm-border">
-                    {/* Free or blocked line; a blocked slot keeps it above any bookings so it can be unblocked */}
+                    {/* Free, ended, or blocked line; a blocked slot keeps it above any bookings so it can be unblocked */}
                     {(list.length === 0 || row.block) && (
-                      <tr className={row.block ? 'bg-red-50/50' : ''}>
-                        <td className="py-2.5 pl-3 pr-2 text-sm font-semibold text-navy whitespace-nowrap">{row.label}</td>
+                      <tr className={row.block ? 'bg-red-50/50' : row.ended ? 'bg-steel-subtle/40' : ''}>
+                        <td className={`py-2.5 pl-3 pr-2 text-sm font-semibold whitespace-nowrap ${row.ended && list.length === 0 && !row.block ? 'text-steel' : 'text-navy'}`}>
+                          {row.label}
+                        </td>
                         <td colSpan={5} className="py-2 px-2">
                           {emptySlot(row)}
                         </td>
                       </tr>
                     )}
                     {list.map((b, i) => (
-                      <BookingRow key={b.bookingId} booking={b} timeLabel={i === 0 && !row.block ? row.label : undefined} />
+                      <BookingRow key={b.bookingId} booking={b} timeLabel={i === 0 && !row.block ? row.label : undefined} slotFree={slotFree} />
                     ))}
                   </tbody>
                 );
@@ -148,20 +187,26 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
             </table>
           </div>
 
-          {/* Mobile cards */}
-          <ul className="md:hidden divide-y divide-warm-border">
-            {rows.map(({ row, occupants, waitlist, cancelled }) => {
+          {/* Mobile & tablet cards (under 1024px) */}
+          <ul className="lg:hidden divide-y divide-warm-border">
+            {earlierFreeCount > 0 && (
+              <li className="bg-warm-card/40">{earlierToggleButton}</li>
+            )}
+            {visibleRows.map(({ row, occupants, waitlist, cancelled }) => {
               const list = [...occupants, ...waitlist, ...cancelled];
+              const slotFree = !row.block && !row.ended && row.occupants.length === 0;
               return (
-                <li key={row.time} className="px-3 py-2.5">
+                <li key={row.time} className={`px-3 py-2.5 ${row.ended && list.length === 0 && !row.block ? 'bg-steel-subtle/40' : ''}`}>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                    <span className="font-semibold text-navy text-sm">{row.label}</span>
+                    <span className={`font-semibold text-sm ${row.ended && list.length === 0 && !row.block ? 'text-steel' : 'text-navy'}`}>
+                      {row.label}
+                    </span>
                     {(list.length === 0 || row.block) && emptySlot(row)}
                   </div>
                   {list.length > 0 && (
                     <div className="space-y-1.5">
                       {list.map(b => (
-                        <BookingCard key={b.bookingId} booking={b} />
+                        <BookingCard key={b.bookingId} booking={b} slotFree={slotFree} />
                       ))}
                     </div>
                   )}

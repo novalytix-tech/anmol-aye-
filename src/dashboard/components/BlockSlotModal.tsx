@@ -101,6 +101,7 @@ export const BlockSlotModal: React.FC<BlockSlotModalProps> = ({ defaultLocationI
             {d => (
               <DayPicker
                 id="bl-date"
+                mode="block"
                 value={date}
                 onChange={v => {
                   setDate(v);

@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { useDashboard } from '../admin';
 import { isSlotError, NO_ERRORS, toFormErrors, type FormErrors } from '../errors';
 import type { AdminBooking, BookingChange } from '../../types';
-import { DayPicker, openDateFor } from './DayPicker';
+import { bookingWindowFor, DayPicker, windowDateFor } from './DayPicker';
 import { ErrorBox, Field, inputClass } from './FormFields';
 import { Modal } from './Modal';
 import { SlotChooser, type SlotChoice } from './SlotChooser';
@@ -16,9 +16,11 @@ interface RescheduleModalProps {
 
 /** Move a confirmed or waitlisted booking into a free slot (any branch, today to 30 days ahead). */
 export const RescheduleModal: React.FC<RescheduleModalProps> = ({ booking, onClose, onDone }) => {
-  const { admin, locations, today, locationName } = useDashboard();
+  const { admin, locations, today, daysAhead, locationName } = useDashboard();
+  // Only the next open days can be booked (same window as the public site).
+  const inWindow = (loc: string, d: string) => windowDateFor(bookingWindowFor(locations, loc, today, daysAhead), d);
   const [locationId, setLocationId] = useState(booking.locationId);
-  const [date, setDate] = useState(() => openDateFor(locations, booking.locationId, booking.date >= today ? booking.date : today));
+  const [date, setDate] = useState(() => inWindow(booking.locationId, booking.date));
   const [choice, setChoice] = useState<SlotChoice | null>(null);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<FormErrors>(NO_ERRORS);
@@ -26,7 +28,7 @@ export const RescheduleModal: React.FC<RescheduleModalProps> = ({ booking, onClo
 
   const changeWhere = (loc: string, d: string) => {
     setLocationId(loc);
-    setDate(openDateFor(locations, loc, d)); // never land on the branch's closed day
+    setDate(inWindow(loc, d)); // never land on a closed day or outside the booking window
     setChoice(null);
     setErrors(NO_ERRORS);
   };
@@ -97,7 +99,7 @@ export const RescheduleModal: React.FC<RescheduleModalProps> = ({ booking, onClo
           </Field>
           <Field id="rs-date" label="Date" required error={errors.fields.date}>
             {d => (
-              <DayPicker id="rs-date" value={date} onChange={v => changeWhere(locationId, v)} locationId={locationId} error={errors.fields.date} describedBy={d} />
+              <DayPicker id="rs-date" mode="booking" value={date} onChange={v => changeWhere(locationId, v)} locationId={locationId} error={errors.fields.date} describedBy={d} />
             )}
           </Field>
         </div>

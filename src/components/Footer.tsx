@@ -1,5 +1,6 @@
 import React from 'react';
-import { EyeLogo } from './common/EyeLogo';
+import { BranchLogo } from './common/BranchLogo';
+import { StaffLoginLink } from './common/StaffLoginLink';
 import { WhatsAppIcon } from './common/WhatsAppIcon';
 import { SERVICES_DATA } from '../data/clinicData';
 import { useClinic } from '../context/BranchContext';
@@ -29,16 +30,14 @@ export const Footer: React.FC = () => {
           
           {/* Column 1: Brand & Doctor Info (4 cols) */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="flex items-center gap-3.5">
-              <EyeLogo variant="light" className="w-12 h-12 shadow-md" />
-              <div>
-                <span className="font-display font-bold text-lg text-white block leading-tight">
-                  {clinic.name}
-                </span>
-                <span className="text-xs text-gold-light tracking-wide block">
-                  {clinic.area} · Kanpur
-                </span>
-              </div>
+            {/* The navy logo artwork sits on a white plate so it stays legible on the dark footer */}
+            <div className="flex flex-col items-start gap-2">
+              <span className="inline-block rounded-xl bg-white px-3.5 py-2.5 shadow-md">
+                <BranchLogo className="h-10" />
+              </span>
+              <span className="text-xs text-gold-light tracking-wide">
+                {clinic.area} · Kanpur
+              </span>
             </div>
 
             <p className="text-xs sm:text-sm text-steel-subtle leading-relaxed pr-4">
@@ -163,6 +162,7 @@ export const Footer: React.FC = () => {
             >
               Request Appointment
             </a>
+            <StaffLoginLink variant="footer" />
           </div>
         </div>
 

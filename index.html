@@ -23,6 +23,24 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
     
+    <!-- Preload only the selected branch's logo (the other loads when the branch changes).
+         Must match BranchLogo.tsx and the "clinic-branch" key in BranchContext.tsx. -->
+    <script>
+      (function () {
+        try {
+          if (location.pathname.indexOf('/dashboard') === 0) return;
+          var file = localStorage.getItem('clinic-branch') === 'kidwai' ? 'hemlata' : 'anmol';
+          var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = 'image';
+          link.href = '/brand/' + file + (still ? '-logo.png' : '-logo-blink.webp');
+          link.type = still ? 'image/png' : 'image/webp';
+          document.head.appendChild(link);
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- Favicon: Anmol Eye Clinic mark (SVG first, PNG fallbacks) -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />

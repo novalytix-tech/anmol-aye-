@@ -15,7 +15,7 @@ export const NO_ERRORS: FormErrors = { fields: {} };
 /** Maps an error to a form position by code and field, never by message text. */
 export function toFormErrors(res: ApiError): FormErrors {
   if (res.field) return { fields: { [res.field]: res.error } };
-  if (res.code === 'SLOT_FULL' || res.code === 'WAITLIST_FULL') return { fields: { slotTime: res.error } };
+  if (res.code === 'SLOT_FULL' || res.code === 'WAITLIST_FULL' || res.code === 'SLOT_ENDED') return { fields: { slotTime: res.error } };
   if (res.code === 'DUPLICATE_PATIENT' || res.code === 'PHONE_DAILY_LIMIT') return { fields: {}, patient: res.error };
   return { fields: {}, general: res.error };
 }

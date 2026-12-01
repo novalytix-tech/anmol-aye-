@@ -122,7 +122,7 @@ Every request reads the whole Bookings tab. At this clinic's volume that is fine
   - Failure: `{ "ok": false, "error": "patient-friendly message", "code": "CODE", "field": "phone" }`. `field` is present only when one input is at fault. It is one of `name`, `phone`, `age`, `reason`, `notes`, `date`, `slotTime` or `locationId`.
 - **Formats:** dates are `yyyy-MM-dd`, times `HH:mm` (24-hour), timestamps ISO with `+05:30`.
 
-Error codes: `VALIDATION`, `DUPLICATE_PATIENT`, `PHONE_DAILY_LIMIT`, `SLOT_FULL`, `WAITLIST_FULL`, `BLOCKED`, `CLOSED`, `CLOSED_DAY` (weekly closed day), `OUT_OF_WINDOW`, `PAST_DATE`, `RATE_LIMIT`, `REJECTED`, `NOT_FOUND`, `AUTH` (log in again), `BAD_PASSWORD`, `NOT_CONFIGURED`, `BUSY`, `BAD_REQUEST`, `SERVER`.
+Error codes: `VALIDATION`, `DUPLICATE_PATIENT`, `PHONE_DAILY_LIMIT`, `SLOT_FULL`, `WAITLIST_FULL`, `BLOCKED`, `CLOSED`, `CLOSED_DAY` (weekly closed day), `OUT_OF_WINDOW` (online booking outside the window), `OUTSIDE_WINDOW` (reception booking or reschedule outside the window), `SLOT_ENDED` (reception: today's slot is already over), `PAST_DATE`, `RATE_LIMIT`, `REJECTED`, `NOT_FOUND`, `AUTH` (log in again), `BAD_PASSWORD`, `NOT_CONFIGURED`, `BUSY`, `BAD_REQUEST`, `SERVER`.
 
 ### Public
 
@@ -131,7 +131,7 @@ Error codes: `VALIDATION`, `DUPLICATE_PATIENT`, `PHONE_DAILY_LIMIT`, `SLOT_FULL`
 | `ping` | none | `{service, time}` |
 | `getLocations` | none | `{locations:[{id, name, startTime, endTime, startLabel, endLabel, slotMinutes, slotsPerDay, closedDays:["Sunday"]}], daysAhead, bookingCutoffMinutes, waitlistCap, clinicWhatsApp}` |
 | `getAvailability` | `locationId` | `{locationId, locationName, slotMinutes, waitlistCap, bookingCutoffMinutes, generatedAt, days:[{date, label, isToday, slots:[{time, label, status, waitlistCount, waitlistOpen}]}]}`. `status` is `available`, `full`, `blocked` or `past` |
-| `book` | `name, phone, locationId, date, slotTime`; optional `age, reason, joinWaitlist, website` (honeypot, leave empty) | `{bookingId, status, waitlistPos, locationId, locationName, date, dateLabel, slotTime, slotLabel, source}` |
+| `book` | `name, phone, age, locationId, date, slotTime`; optional `reason, joinWaitlist, website` (honeypot, leave empty). `age` is a whole number 0–120 | `{bookingId, status, waitlistPos, locationId, locationName, date, dateLabel, slotTime, slotLabel, source}` |
 | `login` | `password` | `{token, expiresAt}` |
 | `logout` | `token` | `{}` |
 
@@ -141,12 +141,12 @@ Error codes: `VALIDATION`, `DUPLICATE_PATIENT`, `PHONE_DAILY_LIMIT`, `SLOT_FULL`
 
 | Action | Params | Returns |
 |---|---|---|
-| `listBookings` | optional `date` (default today), `locationId`, `status` | `{date, dateLabel, bookings:[booking], summary:[{locationId, locationName, totalSlots, bookedSlots, blockedSlots, freeSlots, counts:{Confirmed, Waitlisted, Cancelled, Arrived, Completed, NoShow}, slots:[{time, label}], closed, closedDay}], blocked:[{locationId, date, slotTime, wholeDay, reason}]}` |
+| `listBookings` | optional `date` (default today), `locationId`, `status` | `{date, dateLabel, bookings:[booking], summary:[{locationId, locationName, totalSlots, bookedSlots, blockedSlots, freeSlots, counts:{Confirmed, Waitlisted, Cancelled, Arrived, Completed, NoShow}, slots:[{time, label, ended}], closed, closedDay}], blocked:[{locationId, date, slotTime, wholeDay, reason}]}` |
 | `updateBooking` | `bookingId, fields:{name?, phone?, age?, reason?, notes?}` | `{booking}` |
 | `setStatus` | `bookingId, status` (`Arrived`, `Completed`, `NoShow`, `Cancelled`, or `Confirmed` to undo the first three) | `{booking, promoted}` |
-| `reschedule` | `bookingId, date, slotTime`; optional `locationId`. `date` can be today (any slot) up to 30 days ahead | `{booking, promoted}` |
-| `addWalkIn` | same as `book`; `date` defaults to today and can be today (any slot) up to 30 days ahead; optional `notes`, `source` (`WalkIn` default, or `Reception` for phone bookings) | same as `book` |
-| `blockSlot` | `locationId, date`; optional `slotTime` (blank blocks the whole day), `reason` | `{blocked, affectedBookings:[booking]}` |
+| `reschedule` | `bookingId, date, slotTime`; optional `locationId`. `date` must be in the booking window (next 3 open days); today's slots only until they end (`SLOT_ENDED`) | `{booking, promoted}` |
+| `addWalkIn` | same as `book` (`age` required); `date` defaults to today and must be in the booking window (next 3 open days); today's slots only until they end (`SLOT_ENDED`); optional `notes`, `source` (`WalkIn` default, or `Reception` for phone bookings) | same as `book` |
+| `blockSlot` | `locationId, date` (today up to 30 days ahead); optional `slotTime` (blank blocks the whole day), `reason` | `{blocked, affectedBookings:[booking]}` |
 | `unblockSlot` | `locationId, date`; optional `slotTime` | `{removed, promoted:[booking]}`. A freed slot with no confirmed patient promotes waitlist #1 (every slot of the day for a whole-day unblock) |
 
 `promoted` is the waitlisted `booking` that moved up into a freed slot, or `null`. Show it in the dashboard so reception can tell that patient.
@@ -159,7 +159,8 @@ Error codes: `VALIDATION`, `DUPLICATE_PATIENT`, `PHONE_DAILY_LIMIT`, `SLOT_FULL`
   - **Where the rules apply:** both rules also apply when reception changes a booking's name or phone, or moves it to another date.
   - **Reception exception:** reception walk-ins may go over the 3-per-phone limit, but can never double-book the same patient.
 - **Weekly closed days.** On a branch's ClosedDays (Sunday by default), `book`, `addWalkIn` and `reschedule` are rejected with `CLOSED_DAY`. `listBookings` marks the day `closed: true` and still lists any existing bookings.
-- **Booking window.** Online bookings are only for the next 3 **open** days (closed days are skipped, so on a Saturday the window is Saturday, Monday and Tuesday), and close 30 minutes before the slot. Reception walk-ins and reschedules can use any slot today, even one that has already started, and dates up to 30 days ahead. Past days are rejected (`PAST_DATE`).
+- **Booking window.** Online bookings are only for the next 3 **open** days (closed days are skipped, so on a Saturday the window is Saturday, Monday and Tuesday), and close 30 minutes before the slot. Reception walk-ins and reschedules use the same 3 open days (anything later returns `OUTSIDE_WINDOW`), and on today may use any slot whose end time (start + SlotMinutes) is still in the future, including the one running now. Slots that have ended return `SLOT_ENDED`; `listBookings` marks them `ended: true`. Past days are rejected (`PAST_DATE`). Blocking works from today up to 30 days ahead. `listBookings` works for any date, so history stays viewable.
+- **Age.** New bookings (`book`, `addWalkIn`) must include the patient's age as a whole number from 0 to 120 (`VALIDATION`, field `age`). `updateBooking` checks it when it is changed; older bookings without an age still load normally.
 - **Abuse protection.** No more than 8 online booking attempts per mobile number per hour, counting successful and failed ones, so a family booking 3 people has room for mistakes. Bots that fill the hidden `website` field are rejected.
 - **Blocking.** Blocking a slot or day does not cancel existing bookings (`blockSlot` returns them as `affectedBookings`). When a confirmed patient is moved out of or cancelled from a blocked slot, nobody is promoted into it from the waitlist; the waitlist is only renumbered.
 - **No double booking.** Every booking is checked and saved under a script lock, so two people can never get the same slot or the same Booking ID.
