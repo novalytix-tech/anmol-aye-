@@ -1,6 +1,6 @@
 import { ServiceItem, FaqItem } from '../types';
 
-// Details shared by every branch (doctor, phones, timings)
+// Details shared by every branch (doctor, phones, days open). Hours differ per branch: see BRANCHES.
 export const CLINIC_INFO = {
   doctor: {
     name: "Dr. Deepa Tewari",
@@ -15,8 +15,7 @@ export const CLINIC_INFO = {
   ],
   whatsappNumber: "919454077294",
   timings: {
-    days: "Monday – Sunday",
-    hours: "11:00 AM – 2:00 PM",
+    days: "Monday to Saturday (Sunday closed)",
     verificationNotice: "Timings are listed as published on public directories and are subject to clinic verification prior to consultation."
   },
   justDialRefUrl: "https://www.justdial.com/Kanpur/Anmol-Eye-Clinic-Nr-Shukla-Bakery-And-Central-Bank-Yashoda-Nagar/0512PX512-X512-170821102116-S4J4_BZDET"
@@ -30,6 +29,8 @@ export const BRANCHES = {
     id: 'yashoda' as BranchId,
     name: "Anmol Eye Clinic",
     area: "Yashoda Nagar",
+    /** Monday to Saturday; must match the backend Settings tab */
+    hours: "11:00 AM – 2:00 PM",
     address: {
       street: "R-26, Near Shukla Bakery, Shankaracharya Nagar",
       area: "Yashoda Nagar",
@@ -55,6 +56,8 @@ export const BRANCHES = {
     id: 'kidwai' as BranchId,
     name: "Hemlata Clinic",
     area: "Kidwai Nagar",
+    /** Monday to Saturday; must match the backend Settings tab */
+    hours: "6:00 PM – 8:00 PM",
     address: {
       street: "Site No. 1, Marble Market, Chauraha Road",
       area: "Kidwai Nagar",
@@ -244,7 +247,7 @@ export const FAQS_DATA: FaqItem[] = [
   {
     id: "faq-timings",
     question: "How can I confirm the clinic's consultation timings?",
-    answer: "The clinic's listed hours are Monday through Sunday, 11:00 AM to 2:00 PM. Because consultation schedules can occasionally vary due to surgical commitments or emergencies, we recommend calling +91 94540 77294 or +91 9054763969 before visiting to confirm the doctor's availability on that day."
+    answer: "{name} in {area} is open Monday to Saturday, {hours}, and closed on Sundays. Because consultation schedules can occasionally vary due to surgical commitments or emergencies, we recommend calling +91 94540 77294 or +91 9054763969 before visiting to confirm the doctor's availability on that day."
   }
 ];
 

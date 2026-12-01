@@ -1,0 +1,46 @@
+/* Reception dashboard only (loaded with the lazy dashboard chunk). Same tokens as the site, denser controls. */
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  @apply inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border text-sm font-semibold transition-colors
+    focus:outline-none focus-visible:ring-2 focus-visible:ring-teal/40 disabled:opacity-60 disabled:cursor-not-allowed;
+}
+.btn-primary {
+  @apply bg-teal border-teal text-white hover:bg-teal-hover;
+}
+.btn-secondary {
+  @apply bg-white border-steel-border text-navy hover:border-teal;
+}
+.btn-danger {
+  @apply bg-red-600 border-red-600 text-white hover:bg-red-700;
+}
+
+.btn-chip,
+.btn-chip-strong,
+.btn-chip-danger {
+  @apply inline-flex items-center gap-1 px-2 py-1 min-h-[30px] rounded-md border text-xs font-semibold whitespace-nowrap transition-colors
+    focus:outline-none focus-visible:ring-2 focus-visible:ring-teal/40 disabled:opacity-50 disabled:cursor-not-allowed;
+}
+.btn-chip {
+  @apply bg-white border-steel-border text-navy hover:border-teal;
+}
+.btn-chip-strong {
+  @apply bg-teal-subtle border-teal/30 text-teal-dark hover:bg-teal hover:text-white;
+}
+.btn-chip-danger {
+  @apply bg-white border-red-200 text-red-700 hover:bg-red-50;
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  body {
+    background: #fff !important;
+  }
+  /* The site's ambient gradient backdrop */
+  body::before {
+    display: none !important;
+  }
+}

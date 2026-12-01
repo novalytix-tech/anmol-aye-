@@ -132,7 +132,8 @@ export const Footer: React.FC = () => {
             <div className="flex items-start gap-2.5">
               <Clock className="w-4 h-4 text-gold shrink-0 mt-0.5" />
               <div>
-                <span className="text-white font-medium block">Mon – Sun: 11:00 AM – 2:00 PM</span>
+                <span className="text-white font-medium block">Mon – Sat: {clinic.hours}</span>
+                <span className="text-xs text-steel-light block mt-0.5">Sunday closed</span>
                 <span className="text-xs text-steel-light block mt-0.5">
                   * Verify prior to visiting
                 </span>

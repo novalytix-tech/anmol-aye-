@@ -145,7 +145,7 @@ export const ContactSection: React.FC = () => {
                     {clinic.timings.days}
                   </h3>
                   <p className="text-base font-bold text-teal mt-1">
-                    {clinic.timings.hours}
+                    {clinic.hours}
                   </p>
                   <p className="text-xs text-charcoal-muted mt-2 leading-relaxed">
                     {clinic.timings.verificationNotice}

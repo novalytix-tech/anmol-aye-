@@ -24,7 +24,7 @@ Unlike generic medical website templates or standard component grids, this platf
 | **Clinic Address** | R-26, Near Shukla Bakery, Shankaracharya Nagar, Yashoda Nagar, Kanpur, Uttar Pradesh 208011, India |
 | **Primary Contact** | `+91 94540 77294` (Direct Call & WhatsApp) |
 | **Secondary Contact** | `+91 9054763969` (Direct Call) |
-| **Listed Timings** | Monday – Sunday, 11:00 AM – 2:00 PM *(Subject to clinic confirmation prior to consultation)* |
+| **Listed Timings** | Monday – Saturday (Sunday closed). Yashoda Nagar 11:00 AM – 2:00 PM; Hemlata Clinic, Kidwai Nagar 6:00 PM – 8:00 PM *(Subject to clinic confirmation prior to consultation)* |
 | **Landmark References** | Near Shukla Bakery and Central Bank of India, Yashoda Nagar |
 
 *Note: All unverified public directory entries are clearly marked with a verification note for review before live deployment.*
@@ -58,7 +58,7 @@ The visual design system combines authority, warmth, and medical precision:
    - *Editorial Specialty List:* Retina Examination, Contact Lens Assessment, Squint Evaluation, Geriatric Eye Care.
 7. **Patient Guide & Red Emergency Notice:** What to bring, when to seek a check-up, questions to ask, and a prominent emergency notice warning against waiting during sudden vision loss or severe acute pain.
 8. **Interactive Vision Symptom Checklist:** Interactive pre-visit tool enabling patients or family members to check off symptoms (night glare, cloudy vision, screen strain) and copy or pre-fill their appointment request.
-9. **Direct Appointment Request Form:** Validates Indian phone numbers (10 digits starting with 6, 7, 8, or 9), prevents past dates, restricts time slots to 11 AM - 2 PM, and produces an honest confirmation state with a 1-click prefilled WhatsApp booking link.
+9. **Direct Appointment Request Form:** Validates Indian phone numbers (10 digits starting with 6, 7, 8, or 9), prevents past dates, shows live slots for each branch (Monday to Saturday), and produces an honest confirmation state with a 1-click prefilled WhatsApp booking link.
 10. **Interactive Location & Maps:** Address, turn-by-turn guidance, phone numbers, WhatsApp link, and embedded Google Map.
 11. **Accessible FAQ Accordion:** Keyboard accessible (`Enter`/`Space`), ARIA attributes, answering all 6 core clinic questions.
 12. **Navy Dark Footer:** Dynamic copyright (`2026`), clinic review note, and navigation links.

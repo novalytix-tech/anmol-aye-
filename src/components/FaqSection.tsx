@@ -10,6 +10,7 @@ export const FaqSection: React.FC = () => {
     text
       .replace(/\{name\}/g, clinic.name)
       .replace(/\{area\}/g, clinic.area)
+      .replace(/\{hours\}/g, clinic.hours)
       .replace(/\{address\}/g, clinic.address.full);
   // First item open by default
   const [openIds, setOpenIds] = useState<string[]>([FAQS_DATA[0].id]);

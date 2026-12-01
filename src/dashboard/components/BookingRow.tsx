@@ -1,0 +1,54 @@
+import React from 'react';
+import type { AdminBooking } from '../../types';
+import { BookingActions, ReasonText, SOURCE_LABEL } from './BookingActions';
+import { StatusBadge } from './StatusBadge';
+
+interface BookingRowProps {
+  booking: AdminBooking;
+  /** Slot label, shown on the first row of a slot */
+  timeLabel?: string;
+}
+
+/** One booking as a desktop table row. Waitlist entries are indented under their slot. */
+export const BookingRow: React.FC<BookingRowProps> = ({ booking: b, timeLabel }) => {
+  const waitlisted = b.status === 'Waitlisted';
+  const faded = b.status === 'Cancelled';
+  return (
+    <tr className={`align-top ${faded ? 'opacity-60' : ''} ${waitlisted ? 'bg-amber-50/40' : ''}`}>
+      <td className="py-2.5 pl-3 pr-2 whitespace-nowrap text-sm">
+        {timeLabel && <span className="font-semibold text-navy">{timeLabel}</span>}
+        {waitlisted && (
+          <span className={`block text-xs text-amber-800 ${timeLabel ? 'mt-0.5' : 'pl-3'}`} aria-label={`Waitlist position ${b.waitlistPos}`}>
+            ↳ Waitlist #{b.waitlistPos}
+          </span>
+        )}
+      </td>
+      <td className={`py-2.5 px-2 text-sm ${waitlisted ? 'pl-5' : ''}`}>
+        <div className="font-semibold text-navy">
+          {b.name}
+          {b.age !== null && <span className="font-normal text-steel"> · {b.age}y</span>}
+        </div>
+        <div className="text-xs text-steel mt-0.5">
+          <span className="font-mono tracking-wide text-charcoal-muted select-all">{b.bookingId}</span>
+          <span className="mx-1">·</span>
+          {SOURCE_LABEL[b.source] ?? b.source}
+        </div>
+        {b.notes && <div className="text-xs text-charcoal-muted italic mt-0.5">Note: <ReasonText text={b.notes} limit={60} /></div>}
+      </td>
+      <td className="py-2.5 px-2 text-sm whitespace-nowrap">
+        <a href={`tel:+91${b.phone}`} className="text-navy hover:text-teal underline-offset-2 hover:underline">
+          {b.phone}
+        </a>
+      </td>
+      <td className="py-2.5 px-2 text-sm text-charcoal max-w-[16rem]">
+        <ReasonText text={b.reason} />
+      </td>
+      <td className="py-2.5 px-2">
+        <StatusBadge status={b.status} waitlistPos={b.waitlistPos} />
+      </td>
+      <td className="py-2.5 pl-2 pr-3">
+        <BookingActions booking={b} />
+      </td>
+    </tr>
+  );
+};

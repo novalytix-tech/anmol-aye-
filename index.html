@@ -33,34 +33,65 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "MedicalClinic",
-      "name": "Anmol Eye Clinic",
-      "description": "Ophthalmology consultations, cataract care, and phacoemulsification assessment led by Dr. Deepa Tewari (MBBS, DNB).",
-      "url": "https://anmoleyeclinic-kanpur.in",
-      "telephone": ["+919454077294", "+919054763969"],
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "R-26, Near Shukla Bakery, Shankaracharya Nagar",
-        "addressLocality": "Yashoda Nagar, Kanpur",
-        "addressRegion": "Uttar Pradesh",
-        "postalCode": "208011",
-        "addressCountry": "IN"
-      },
-      "medicalSpecialty": "Ophthalmology",
-      "physician": {
-        "@type": "Physician",
-        "name": "Dr. Deepa Tewari",
-        "jobTitle": "Ophthalmologist",
-        "honorificPrefix": "Dr.",
-        "honorificSuffix": "MBBS, DNB",
-        "medicalSpecialty": "Ophthalmology"
-      },
-      "openingHoursSpecification": [
+      "@graph": [
         {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-          "opens": "11:00",
-          "closes": "14:00"
+          "@type": "Physician",
+          "@id": "https://anmoleyeclinic-kanpur.in/#dr-deepa-tewari",
+          "name": "Dr. Deepa Tewari",
+          "jobTitle": "Ophthalmologist",
+          "honorificPrefix": "Dr.",
+          "honorificSuffix": "MBBS, DNB",
+          "medicalSpecialty": "Ophthalmology"
+        },
+        {
+          "@type": "MedicalClinic",
+          "name": "Anmol Eye Clinic",
+          "description": "Ophthalmology consultations, cataract care, and phacoemulsification assessment led by Dr. Deepa Tewari (MBBS, DNB).",
+          "url": "https://anmoleyeclinic-kanpur.in",
+          "telephone": ["+919454077294", "+919054763969"],
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "R-26, Near Shukla Bakery, Shankaracharya Nagar",
+            "addressLocality": "Yashoda Nagar, Kanpur",
+            "addressRegion": "Uttar Pradesh",
+            "postalCode": "208011",
+            "addressCountry": "IN"
+          },
+          "medicalSpecialty": "Ophthalmology",
+          "physician": { "@id": "https://anmoleyeclinic-kanpur.in/#dr-deepa-tewari" },
+          "openingHoursSpecification": [
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+              "opens": "11:00",
+              "closes": "14:00"
+            }
+          ]
+        },
+        {
+          "@type": "MedicalClinic",
+          "name": "Hemlata Clinic",
+          "description": "Ophthalmology consultations with Dr. Deepa Tewari (MBBS, DNB) in Kidwai Nagar, Kanpur.",
+          "url": "https://anmoleyeclinic-kanpur.in",
+          "telephone": ["+919454077294", "+919054763969"],
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Site No. 1, Marble Market, Chauraha Road, beside Kotak Mahindra Bank",
+            "addressLocality": "Kidwai Nagar, Kanpur",
+            "addressRegion": "Uttar Pradesh",
+            "postalCode": "208023",
+            "addressCountry": "IN"
+          },
+          "medicalSpecialty": "Ophthalmology",
+          "physician": { "@id": "https://anmoleyeclinic-kanpur.in/#dr-deepa-tewari" },
+          "openingHoursSpecification": [
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+              "opens": "18:00",
+              "closes": "20:00"
+            }
+          ]
         }
       ]
     }
