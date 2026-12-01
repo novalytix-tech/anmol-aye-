@@ -83,7 +83,7 @@ export const Hero: React.FC = () => {
                 <Clock className="w-4 h-4 text-gold shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-navy">Consultation Timings</p>
-                  <p className="text-steel leading-relaxed">Mon – Sun: 11:00 AM – 2:00 PM <span className="text-xs text-steel/80">(Verify by call)</span></p>
+                  <p className="text-steel leading-relaxed">Mon – Sat: {clinic.hours} · Sunday closed <span className="text-xs text-steel/80">(Verify by call)</span></p>
                 </div>
               </div>
             </div>
@@ -133,7 +133,7 @@ export const Hero: React.FC = () => {
                       Consultation Hours
                     </span>
                     <p className="text-sm font-bold text-navy mt-0.5">
-                      11:00 AM – 2:00 PM
+                      Mon – Sat: {clinic.hours}
                     </p>
                     <p className="text-xs text-steel mt-0.5 leading-snug">
                       Dr. Deepa Tewari · {clinic.area}

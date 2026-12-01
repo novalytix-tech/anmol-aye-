@@ -7,6 +7,9 @@ const buildClinic = (id: BranchId) => ({ ...CLINIC_INFO, ...BRANCHES[id] });
 
 type Clinic = ReturnType<typeof buildClinic>;
 
+/** Details for a specific branch (e.g. the one a booking was made at), independent of the toggle */
+export const clinicFor = (id: BranchId): Clinic => buildClinic(id);
+
 interface BranchContextValue {
   clinic: Clinic;
   branchId: BranchId;

@@ -256,7 +256,7 @@ export const Navbar: React.FC = () => {
             <div className="pt-6 mt-6 border-t border-warm-border/80 text-xs text-steel leading-relaxed">
               <p className="font-semibold text-navy">Dr. Deepa Tewari (MBBS, DNB)</p>
               <p className="mt-0.5">{clinic.address.street}, {clinic.area}, Kanpur</p>
-              <p className="text-teal font-medium mt-1">Timings: Mon – Sun: 11 AM – 2 PM</p>
+              <p className="text-teal font-medium mt-1">Timings: Mon – Sat: {clinic.hours} · Sunday closed</p>
             </div>
 
           </div>

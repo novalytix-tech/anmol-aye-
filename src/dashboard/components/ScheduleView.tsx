@@ -1,0 +1,223 @@
+import React from 'react';
+import { Ban, CalendarOff, Loader2, Plus, Unlock } from 'lucide-react';
+import { useActions } from '../actions';
+import { isFiltering, matchesFilters, OCCUPYING, type BranchSchedule, type Filters, type SlotRow } from '../schedule';
+import type { AdminBooking, BookingListData } from '../../types';
+import { BookingCard } from './BookingCard';
+import { BookingRow } from './BookingRow';
+import { STATUS_LABEL } from './StatusBadge';
+
+interface ScheduleViewProps {
+  schedule: BranchSchedule;
+  date: string;
+  filters: Filters;
+  /** Viewing a past day: no "Add here" */
+  isPast: boolean;
+}
+
+const visible = (row: SlotRow, f: Filters) => ({
+  occupants: row.occupants.filter(b => matchesFilters(b, f)),
+  waitlist: row.waitlist.filter(b => matchesFilters(b, f)),
+  cancelled: row.cancelled.filter(b => matchesFilters(b, f)),
+});
+
+/** Every slot of the day for one branch: a table on desktop, cards under 768px. */
+export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filters, isPast }) => {
+  const { openWalkIn, unblock, busy } = useActions();
+  const { summary, dayBlock } = schedule;
+  const filtering = isFiltering(filters);
+  // Weekly closed day: no free rows or "Add here", but bookings already on this day stay visible.
+  const closed = !!summary.closed;
+
+  const rows = schedule.rows
+    .map(row => ({ row, ...visible(row, filters) }))
+    .filter(r => !(filtering || closed) || r.occupants.length + r.waitlist.length + r.cancelled.length > 0);
+
+  const blockKey = (slot: string | null) => `block:${summary.locationId}|${slot ?? ''}`;
+
+  const unblockButton = (slot: string | null, label: string) => (
+    <button
+      type="button"
+      onClick={() => unblock(summary.locationId, date, slot)}
+      disabled={!!busy[blockKey(slot)]}
+      className="btn-chip"
+      aria-label={label}
+    >
+      {busy[blockKey(slot)] ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Unlock className="w-3.5 h-3.5" aria-hidden="true" />}
+      Unblock
+    </button>
+  );
+
+  /** What an empty slot says: Blocked (with reason) or Free (with Add here) */
+  const emptySlot = (row: SlotRow) =>
+    row.block ? (
+      <span className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="inline-flex items-center gap-1 font-semibold text-red-700">
+          <Ban className="w-3.5 h-3.5" aria-hidden="true" /> Blocked
+        </span>
+        {row.block.reason && <span className="text-charcoal-muted">{row.block.reason}</span>}
+        {!row.block.wholeDay && unblockButton(row.time, `Unblock ${row.label}`)}
+      </span>
+    ) : (
+      <span className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-emerald-700 font-medium">Free</span>
+        {!isPast && (
+          <button
+            type="button"
+            onClick={() => openWalkIn({ locationId: summary.locationId, date, slotTime: row.time })}
+            className="btn-chip"
+            aria-label={`Add booking at ${row.label}`}
+          >
+            <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add here
+          </button>
+        )}
+      </span>
+    );
+
+  return (
+    <section aria-labelledby={`sched-${summary.locationId}`} className="bg-white rounded-xl border border-warm-border shadow-subtle print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-3 border-b border-warm-border">
+        <h2 id={`sched-${summary.locationId}`} className="font-display font-bold text-navy">
+          {summary.locationName}
+        </h2>
+        {filtering && <span className="text-xs text-steel">Showing matching bookings only</span>}
+      </div>
+
+      {dayBlock && (
+        <div className="flex flex-wrap items-center gap-2 px-3 sm:px-4 py-2.5 bg-red-50 border-b border-red-200 text-sm text-red-800">
+          <Ban className="w-4 h-4" aria-hidden="true" />
+          <span className="font-semibold">Whole day blocked</span>
+          {dayBlock.reason && <span>· {dayBlock.reason}</span>}
+          {unblockButton(null, `Unblock the whole day at ${summary.locationName}`)}
+        </div>
+      )}
+
+      {closed && (
+        <div role="status" className="flex flex-wrap items-center gap-2 px-3 sm:px-4 py-3 bg-steel-subtle border-b border-steel-border text-sm text-navy">
+          <CalendarOff className="w-4 h-4 text-steel" aria-hidden="true" />
+          <span className="font-semibold">Closed ({summary.closedDay ?? 'weekly closed day'})</span>
+          <span className="text-charcoal-muted">
+            No bookings can be made on this day.{rows.length > 0 ? ' Bookings already made are listed below.' : ''}
+          </span>
+        </div>
+      )}
+
+      {rows.length === 0 ? (
+        !closed && (
+        <p className="px-4 py-6 text-sm text-steel text-center">
+          {filtering ? 'No bookings match the filters.' : 'No slots are set up for this branch.'}
+        </p>
+        )
+      ) : (
+        <>
+          {/* Desktop table */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left">
+              <caption className="sr-only">
+                Schedule for {summary.locationName}
+              </caption>
+              <thead className="bg-warm-card/70 text-[11px] uppercase tracking-wide text-charcoal-muted">
+                <tr>
+                  <th scope="col" className="py-2 pl-3 pr-2 font-semibold w-28">Time</th>
+                  <th scope="col" className="py-2 px-2 font-semibold">Patient</th>
+                  <th scope="col" className="py-2 px-2 font-semibold">Phone</th>
+                  <th scope="col" className="py-2 px-2 font-semibold">Reason</th>
+                  <th scope="col" className="py-2 px-2 font-semibold">Status</th>
+                  <th scope="col" className="py-2 pl-2 pr-3 font-semibold">Actions</th>
+                </tr>
+              </thead>
+              {rows.map(({ row, occupants, waitlist, cancelled }) => {
+                const list: AdminBooking[] = [...occupants, ...waitlist, ...cancelled];
+                return (
+                  <tbody key={row.time} className="border-t border-warm-border">
+                    {/* Free or blocked line; a blocked slot keeps it above any bookings so it can be unblocked */}
+                    {(list.length === 0 || row.block) && (
+                      <tr className={row.block ? 'bg-red-50/50' : ''}>
+                        <td className="py-2.5 pl-3 pr-2 text-sm font-semibold text-navy whitespace-nowrap">{row.label}</td>
+                        <td colSpan={5} className="py-2 px-2">
+                          {emptySlot(row)}
+                        </td>
+                      </tr>
+                    )}
+                    {list.map((b, i) => (
+                      <BookingRow key={b.bookingId} booking={b} timeLabel={i === 0 && !row.block ? row.label : undefined} />
+                    ))}
+                  </tbody>
+                );
+              })}
+            </table>
+          </div>
+
+          {/* Mobile cards */}
+          <ul className="md:hidden divide-y divide-warm-border">
+            {rows.map(({ row, occupants, waitlist, cancelled }) => {
+              const list = [...occupants, ...waitlist, ...cancelled];
+              return (
+                <li key={row.time} className="px-3 py-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <span className="font-semibold text-navy text-sm">{row.label}</span>
+                    {(list.length === 0 || row.block) && emptySlot(row)}
+                  </div>
+                  {list.length > 0 && (
+                    <div className="space-y-1.5">
+                      {list.map(b => (
+                        <BookingCard key={b.bookingId} booking={b} />
+                      ))}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+};
+
+/** Plain day list for printing (hidden on screen) */
+export const PrintDayList: React.FC<{ data: BookingListData; schedules: BranchSchedule[] }> = ({ data, schedules }) => (
+  <div className="hidden print:block text-black">
+    {schedules.map(s => {
+      const list = s.rows.flatMap(r => [...r.occupants, ...r.waitlist]).filter(b => OCCUPYING.includes(b.status) || b.status === 'Waitlisted');
+      return (
+        <section key={s.summary.locationId} className="mb-6 break-inside-avoid-page">
+          <h2 className="text-lg font-bold">
+            {s.summary.locationName} · {data.dateLabel}
+          </h2>
+          {s.dayBlock && <p className="text-sm">Whole day blocked{s.dayBlock.reason ? `: ${s.dayBlock.reason}` : ''}</p>}
+          {list.length === 0 ? (
+            <p className="text-sm mt-1">No bookings.</p>
+          ) : (
+            <table className="w-full mt-2 text-xs border-collapse">
+              <thead>
+                <tr>
+                  {['Time', 'Name', 'Phone', 'Age', 'Reason', 'Status'].map(h => (
+                    <th key={h} className="border border-black/40 px-1.5 py-1 text-left">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {list.map(b => (
+                  <tr key={b.bookingId} className="break-inside-avoid">
+                    <td className="border border-black/40 px-1.5 py-1 whitespace-nowrap">{b.slotLabel}</td>
+                    <td className="border border-black/40 px-1.5 py-1">{b.name}</td>
+                    <td className="border border-black/40 px-1.5 py-1 whitespace-nowrap">{b.phone}</td>
+                    <td className="border border-black/40 px-1.5 py-1">{b.age ?? ''}</td>
+                    <td className="border border-black/40 px-1.5 py-1">{b.reason}</td>
+                    <td className="border border-black/40 px-1.5 py-1 whitespace-nowrap">
+                      {STATUS_LABEL[b.status]}
+                      {b.status === 'Waitlisted' && b.waitlistPos ? ` #${b.waitlistPos}` : ''}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      );
+    })}
+  </div>
+);
