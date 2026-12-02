@@ -1,16 +1,19 @@
 import React, { useState } from 'react';
 import { FAQS_DATA } from '../data/clinicData';
 import { useClinic } from '../context/BranchContext';
+import { useBranchSchedule } from '../lib/schedule';
 import { SectionHeader } from './common/SectionHeader';
 import { ChevronDown, PhoneCall } from 'lucide-react';
 
 export const FaqSection: React.FC = () => {
   const clinic = useClinic();
+  const schedule = useBranchSchedule(clinic.id);
   const fillBranch = (text: string) =>
     text
       .replace(/\{name\}/g, clinic.name)
       .replace(/\{area\}/g, clinic.area)
-      .replace(/\{hours\}/g, clinic.hours)
+      .replace(/\{hours\}/g, schedule.hours)
+      .replace(/\{days\}/g, schedule.daysLong)
       .replace(/\{address\}/g, clinic.address.full);
   // First item open by default
   const [openIds, setOpenIds] = useState<string[]>([FAQS_DATA[0].id]);

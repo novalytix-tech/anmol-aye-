@@ -171,7 +171,7 @@ export const SlotPicker: React.FC<SlotPickerProps> = ({
                 : `${slot.label}, available`;
               const tone = selected
                 ? isWaitlist
-                  ? 'bg-navy border-navy text-white shadow-md'
+                  ? 'bg-teal-dark border-teal-dark text-white shadow-md'
                   : 'bg-teal border-teal text-white shadow-md'
                 : isWaitlist
                 ? 'bg-teal-subtle/70 border-dashed border-teal/60 text-teal-dark hover:bg-teal-subtle'

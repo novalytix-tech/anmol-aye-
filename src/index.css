@@ -3,17 +3,18 @@
 @tailwind utilities;
 
 :root {
-  /* Palette: Paper White · Ink Black · Cornflower Blue */
-  --color-navy: #050505;
+  /* Light theme: white + light blue tints, slate text, Cornflower Blue actions. Always light. */
+  color-scheme: light;
+  --color-navy: #1E293B;
   --color-teal: #2F6BF0;
   --color-teal-brand: #548CFF;
   --color-teal-hover: #1E4FBF;
   --color-ivory: #FFFFFF;
   --color-gold: #548CFF;
-  --color-charcoal: #141416;
-  --color-steel: #5B6472;
-  --color-surface: #EEF2FB;
-  --color-ink: #050505;
+  --color-charcoal: #334155;
+  --color-steel: #64748B;
+  --color-surface: #F1F5FD;
+  --color-ink: #475569;
 }
 
 /* Custom Base Tweaks */
@@ -60,11 +61,11 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(38vmax 38vmax at 12% 8%, rgba(84, 140, 255, 0.30), transparent 70%),
-    radial-gradient(34vmax 34vmax at 92% 22%, rgba(127, 168, 255, 0.26), transparent 70%),
-    radial-gradient(40vmax 40vmax at 70% 95%, rgba(84, 140, 255, 0.22), transparent 70%),
-    radial-gradient(30vmax 30vmax at 5% 75%, rgba(170, 196, 255, 0.30), transparent 70%),
-    linear-gradient(180deg, #FFFFFF 0%, #F5F8FF 100%);
+    radial-gradient(38vmax 38vmax at 12% 8%, rgba(84, 140, 255, 0.12), transparent 70%),
+    radial-gradient(34vmax 34vmax at 92% 22%, rgba(127, 168, 255, 0.10), transparent 70%),
+    radial-gradient(40vmax 40vmax at 70% 95%, rgba(84, 140, 255, 0.08), transparent 70%),
+    radial-gradient(30vmax 30vmax at 5% 75%, rgba(170, 196, 255, 0.12), transparent 70%),
+    linear-gradient(180deg, #FFFFFF 0%, #F8FAFF 100%);
 }
 
 @layer components {
@@ -83,7 +84,7 @@ body::before {
       inset 0 1px 0 rgba(255, 255, 255, 0.95),
       inset 0 -1px 0 rgba(84, 140, 255, 0.10),
       0 10px 30px -8px rgba(30, 79, 191, 0.18),
-      0 2px 6px rgba(5, 5, 5, 0.04);
+      0 2px 6px rgba(30, 41, 59, 0.04);
   }
 
   /* Specular rim: bright top-left edge fading out, like light caught on curved glass */
@@ -114,17 +115,14 @@ body::before {
     box-shadow: inset 0 -1px 0 rgba(84, 140, 255, 0.12), 0 8px 24px -12px rgba(30, 79, 191, 0.2);
   }
 
-  /* Dark liquid glass - over Ink Black sections */
+  /* Formerly the dark glass: now a light, lightly tinted panel (the site has no dark sections) */
   .glass-dark {
     position: relative;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 60%, rgba(84, 140, 255, 0.10) 100%);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-    backdrop-filter: blur(20px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      inset 0 -1px 0 rgba(84, 140, 255, 0.18),
-      0 20px 40px rgba(0, 0, 0, 0.4);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 253, 0.92) 100%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid #E3E9F3;
+    box-shadow: 0 8px 24px rgba(30, 41, 59, 0.06);
   }
 
   /* Cornflower tinted glass */
@@ -147,7 +145,7 @@ body::before {
 
 @supports not ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
   .glass-panel, .glass-strong, .glass-nav { background: #FFFFFF; }
-  .glass-dark { background: #141416; }
+  .glass-dark { background: #FFFFFF; }
 }
 
 /* ---------------------------------------------------------------
@@ -200,7 +198,7 @@ body::before {
       inset 0 1px 0 rgba(255, 255, 255, 1),
       inset 0 -1px 0 rgba(84, 140, 255, 0.16),
       0 22px 44px -12px rgba(30, 79, 191, 0.28),
-      0 4px 10px rgba(5, 5, 5, 0.05);
+      0 4px 10px rgba(30, 41, 59, 0.05);
   }
 }
 
@@ -270,3 +268,26 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   }
 }
 
+
+/* Branch photos fade in when the clinic toggle changes */
+@keyframes photoFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.photo-fade {
+  animation: photoFade 0.35s ease-out both;
+}
+
+/* Photo carousel: native swipe with snap, no visible scrollbar */
+.snap-carousel {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.snap-carousel::-webkit-scrollbar {
+  display: none;
+}
+.snap-carousel > * {
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}

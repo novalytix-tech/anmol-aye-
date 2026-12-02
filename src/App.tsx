@@ -13,6 +13,8 @@ import { Footer } from './components/Footer';
 import { FloatingQuickContact } from './components/FloatingQuickContact';
 import { useScrollReveal } from './hooks/useScrollReveal';
 import { BranchProvider } from './context/BranchContext';
+import { OfferBanner } from './components/campaign/OfferBanner';
+import { CampaignPopup } from './components/campaign/CampaignPopup';
 
 export const App: React.FC = () => {
   useScrollReveal();
@@ -20,6 +22,9 @@ export const App: React.FC = () => {
   return (
     <BranchProvider>
     <div className="min-h-screen flex flex-col text-ink selection:bg-teal selection:text-white">
+      {/* 0. Offer strip from the Campaigns tab (scrolls away above the sticky navbar) */}
+      <OfferBanner />
+
       {/* 1. Primary Navigation */}
       <Navbar />
 
@@ -58,6 +63,9 @@ export const App: React.FC = () => {
 
       {/* 13. Floating Quick Contact for Mobile & Scroll Navigation */}
       <FloatingQuickContact />
+
+      {/* 14. Awareness pop-up from the Campaigns tab (once per session) */}
+      <CampaignPopup />
     </div>
     </BranchProvider>
   );

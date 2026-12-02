@@ -156,6 +156,8 @@ export interface BookingResult {
   slotTime: string;
   slotLabel: string;
   source: string;
+  /** Offer tag (e.g. FREE_CHECKUP_DEC) when this website booking qualifies, else null */
+  offer?: string | null;
 }
 
 
@@ -187,6 +189,8 @@ export interface AdminBooking {
   notes: string;
   updatedAt: string;
   updatedBy: string;
+  /** Offer tag for website bookings made during an offer (e.g. FREE_CHECKUP_DEC), else null */
+  offer?: string | null;
 }
 
 export interface SummarySlot {
@@ -272,4 +276,34 @@ export interface BlockResult {
   blocked: BlockedEntry;
   /** Confirmed / waitlisted patients already booked in the blocked range */
   affectedBookings: AdminBooking[];
+}
+
+// ---------------------------------------------------------------------------
+// Campaigns (website banner / pop-up), edited by the clinic in the Campaigns tab
+// ---------------------------------------------------------------------------
+
+export interface Campaign {
+  id: string;
+  type: 'banner' | 'popup';
+  startDate: string;
+  endDate: string;
+  /** First day website bookings get the offer (null when the campaign has no offer) */
+  offerStart: string | null;
+  offerStartLabel: string | null;
+  offerEndLabel: string | null;
+  /** True while website bookings are being tagged with the offer */
+  offerActive: boolean;
+  titleHi: string;
+  titleEn: string;
+  /** One list item per line; a blank line separates the closing note */
+  bodyHi: string;
+  bodyEn: string;
+  imageUrl: string | null;
+  ctaLabelHi: string;
+  ctaLabelEn: string;
+  offerTag: string | null;
+}
+
+export interface CampaignsData {
+  campaigns: Campaign[];
 }

@@ -19,7 +19,7 @@ export const FloatingQuickContact: React.FC = () => {
   if (!isVisible) return null;
 
   // Shared sizing so all pills line up: icon-only circles on phones, labelled pills from sm up
-  const actionBase = "inline-flex items-center justify-center gap-2 h-10 min-w-10 px-3 sm:px-4 rounded-full text-white text-sm font-semibold leading-none whitespace-nowrap transition-all active:scale-95";
+  const actionBase = "inline-flex items-center justify-center gap-2 h-10 min-w-10 px-3 sm:px-4 rounded-full text-navy text-sm font-semibold leading-none whitespace-nowrap transition-all active:scale-95";
   const iconBase = "w-4 h-4 shrink-0";
 
   const whatsappInquiryUrl = `https://wa.me/${clinic.whatsappNumber}?text=${encodeURIComponent(
@@ -32,7 +32,7 @@ export const FloatingQuickContact: React.FC = () => {
       className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2.5 animate-in fade-in slide-in-from-bottom-3 duration-300"
     >
       {/* Floating Action Pill Container - every action shares one height, icon size and gap */}
-      <div className="glass-dark bg-navy/85 flex items-center gap-1.5 p-1.5 rounded-full shadow-elevated text-white">
+      <div className="glass-nav flex items-center gap-1.5 p-1.5 rounded-full shadow-elevated border border-warm-border">
 
         {/* Call Clinic Button */}
         <a
@@ -59,10 +59,10 @@ export const FloatingQuickContact: React.FC = () => {
         {/* Book Appointment Scroll */}
         <a
           href="#appointment"
-          className={`${actionBase} bg-white/10 hover:bg-white/20 border border-white/15`}
+          className={`${actionBase} !text-navy bg-teal-subtle hover:bg-white border border-teal/25`}
           aria-label="Go to appointment form"
         >
-          <Calendar className={`${iconBase} text-teal-light`} />
+          <Calendar className={`${iconBase} text-teal`} />
           <span className="hidden sm:inline">Book</span>
         </a>
 
@@ -70,7 +70,7 @@ export const FloatingQuickContact: React.FC = () => {
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="inline-flex items-center justify-center h-10 w-10 shrink-0 rounded-full text-steel-subtle hover:text-white hover:bg-white/10 transition-colors"
+          className="inline-flex items-center justify-center h-10 w-10 shrink-0 rounded-full text-steel hover:text-navy hover:bg-surface transition-colors"
           aria-label="Scroll to top of page"
         >
           <ArrowUp className={iconBase} />

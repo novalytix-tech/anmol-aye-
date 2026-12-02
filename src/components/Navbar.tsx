@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { WhatsAppIcon } from './common/WhatsAppIcon';
-import { BranchLogo } from './common/BranchLogo';
+import { DoctorBrand } from './common/DoctorBrand';
 import { BranchSelector } from './common/BranchSelector';
 import { BranchChangeNotice } from './common/BranchChangeNotice';
 import { StaffLoginLink } from './common/StaffLoginLink';
 import { useClinic } from '../context/BranchContext';
+import { useBranchSchedule } from '../lib/schedule';
 import { Phone, Calendar, Menu, X, ChevronRight, ChevronDown } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const clinic = useClinic();
+  const schedule = useBranchSchedule(clinic.id);
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -90,15 +92,15 @@ export const Navbar: React.FC = () => {
         <div className="site-container">
           <div className="flex items-center justify-between gap-2 sm:gap-3 xl:gap-4">
 
-            {/* Branch logo (links home), vertically centred. The box is as wide as the wider (Hemlata)
-                logo at every size, so switching branch never moves the rest of the bar. Below 640px
-                the logo is 32px tall so it fits beside the clinic chip. */}
+            {/* Brand: Dr. Deepa Tewari (links home). The eye mark hides below 380px so the name fits
+                beside the clinic chip and menu button. */}
             <a
               href="/"
               onClick={(e) => handleNavClick(e, '#hero')}
-              className="flex items-center self-center shrink-0 w-[157px] sm:w-[176px] lg:w-[216px] rounded-lg p-1 -m-1 focus:outline-none focus:ring-2 focus:ring-teal"
+              aria-label={`Dr. Deepa Tewari, Eye Surgeon: home`}
+              className="flex items-center self-center min-w-0 shrink rounded-lg p-1 -m-1 focus:outline-none focus:ring-2 focus:ring-teal"
             >
-              <BranchLogo className="h-8 sm:h-9 lg:h-11" />
+              <DoctorBrand />
             </a>
 
             {/* Desktop Navigation Links (the logo links home, so no "Home" here) */}
@@ -178,7 +180,7 @@ export const Navbar: React.FC = () => {
           {/* Dark Backdrop */}
           <div 
             onClick={() => setMobileMenuOpen(false)}
-            className="fixed inset-0 bg-navy-dark/60 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-navy/25 backdrop-blur-sm transition-opacity"
             aria-hidden="true"
           />
 
@@ -192,7 +194,7 @@ export const Navbar: React.FC = () => {
             <div>
               {/* Drawer Top Header */}
               <div className="flex items-center justify-between pb-5 border-b border-warm-border">
-                <BranchLogo className="h-8" />
+                <DoctorBrand variant="plain" />
 
                 <button
                   type="button"
@@ -260,9 +262,12 @@ export const Navbar: React.FC = () => {
 
             {/* Bottom Clinic Info in Drawer */}
             <div className="pt-6 mt-6 border-t border-warm-border/80 text-xs text-steel leading-relaxed">
-              <p className="font-semibold text-navy">Dr. Deepa Tewari (MBBS, DNB)</p>
+              <p className="font-semibold text-navy">{clinic.name}, {clinic.area}</p>
               <p className="mt-0.5">{clinic.address.street}, {clinic.area}, Kanpur</p>
-              <p className="text-teal font-medium mt-1">Timings: Mon – Sat: {clinic.hours} · Sunday closed</p>
+              <p className="text-teal font-medium mt-1">
+                {schedule.summary}
+                {schedule.closedText && ` · ${schedule.closedText}`}
+              </p>
             </div>
 
           </div>

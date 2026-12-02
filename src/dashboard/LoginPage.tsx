@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Info, Loader2 } from 'lucide-react';
-import { BranchLogo } from '../components/common/BranchLogo';
 import { login } from '../lib/api';
+import { DoctorBrand } from '../components/common/DoctorBrand';
 import { ErrorText } from './components/FormFields';
 
 interface LoginPageProps {
@@ -39,13 +39,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ notice, onLogin }) => {
     <main className="min-h-screen flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm glass-strong rounded-2xl p-6 sm:p-7">
         {/* Reception works for both clinics */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-5">
-          <BranchLogo branch="yashoda" className="h-7 sm:h-8" />
-          <span className="w-px h-7 bg-warm-border" aria-hidden="true" />
-          <BranchLogo branch="kidwai" className="h-7 sm:h-8" />
+        <div className="mb-5">
+          <DoctorBrand variant="plain" />
         </div>
         <h1 className="font-display font-extrabold text-2xl text-navy">Reception login</h1>
-        <p className="text-sm text-charcoal-muted mt-1">Yashoda Nagar · Hemlata Clinic, Kidwai Nagar</p>
+        <p className="text-sm text-charcoal-muted mt-1">Anmol Eye Clinic, Yashoda Nagar · Hemlata Clinic, Kidwai Nagar</p>
 
         {notice && (
           <p role="status" className="mt-4 p-3 rounded-lg bg-teal-subtle border border-teal/30 text-sm text-navy flex items-start gap-2">

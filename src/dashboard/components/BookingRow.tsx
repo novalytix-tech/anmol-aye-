@@ -1,7 +1,7 @@
 import React from 'react';
 import type { AdminBooking } from '../../types';
 import { BookingActions, ReasonText, SOURCE_LABEL } from './BookingActions';
-import { StatusBadge } from './StatusBadge';
+import { OfferBadge, StatusBadge } from './StatusBadge';
 
 interface BookingRowProps {
   booking: AdminBooking;
@@ -50,7 +50,10 @@ export const BookingRow: React.FC<BookingRowProps> = ({ booking: b, timeLabel, s
         <ReasonText text={b.reason} limit={120} />
       </td>
       <td className="py-2.5 px-2">
-        <StatusBadge status={b.status} waitlistPos={b.waitlistPos} />
+        <div className="flex flex-col items-start gap-1">
+          <StatusBadge status={b.status} waitlistPos={b.waitlistPos} />
+          <OfferBadge offer={b.offer} />
+        </div>
       </td>
       <td className="py-2.5 pl-2 pr-3">
         <BookingActions booking={b} slotFree={slotFree} align="end" />

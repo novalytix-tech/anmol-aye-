@@ -31,15 +31,20 @@ const SHEET = {
   BOOKINGS: 'Bookings',
   BLOCKED: 'BlockedSlots',
   SESSIONS: 'Sessions',
+  CAMPAIGNS: 'Campaigns',
 };
 
 const HEADERS = {
   Settings: ['LocationID', 'LocationName', 'StartTime', 'EndTime', 'SlotMinutes', 'Active', 'ClosedDays'],
   Config: ['Key', 'Value', 'Notes'],
   Bookings: ['BookingID', 'CreatedAt', 'Name', 'Phone', 'Age', 'Reason', 'LocationID', 'Date', 'SlotTime',
-    'Status', 'WaitlistPos', 'Source', 'Notes', 'UpdatedAt', 'UpdatedBy'],
+    'Status', 'WaitlistPos', 'Source', 'Notes', 'UpdatedAt', 'UpdatedBy', 'Offer'],
   BlockedSlots: ['LocationID', 'Date', 'SlotTime', 'Reason'],
   Sessions: ['TokenHash', 'CreatedAt', 'ExpiresAt'],
+  // Website banners / pop-ups, edited by the clinic in the Sheet. OfferStart: first day online
+  // bookings get OfferTag (blank = StartDate); the offer ends with EndDate.
+  Campaigns: ['CampaignID', 'Type', 'Active', 'StartDate', 'EndDate', 'OfferStart', 'TitleHi', 'TitleEn', 'BodyHi',
+    'BodyEn', 'ImageURL', 'CtaLabelHi', 'CtaLabelEn', 'OfferTag'],
 };
 
 // Plain-text ("@") columns, so Sheets never turns "2026-12-03", "11:00", "9876543210" or "-1.75"
@@ -48,9 +53,11 @@ const TEXT_COLUMNS = {
   Settings: ['LocationID', 'LocationName', 'StartTime', 'EndTime', 'ClosedDays'],
   Config: ['Key', 'Value'],
   Bookings: ['BookingID', 'Name', 'Phone', 'Age', 'Reason', 'LocationID', 'Date', 'SlotTime', 'Status', 'Source',
-    'Notes', 'UpdatedBy'],
+    'Notes', 'UpdatedBy', 'Offer'],
   BlockedSlots: ['LocationID', 'Date', 'SlotTime', 'Reason'],
   Sessions: ['TokenHash'],
+  Campaigns: ['CampaignID', 'Type', 'StartDate', 'EndDate', 'OfferStart', 'TitleHi', 'TitleEn', 'BodyHi', 'BodyEn',
+    'ImageURL', 'CtaLabelHi', 'CtaLabelEn', 'OfferTag'],
 };
 // Whole-number columns (Sessions stores epoch milliseconds).
 const NUMBER_COLUMNS = {
@@ -71,6 +78,33 @@ const DEFAULT_LOCATIONS = [
 ];
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+const DEFAULT_CAMPAIGNS = [
+  {
+    CampaignID: 'FREE_CHECKUP_DEC', Type: 'banner', Active: true, StartDate: '2026-12-02', EndDate: '2026-12-15',
+    OfferStart: '2026-12-05',
+    TitleHi: '5 से 15 दिसंबर तक वेबसाइट से बुक करें और पाएं मुफ्त जांच',
+    TitleEn: 'Book through the website between 5 and 15 December and get a free check-up',
+    BodyHi: '', BodyEn: '', ImageURL: '', CtaLabelHi: 'अभी बुक करें', CtaLabelEn: 'Book now', OfferTag: 'FREE_CHECKUP_DEC',
+  },
+  {
+    CampaignID: 'CATARACT_AWARENESS', Type: 'popup', Active: true, StartDate: '2026-12-02', EndDate: '2026-12-31',
+    OfferStart: '',
+    TitleHi: 'मोतियाबिंद के क्या लक्षण होते हैं?',
+    TitleEn: 'Signs of cataract',
+    BodyHi: [
+      'नज़र में धुंधलापन आ जाना', 'रात को कम दिखना', 'दोहरी नज़र/छाया', 'रंग धुंधले या बदले हुए दिखना',
+      'चकाचौंध/आभामंडल बनना (तेज़ धूप या रोशनी से चकाचौंध)', 'चश्मे का नंबर बार-बार बदल जाना', '',
+      'मोतियाबिंद का ऑपरेशन विश्वस्तरीय फेको मशीन द्वारा। CGHS व सभी TPA (मेडिक्लेम) सुविधाएं उपलब्ध।',
+    ].join('\n'),
+    BodyEn: [
+      'Blurred or cloudy vision', 'Poor vision at night', 'Double vision or shadows', 'Colours look faded or changed',
+      'Glare or halos around lights (bright sun or lamps)', 'Frequent changes in glasses power', '',
+      'Cataract surgery with a world-class phaco machine. CGHS and all TPA (mediclaim) facilities available.',
+    ].join('\n'),
+    ImageURL: '', CtaLabelHi: 'जांच बुक करें', CtaLabelEn: 'Book a check-up', OfferTag: '',
+  },
+];
 
 const DEFAULT_CONFIG = [
   ['DaysAhead', 3, 'Bookable days, counting today (3 = today + next 2 days)'],
@@ -111,6 +145,7 @@ const ACTIONS = {
   ping: { fn: apiPing_, get: true },
   getLocations: { fn: apiGetLocations_, get: true },
   getAvailability: { fn: apiGetAvailability_, get: true },
+  getCampaigns: { fn: apiGetCampaigns_, get: true },
   book: { fn: apiBook_ },
   login: { fn: apiLogin_ },
   logout: { fn: apiLogout_ },
@@ -257,12 +292,46 @@ function apiGetAvailability_(p, ctx) {
   };
 }
 
+/** Active campaigns whose StartDate..EndDate includes today (India time). Edit them in the Campaigns tab. */
+function apiGetCampaigns_(p, ctx) {
+  return {
+    campaigns: liveCampaigns_(ctx).map(c => ({
+      id: c.CampaignID,
+      type: c.Type === 'popup' ? 'popup' : 'banner',
+      startDate: c.StartDate,
+      endDate: c.EndDate,
+      offerStart: c.OfferTag ? c.OfferStart || c.StartDate : null,
+      offerStartLabel: c.OfferTag ? dateLabel_(c.OfferStart || c.StartDate) : null,
+      offerEndLabel: c.OfferTag ? dateLabel_(c.EndDate) : null,
+      // true while online bookings get the offer tag
+      offerActive: !!c.OfferTag && ctx.today >= (c.OfferStart || c.StartDate) && ctx.today <= c.EndDate,
+      titleHi: str_(c.TitleHi), titleEn: str_(c.TitleEn),
+      bodyHi: str_(c.BodyHi), bodyEn: str_(c.BodyEn),
+      imageUrl: str_(c.ImageURL) || null,
+      ctaLabelHi: str_(c.CtaLabelHi), ctaLabelEn: str_(c.CtaLabelEn),
+      offerTag: c.OfferTag || null,
+    })),
+  };
+}
+
+function liveCampaigns_(ctx) {
+  return loadTable_(SHEET.CAMPAIGNS).rows.filter(c =>
+    c.CampaignID && (c.Active === true || /^(true|yes|1)$/i.test(str_(c.Active))) &&
+    DATE_RE.test(c.StartDate) && DATE_RE.test(c.EndDate) && ctx.today >= c.StartDate && ctx.today <= c.EndDate);
+}
+
+/** Offer tag for an online booking created today, or '' (period: OfferStart or StartDate, to EndDate). */
+function currentOfferTag_(ctx) {
+  const c = liveCampaigns_(ctx).find(x => x.OfferTag && ctx.today >= (x.OfferStart || x.StartDate));
+  return c ? c.OfferTag : '';
+}
+
 function apiBook_(p, ctx) {
   // Honeypot: real visitors never see or fill the "website" field.
   if (str_(p.website) !== '') fail_('We could not process this request. Please call the clinic.', 'REJECTED');
   const phone = normalizePhone_(p.phone);
   if (!ctx.test) checkRateLimit_(phone, ctx); // counts every attempt, successful or not
-  return createBooking_(p, ctx, { source: 'Online', adminMode: false, bypassPhoneLimit: false });
+  return createBooking_(p, ctx, { source: 'Online', adminMode: false, bypassPhoneLimit: false, tagOffer: true });
 }
 
 // ---------------------------------------------------------------------------
@@ -578,6 +647,8 @@ function createBooking_(p, ctx, opts) {
       Notes: opts.notes || '',
       UpdatedAt: opts.adminMode ? ctx.now : '',
       UpdatedBy: opts.adminMode ? ADMIN_NAME : '',
+      // Website bookings only, by creation time (walk-ins and phone bookings are never tagged)
+      Offer: opts.tagOffer ? currentOfferTag_(ctx) : '',
     };
     appendRow_(bookings, row);
 
@@ -592,6 +663,7 @@ function createBooking_(p, ctx, opts) {
       slotTime: slot,
       slotLabel: timeLabel_(slot),
       source: opts.source,
+      offer: row.Offer || null,
     };
   });
 }
@@ -906,6 +978,7 @@ function publicBooking_(r) {
     notes: r.Notes,
     updatedAt: isoTime_(r.UpdatedAt),
     updatedBy: str_(r.UpdatedBy),
+    offer: str_(r.Offer) || null,
   };
 }
 
@@ -1122,9 +1195,14 @@ const NORMALIZE = {
     BookingID: v => str_(v).toUpperCase(), Name: decodeText_, Phone: readPhone_, Age: v => str_(v),
     Reason: decodeText_, LocationID: lowerId_, Date: readDate_, SlotTime: readTime_, Status: str_, Source: str_,
     Notes: decodeText_,
+    Offer: v => str_(v).toUpperCase(),
   },
   BlockedSlots: { LocationID: lowerId_, Date: readDate_, SlotTime: readTime_, Reason: decodeText_ },
   Sessions: { TokenHash: str_ },
+  Campaigns: {
+    CampaignID: v => str_(v).toUpperCase(), Type: lowerId_, StartDate: readDate_, EndDate: readDate_, OfferStart: readDate_,
+    OfferTag: v => str_(v).toUpperCase(),
+  },
 };
 
 function getSheet_(name) {
@@ -1308,6 +1386,7 @@ function setup() {
 
   seedSettings_(addedColumns[SHEET.SETTINGS] || []);
   seedConfig_();
+  seedCampaigns_();
 
   // Remove the empty default tab that new spreadsheets start with.
   const blank = ss.getSheetByName('Sheet1');
@@ -1381,6 +1460,15 @@ function seedSettings_(newColumns) {
     if (!fill.length) return;
     fill.forEach(h => { existing[h] = defaults[h]; });
     saveRow_(table, existing);
+  });
+}
+
+/** Adds the default campaigns that are missing (by CampaignID); never changes existing rows. */
+function seedCampaigns_() {
+  const table = loadTable_(SHEET.CAMPAIGNS);
+  const existing = table.rows.map(r => r.CampaignID);
+  DEFAULT_CAMPAIGNS.forEach(c => {
+    if (existing.indexOf(c.CampaignID) === -1) appendRow_(table, Object.assign({}, c));
   });
 }
 
@@ -1711,6 +1799,38 @@ function testAll() {
     const formula = fresh.sheet.getRange(dRow, fresh.headers.indexOf('Notes') + 1).getFormula();
     check('text: "=SUM(1)" is stored as text, not a formula', formula === '', formula);
     check('update: UpdatedBy is Reception', pub(d.bookingId).updatedBy === 'Reception', pub(d.bookingId));
+
+    // --- Campaigns and the website offer tag ----------------------------------------------------
+    const camps = loadTable_(SHEET.CAMPAIGNS);
+    appendRow_(camps, { CampaignID: 'TEST_OFFER', Type: 'banner', Active: true, StartDate: '2099-01-04', EndDate: '2099-01-06',
+      OfferStart: '2099-01-05', TitleHi: 'TEST', TitleEn: 'TEST', OfferTag: 'TEST_OFFER' });
+    appendRow_(camps, { CampaignID: 'TEST_OFF', Type: 'popup', Active: false, StartDate: '2099-01-01', EndDate: '2099-01-31',
+      TitleHi: 'TEST', TitleEn: 'TEST' });
+    const ids = c2 => apiGetCampaigns_({}, c2).campaigns.map(x => x.id);
+    check('campaigns: an active campaign is returned inside its dates', ids(ctx).indexOf('TEST_OFFER') !== -1, ids(ctx));
+    check('campaigns: an inactive campaign is never returned', ids(ctx).indexOf('TEST_OFF') === -1, ids(ctx));
+    const ctxAfter = makeCtx_(new Date('2099-01-07T07:00:00+05:30')); // Wednesday, after EndDate
+    ctxAfter.test = true;
+    sundayClosed(ctxAfter);
+    check('campaigns: a campaign outside its dates is not returned', ids(ctxAfter).indexOf('TEST_OFFER') === -1, ids(ctxAfter));
+    const offerNow = apiGetCampaigns_({}, ctx).campaigns.find(x => x.id === 'TEST_OFFER');
+    check('campaigns: offerActive is true during the offer period', offerNow && offerNow.offerActive === true, offerNow);
+
+    const tagged = apiBook_(patient('Test Offer In', '9999900030', slots[9]), ctx);
+    check('offer: an online booking created during the offer period is tagged', tagged.offer === 'TEST_OFFER', tagged);
+    const listedOffer = apiListBookings_({ date: date, locationId: loc.id }, ctx).bookings.find(x => x.bookingId === tagged.bookingId);
+    check('offer: listBookings includes the offer tag', listedOffer && listedOffer.offer === 'TEST_OFFER', listedOffer);
+    const walkOffer = apiAddWalkIn_(patient('Test Offer Walk', '9999900031', slots[10]), ctx);
+    check('offer: a walk-in is never tagged', walkOffer.offer === null, walkOffer);
+    const ctxBefore = makeCtx_(new Date('2099-01-04T07:00:00+05:30')); // Sunday: campaign live, offer not started
+    ctxBefore.test = true;
+    sundayClosed(ctxBefore);
+    check('campaigns: before the offer starts the banner is live but offerActive is false',
+      apiGetCampaigns_({}, ctxBefore).campaigns.some(x => x.id === 'TEST_OFFER' && x.offerActive === false), apiGetCampaigns_({}, ctxBefore).campaigns);
+    const before = apiBook_(patient('Test Offer Before', '9999900032', slots[11], { date: addDays_(ctx, 1) }), ctxBefore);
+    check('offer: a booking created before the offer period is not tagged', before.offer === null, before);
+    const after = apiBook_(patient('Test Offer After', '9999900033', slots[4], { date: addDays_(ctxAfter, 0) }), ctxAfter);
+    check('offer: a booking created after the offer period is not tagged', after.offer === null, after);
   } catch (e) {
     check('testAll stopped early', false, (e.code || 'internal') + ': ' + e.message);
   } finally {
@@ -1724,8 +1844,14 @@ function testAll() {
   return results;
 }
 
-/** Removes every row on a 2099 date and the temporary sheet. Runs even when a check fails. */
+/** Removes every row on a 2099 date, test campaigns and the temporary sheet. Runs even when a check fails. */
 function cleanupTestData_() {
+  try {
+    const camps = loadTable_(SHEET.CAMPAIGNS);
+    deleteRows_(camps, camps.rows.filter(r => r.CampaignID.indexOf('TEST_') === 0));
+  } catch (e) {
+    console.error('cleanup of Campaigns failed: ' + e.message);
+  }
   [SHEET.BOOKINGS, SHEET.BLOCKED].forEach(name => {
     try {
       const table = loadTable_(name);

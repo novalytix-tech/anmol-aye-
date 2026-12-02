@@ -2,7 +2,7 @@ import React from 'react';
 import { Phone } from 'lucide-react';
 import type { AdminBooking } from '../../types';
 import { BookingActions, ReasonText, SOURCE_LABEL } from './BookingActions';
-import { StatusBadge } from './StatusBadge';
+import { OfferBadge, StatusBadge } from './StatusBadge';
 
 interface BookingCardProps {
   booking: AdminBooking;
@@ -28,7 +28,10 @@ export const BookingCard: React.FC<BookingCardProps> = ({ booking: b, slotFree =
             <span className="font-mono text-charcoal-muted select-all">{b.bookingId}</span> · {SOURCE_LABEL[b.source] ?? b.source}
           </div>
         </div>
-        <StatusBadge status={b.status} waitlistPos={b.waitlistPos} />
+        <div className="flex flex-col items-end gap-1 shrink-0">
+          <StatusBadge status={b.status} waitlistPos={b.waitlistPos} />
+          <OfferBadge offer={b.offer} />
+        </div>
       </div>
       <a href={`tel:+91${b.phone}`} className="mt-1.5 inline-flex items-center gap-1 text-sm text-navy">
         <Phone className="w-3.5 h-3.5 text-teal" aria-hidden="true" />

@@ -53,7 +53,7 @@ export const ServicesSection: React.FC = () => {
         />
 
         {/* 1. FEATURED COMPOSITION: Cataract Care & Phacoemulsification (Distinctive Hero Feature) */}
-        <div className="mb-14 bg-gradient-to-br from-navy to-navy-dark text-white rounded-3xl p-6 sm:p-8 lg:p-10 shadow-elevated border border-navy-light/40 relative overflow-hidden">
+        <div className="mb-14 bg-gradient-to-br from-teal-subtle via-white to-white rounded-3xl p-6 sm:p-8 lg:p-10 shadow-card border border-teal/15 relative overflow-hidden">
           
           <div 
             className="absolute top-0 right-0 w-96 h-96 bg-teal/20 rounded-full blur-3xl pointer-events-none" 
@@ -63,35 +63,35 @@ export const ServicesSection: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10">
             
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/20 text-gold-light border border-gold/40 text-xs font-semibold mb-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-subtle text-teal-dark border border-teal/25 text-xs font-semibold mb-4">
                 <span>Specialty Focus · Dr. Deepa Tewari</span>
               </div>
 
-              <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white mb-4">
+              <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-navy mb-4">
                 Cataract Consultation & Phacoemulsification Guidance
               </h3>
 
-              <p className="text-steel-subtle text-base leading-relaxed mb-6">
+              <p className="text-ink text-base leading-relaxed mb-6">
                 Cataracts develop naturally as the eye's natural lens becomes cloudy over time, causing glare, dim colors, and blurred vision. We provide comprehensive slit-lamp evaluation, cataract density grading, and clear counseling regarding modern micro-incision phacoemulsification surgery and intraocular lens (IOL) choices.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-                <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-                  <h4 className="text-sm font-semibold text-gold-light mb-1 flex items-center gap-2">
+                <div className="p-4 rounded-xl bg-white border border-warm-border">
+                  <h4 className="text-sm font-semibold text-teal mb-1 flex items-center gap-2">
                     <Check className="w-4 h-4 text-gold" />
                     Clinical Lens Grading
                   </h4>
-                  <p className="text-xs text-steel-subtle leading-relaxed">
+                  <p className="text-xs text-ink leading-relaxed">
                     Precise biomicroscopy to determine lens opacity level and visual interference.
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-                  <h4 className="text-sm font-semibold text-gold-light mb-1 flex items-center gap-2">
+                <div className="p-4 rounded-xl bg-white border border-warm-border">
+                  <h4 className="text-sm font-semibold text-teal mb-1 flex items-center gap-2">
                     <Check className="w-4 h-4 text-gold" />
                     Surgical Counseling
                   </h4>
-                  <p className="text-xs text-steel-subtle leading-relaxed">
+                  <p className="text-xs text-ink leading-relaxed">
                     Detailed explanation of phacoemulsification, monofocal and toric lens options.
                   </p>
                 </div>
@@ -105,23 +105,23 @@ export const ServicesSection: React.FC = () => {
                   <Calendar className="w-4 h-4" />
                   <span>Request Cataract Consultation</span>
                 </a>
-                <span className="text-xs text-steel-light">
+                <span className="text-xs text-steel">
                   * Clinical assessment & pre-operative guidance
                 </span>
               </div>
             </div>
 
             <div className="lg:col-span-5">
-              <div className="relative rounded-2xl overflow-hidden border border-white/20 shadow-glass-dark h-[280px] sm:h-[340px]">
+              <div className="relative rounded-2xl overflow-hidden border border-warm-border shadow-card h-[280px] sm:h-[340px]">
                 <SafeImage
                   src={IMAGES.cataractFeature.src}
                   alt={IMAGES.cataractFeature.alt}
                   caption={IMAGES.cataractFeature.caption}
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute bottom-3 left-3 right-3 glass-dark p-3 rounded-lg text-xs text-white">
-                  <p className="font-semibold text-gold-light">Optical Diagnostics</p>
-                  <p className="text-xs text-steel-subtle">Precision biomicroscope for ocular assessment</p>
+                <div className="absolute bottom-3 left-3 right-3 glass-dark p-3 rounded-lg text-xs text-navy">
+                  <p className="font-semibold text-teal">Optical Diagnostics</p>
+                  <p className="text-xs text-ink">Precision biomicroscope for ocular assessment</p>
                 </div>
               </div>
             </div>

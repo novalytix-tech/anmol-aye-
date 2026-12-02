@@ -1,22 +1,78 @@
 import { ServiceItem, FaqItem } from '../types';
 
-// Details shared by every branch (doctor, phones, days open). Hours differ per branch: see BRANCHES.
+export interface ClinicPhoto {
+  /** 800px and 1600px versions (longer side) */
+  src800: string;
+  src1600: string;
+  /** Real pixel width of each file, for srcset */
+  width800: number;
+  width1600: number;
+  alt: string;
+  /** Where Dr. Deepa Tewari's board is, as "x% y%" of the image (also the CSS object-position) */
+  position: string;
+  /** Zoom towards the board, for photos where other signs crowd it (1 = none) */
+  zoom?: number;
+}
+
+/**
+ * Everything about Dr. Deepa Tewari lives here so it is easy to update. Facts are taken from her
+ * clinic boards; do not add numbers (years, patient counts) that are not confirmed.
+ */
+export const DOCTOR = {
+  name: "Dr. Deepa Tewari",
+  /** Short line under the name in the header */
+  title: "Eye Surgeon",
+  /** Hero sub-headline */
+  headline: "Eye Surgeon · Phaco (Cataract) & Refractive Specialist",
+  qualifications: ["MBBS", "DNB"],
+  /** Former eye-surgeon posts, in the order on her board */
+  formerHospitals: [
+    { name: "Baba Saheb Ambedkar Hospital", place: "New Delhi" },
+    { name: "Kannauj Medical College", place: "Kannauj" },
+    { name: "Hallet Hospital", place: "Kanpur" },
+  ],
+  specialities: [
+    { title: "Phaco (cataract) surgery", detail: "Cataract surgery with a world-class phaco machine." },
+    { title: "Refractive care", detail: "Computerised eye testing for glasses and contact lenses." },
+  ],
+  /** Services from the "सुविधाएं" board at the clinic (Hindi terms kept as patients know them) */
+  services: [
+    { en: "Phaco cataract surgery", hi: "फेको मशीन द्वारा मोतियाबिंद ऑपरेशन" },
+    { en: "Computerised eye testing for glasses and contact lenses", hi: "चश्मे व कॉन्टैक्ट लेंस के लिए कम्प्यूटराइज़्ड जांच" },
+    { en: "Glaucoma treatment and surgery", hi: "सबलबाई (ग्लूकोमा) का इलाज व ऑपरेशन" },
+    { en: "Retina examination", hi: "आँखों के पर्दे (रेटिना) की जांच" },
+    { en: "Squint treatment", hi: "तिरछापन का इलाज" },
+    { en: "Treatment and surgery for नासूर, नाखूना and परवाल", hi: "नासूर, नाखूना व परवाल का इलाज व ऑपरेशन" },
+  ],
+  /** Trust chips in the hero */
+  trustChips: [
+    "Former eye surgeon: Baba Saheb Ambedkar Hospital, New Delhi",
+    "Kannauj Medical College",
+    "Hallet Hospital, Kanpur",
+    "CGHS & all TPA (mediclaim) accepted",
+    "World-class phaco machine",
+  ],
+  /** Portrait (e.g. "/doctor/deepa-tewari-800.webp"). Until set, the hero shows the selected clinic's photo. */
+  photo: null as string | null,
+};
+
+// Details shared by every branch (doctor, phones). Hours and days come from the booking backend.
 export const CLINIC_INFO = {
   doctor: {
-    name: "Dr. Deepa Tewari",
-    credentials: "MBBS, DNB",
-    designation: "Consultant Ophthalmologist & Eye Surgeon",
-    specialty: "Ophthalmology, Cataract Care & Phacoemulsification",
-    note: "General clinical photograph shown for illustration pending clinic photo session."
+    name: DOCTOR.name,
+    credentials: DOCTOR.qualifications.join(", "),
+    designation: DOCTOR.title,
+    specialty: "Phaco (Cataract) & Refractive Specialist",
   },
+  /** Dr. Deepa Tewari's number: calls and WhatsApp everywhere */
   phones: [
-    { label: "Primary Contact", number: "+91 94540 77294", raw: "+919454077294" },
-    { label: "Secondary Contact", number: "+91 9054763969", raw: "+919054763969" }
+    { label: "Dr. Deepa Tewari", number: "+91 94540 77294", raw: "+919454077294" },
   ],
+  /** Second call number, shown in the contact section only */
+  secondPhone: { label: "Second number", number: "+91 91409 05703", raw: "+919140905703" },
   whatsappNumber: "919454077294",
   timings: {
-    days: "Monday to Saturday (Sunday closed)",
-    verificationNotice: "Timings are listed as published on public directories and are subject to clinic verification prior to consultation."
+    verificationNotice: "Timings can occasionally change for surgeries or emergencies. Please call before visiting.",
   },
   justDialRefUrl: "https://www.justdial.com/Kanpur/Anmol-Eye-Clinic-Nr-Shukla-Bakery-And-Central-Bank-Yashoda-Nagar/0512PX512-X512-170821102116-S4J4_BZDET"
 };
@@ -29,8 +85,14 @@ export const BRANCHES = {
     id: 'yashoda' as BranchId,
     name: "Anmol Eye Clinic",
     area: "Yashoda Nagar",
-    /** Monday to Saturday; must match the backend Settings tab */
+    /** Fallback until the booking backend answers (Settings tab is the source of truth) */
     hours: "11:00 AM – 2:00 PM",
+    photos: [
+      { src800: "/clinics/yashoda/yashoda-1-800.webp", src1600: "/clinics/yashoda/yashoda-1-1600.webp", width800: 800, width1600: 1600, alt: "Anmol Eye Clinic, Yashoda Nagar: board of Dr. Deepa Tewari, Eye Surgeon, MBBS, DNB, Phaco Specialist", position: "50% 35%" },
+      { src800: "/clinics/yashoda/yashoda-2-800.webp", src1600: "/clinics/yashoda/yashoda-2-1600.webp", width800: 800, width1600: 1600, alt: "Anmol Eye Clinic, Yashoda Nagar: clinic front with Dr. Deepa Tewari's board", position: "50% 50%" },
+      { src800: "/clinics/yashoda/yashoda-3-800.webp", src1600: "/clinics/yashoda/yashoda-3-1600.webp", width800: 800, width1600: 1600, alt: "Anmol Eye Clinic, Yashoda Nagar: entrance and waiting area", position: "50% 45%" },
+      { src800: "/clinics/yashoda/yashoda-4-800.webp", src1600: "/clinics/yashoda/yashoda-4-1600.webp", width800: 600, width1600: 1200, alt: "Anmol Eye Clinic, Yashoda Nagar: roadside sign for Dr. Deepa Tewari", position: "50% 60%" },
+    ] as ClinicPhoto[],
     address: {
       street: "R-26, Near Shukla Bakery, Shankaracharya Nagar",
       area: "Yashoda Nagar",
@@ -56,8 +118,14 @@ export const BRANCHES = {
     id: 'kidwai' as BranchId,
     name: "Hemlata Clinic",
     area: "Kidwai Nagar",
-    /** Monday to Saturday; must match the backend Settings tab */
+    /** Fallback until the booking backend answers (Settings tab is the source of truth) */
     hours: "6:00 PM – 8:00 PM",
+    // The building has other doctors' signs: crops are centred on Dr. Deepa Tewari's board.
+    photos: [
+      { src800: "/clinics/kidwai/kidwai-1-800.webp", src1600: "/clinics/kidwai/kidwai-1-1600.webp", width800: 800, width1600: 1600, alt: "Hemlata Clinic, Kidwai Nagar: Dr. Deepa Tewari's board, Refractive & Cataract Surgeon", position: "49% 57%", zoom: 1.8 },
+      { src800: "/clinics/kidwai/kidwai-2-800.webp", src1600: "/clinics/kidwai/kidwai-2-1600.webp", width800: 800, width1600: 1600, alt: "Hemlata Clinic, Kidwai Nagar: entrance with Dr. Deepa Tewari's board", position: "51% 58%", zoom: 1.8 },
+      { src800: "/clinics/kidwai/kidwai-3-800.webp", src1600: "/clinics/kidwai/kidwai-3-1600.webp", width800: 800, width1600: 1600, alt: "Hemlata Clinic, Kidwai Nagar: building front on Chauraha Road", position: "55% 56%", zoom: 1.8 },
+    ] as ClinicPhoto[],
     address: {
       street: "Site No. 1, Marble Market, Chauraha Road",
       area: "Kidwai Nagar",
@@ -217,12 +285,12 @@ export const SERVICES_DATA: ServiceItem[] = [
   }
 ];
 
-// {name}, {area} and {address} are filled in with the selected branch's details
+// {name}, {area}, {address}, {days} and {hours} are filled in with the selected branch's details
 export const FAQS_DATA: FaqItem[] = [
   {
     id: "faq-appointment",
     question: "How can I request an appointment at {name}?",
-    answer: "You can request an appointment using our online booking form on this website, or by calling the clinic directly at +91 94540 77294 or +91 9054763969. You can also send a direct WhatsApp message to check same-day or upcoming consultation availability."
+    answer: "You can request an appointment using our online booking form on this website, or by calling Dr. Deepa Tewari's clinic at +91 94540 77294. You can also send a direct WhatsApp message to check same-day or upcoming consultation availability."
   },
   {
     id: "faq-bring",
@@ -247,7 +315,7 @@ export const FAQS_DATA: FaqItem[] = [
   {
     id: "faq-timings",
     question: "How can I confirm the clinic's consultation timings?",
-    answer: "{name} in {area} is open Monday to Saturday, {hours}, and closed on Sundays. Because consultation schedules can occasionally vary due to surgical commitments or emergencies, we recommend calling +91 94540 77294 or +91 9054763969 before visiting to confirm the doctor's availability on that day."
+    answer: "{name} in {area} is open {days}, {hours}. Because consultation schedules can occasionally vary due to surgical commitments or emergencies, we recommend calling +91 94540 77294 before visiting to confirm the doctor's availability on that day."
   }
 ];
 

@@ -43,7 +43,7 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       // Storage unavailable (private mode) - the toggle still works for this visit
     }
     const { name, area } = BRANCHES[branchId];
-    document.title = `${name} | ${CLINIC_INFO.doctor.name} | ${area}, Kanpur`;
+    document.title = `${CLINIC_INFO.doctor.name} | Eye Surgeon | ${name}, ${area}, Kanpur`;
   }, [branchId]);
 
   return <BranchContext.Provider value={value}>{children}</BranchContext.Provider>;

@@ -12,6 +12,8 @@ import type {
 import { book } from '../lib/api';
 import { firstBookableDay, slotMode } from '../lib/slots';
 import { useAvailability, useLocations } from '../hooks/useBookingApi';
+import { offerCampaign, useCampaigns } from '../lib/campaigns';
+import { describeDays } from '../lib/schedule';
 import { WhatsAppIcon } from './common/WhatsAppIcon';
 import { SlotPicker } from './booking/SlotPicker';
 import {
@@ -28,6 +30,7 @@ import {
   MapPin,
   RefreshCw,
   Users,
+  Gift,
 } from 'lucide-react';
 
 /** Fired by the symptom checklist to drop its summary into the notes field */
@@ -100,6 +103,9 @@ const labelClass = 'block text-xs font-semibold text-navy uppercase tracking-wid
 export const AppointmentSection: React.FC = () => {
   const { branchId, setBranch, clinic } = useBranch();
   const locations = useLocations();
+  // Website-booking offer (Campaigns tab): badge by the submit button while it runs
+  const offer = offerCampaign(useCampaigns());
+  const offerActive = !!offer?.offerActive;
   const availability = useAvailability(branchId);
   const { refresh, lastFetchedAt } = availability;
 
@@ -130,6 +136,8 @@ export const AppointmentSection: React.FC = () => {
     return loc?.startLabel && loc?.endLabel ? `${loc.startLabel} – ${loc.endLabel}` : null;
   };
   const currentHours = hoursFor(branchId);
+  const currentClosed = locationFor(branchId)?.closedDays;
+  const currentDays = currentClosed ? describeDays(currentClosed) : null;
   const whatsappFor = (c: { whatsappNumber?: string }) => c.whatsappNumber || locations.data?.clinicWhatsApp || '';
   const callHref = `tel:${clinic.phones[0].raw}`;
   const callLabel = `Call clinic: ${clinic.phones[0].number}`;
@@ -430,7 +438,8 @@ export const AppointmentSection: React.FC = () => {
             `Branch: ${result.locationName}\n` +
             `Date: ${result.dateLabel}\n` +
             `Time: ${result.slotLabel}\n` +
-            `Status: ${statusText}`
+            `Status: ${statusText}` +
+            (result.offer ? '\nOffer: Free check-up (website booking)' : '')
         )}`
       : '';
 
@@ -450,7 +459,7 @@ export const AppointmentSection: React.FC = () => {
           type="button"
           onClick={joinOfferedWaitlist}
           disabled={submitting}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-navy hover:bg-navy-light text-white font-semibold text-xs disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal hover:bg-teal-hover text-white font-semibold text-xs disabled:opacity-60"
         >
           <Hourglass className="w-3.5 h-3.5" aria-hidden="true" />
           Join waitlist for {slotNotice.offer.slot.label}
@@ -463,7 +472,7 @@ export const AppointmentSection: React.FC = () => {
     <section
       id="appointment"
       ref={sectionRef}
-      className="py-16 sm:py-24 bg-gradient-to-b from-teal-dark via-navy to-navy-dark text-white relative overflow-hidden"
+      className="py-16 sm:py-24 bg-gradient-to-b from-surface-light to-white relative overflow-hidden"
       aria-labelledby="appointment-heading"
     >
       {/* Subtle organic light accent */}
@@ -478,47 +487,47 @@ export const AppointmentSection: React.FC = () => {
           <div className="lg:col-span-5 text-left">
             <div className="inline-flex items-center gap-2 mb-3">
               <span className="w-5 h-px bg-gold" aria-hidden="true"></span>
-              <span className="text-xs font-semibold tracking-wider uppercase text-gold-light">
+              <span className="text-xs font-semibold tracking-wider uppercase text-teal">
                 Direct Appointment Request
               </span>
             </div>
 
             <h2
               id="appointment-heading"
-              className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight leading-tight mb-5"
+              className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-navy tracking-tight leading-tight mb-5"
             >
               Plan Your Consultation with Dr. Deepa Tewari.
             </h2>
 
-            <p className="text-steel-subtle text-base leading-relaxed mb-8">
+            <p className="text-ink text-base leading-relaxed mb-8">
               Choose your clinic, a date and an open time slot to book your consultation. Slots are shown live, and
               you get a Booking ID as soon as you submit.
             </p>
 
             {/* Quick Contact & Timings Card */}
-            <div className="glass-dark p-6 rounded-2xl border border-white/15 space-y-4 mb-8">
+            <div className="glass-dark p-6 rounded-2xl border border-warm-border space-y-4 mb-8">
               <div className="flex items-start gap-3">
                 <Clock className="w-5 h-5 text-gold shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-sm font-semibold text-white">Consultation Hours · {branchName(branchId)}</h3>
-                  <p className="text-xs text-steel-subtle mt-0.5">
-                    Monday to Saturday:{' '}
-                    <span className="text-gold-light font-medium">
+                  <h3 className="text-sm font-semibold text-navy">Consultation Hours · {branchName(branchId)}</h3>
+                  <p className="text-xs text-ink mt-0.5">
+                    {currentDays && `${currentDays.short}: `}
+                    <span className="text-teal font-medium">
                       {currentHours ?? (locations.error ? 'please call the clinic' : 'loading…')}
                     </span>
-                    <span className="block mt-0.5">Sunday: closed</span>
+                    {currentDays?.closedText && <span className="block mt-0.5">{currentDays.closedText}</span>}
                   </p>
-                  <p className="text-xs text-steel-light mt-1">
+                  <p className="text-xs text-steel mt-1">
                     * Doctor timings subject to clinic confirmation on consultation day.
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 pt-3 border-t border-white/10">
-                <Phone className="w-5 h-5 text-teal-light shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 pt-3 border-t border-warm-border">
+                <Phone className="w-5 h-5 text-teal shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-sm font-semibold text-white">Prefer to Call Directly?</h3>
-                  <p className="text-xs text-steel-subtle mt-0.5">
+                  <h3 className="text-sm font-semibold text-navy">Prefer to Call Directly?</h3>
+                  <p className="text-xs text-ink mt-0.5">
                     Speak with our clinic reception directly for immediate slot queries.
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2 text-xs">
@@ -526,7 +535,7 @@ export const AppointmentSection: React.FC = () => {
                       <a
                         key={p.raw}
                         href={`tel:${p.raw}`}
-                        className="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-white font-medium transition-colors"
+                        className="px-2.5 py-1 rounded-md bg-white hover:bg-surface-light border border-warm-border text-navy font-medium transition-colors"
                       >
                         {p.number}
                       </a>
@@ -536,7 +545,7 @@ export const AppointmentSection: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-steel-subtle">
+            <div className="flex items-center gap-2 text-xs text-ink">
               <ShieldCheck className="w-4 h-4 text-gold" />
               <span>We respect patient privacy. Your information is never shared or stored insecurely.</span>
             </div>
@@ -817,6 +826,15 @@ export const AppointmentSection: React.FC = () => {
 
                     {/* Submit Button */}
                     <div className="pt-2">
+                      {offerActive && (
+                        <p className="mb-2 flex justify-center">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+                            <Gift className="w-3.5 h-3.5" aria-hidden="true" />
+                            Free check-up
+                            {offer?.offerEndLabel && <span className="font-normal">· website bookings until {offer.offerEndLabel}</span>}
+                          </span>
+                        </p>
+                      )}
                       <button
                         type="submit"
                         aria-busy={submitting}
@@ -871,6 +889,17 @@ export const AppointmentSection: React.FC = () => {
                         )}
                       </p>
                     </div>
+
+                    {/* Website offer: tell them clearly the check-up is free */}
+                    {result.offer && (
+                      <div role="status" className="p-4 rounded-xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900">
+                        <p className="flex items-center justify-center gap-2 font-display font-bold text-lg">
+                          <Gift className="w-5 h-5 text-emerald-600" aria-hidden="true" />
+                          <span lang="hi">आपकी जांच मुफ्त है</span>
+                        </p>
+                        <p className="text-sm font-semibold mt-0.5">Your check-up is free</p>
+                      </div>
+                    )}
 
                     {/* Booking Summary Box */}
                     <div className="p-4 rounded-xl bg-white/60 border border-white text-left text-xs space-y-2">

@@ -19,7 +19,7 @@ export const BranchChangeNotice: React.FC = () => {
     // Phones: near the bottom (above the floating contact bar) so it never covers the menu's clinic chooser.
     <div aria-live="polite" className="fixed bottom-24 lg:bottom-auto lg:top-24 inset-x-0 z-[60] flex justify-center px-4 pointer-events-none">
       {message && (
-        <p className="px-4 py-2 rounded-full bg-navy/90 text-white text-sm font-medium shadow-elevated backdrop-blur">
+        <p className="px-4 py-2 rounded-full bg-white text-navy border border-warm-border text-sm font-medium shadow-elevated">
           {message}
         </p>
       )}

@@ -25,3 +25,16 @@ export const StatusBadge: React.FC<{ status: BookingFullStatus; waitlistPos?: nu
     {status === 'Waitlisted' && waitlistPos ? ` #${waitlistPos}` : ''}
   </span>
 );
+
+/** Reception must not charge these patients: website booking made during an offer (e.g. FREE_CHECKUP_DEC). */
+export const offerLabel = (tag?: string | null) => (!tag ? '' : tag.startsWith('FREE_CHECKUP') ? 'Free check-up' : tag);
+
+export const OfferBadge: React.FC<{ offer?: string | null }> = ({ offer }) =>
+  offer ? (
+    <span
+      title="Website booking during the offer: do not charge for the check-up"
+      className="inline-flex items-center px-2 py-0.5 rounded-full border border-emerald-300 bg-emerald-100 text-emerald-800 text-[11px] font-semibold whitespace-nowrap"
+    >
+      {offerLabel(offer)}
+    </span>
+  ) : null;

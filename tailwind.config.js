@@ -7,13 +7,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Palette: Paper White #FFFFFF · Ink Black #050505 · Cornflower Blue #548CFF
-        // Dark surfaces + headings -> Ink Black family
+        // Light theme: white + very light blue tints, slate text, Cornflower Blue for actions.
+        // navy = headings (soft dark slate); no section uses it as a background any more.
         navy: {
-          DEFAULT: '#050505',
-          dark: '#000000',
-          light: '#1C1C1E',
-          surface: '#101012',
+          DEFAULT: '#1E293B',
+          dark: '#0F172A',
+          light: '#334155',
+          surface: '#F1F5FD',
         },
         // Primary accent -> Cornflower Blue family
         // DEFAULT is a deepened cornflower so white-on-blue and blue-on-white text pass WCAG AA (4.7:1);
@@ -30,19 +30,21 @@ export default {
         // Backgrounds / cards -> Paper White + cool neutrals
         warm: {
           ivory: '#FFFFFF',
-          card: '#F4F6FB',
-          border: '#E5E9F2',
-          subtle: '#EEF2FA',
+          card: '#F8FAFF',
+          border: '#E3E9F3',
+          subtle: '#F1F5FD',
         },
+        // Body text: slate (#475569 is 7.6:1 on white)
         charcoal: {
-          DEFAULT: '#141416',
-          muted: '#52555E',
+          DEFAULT: '#334155',
+          muted: '#475569',
         },
+        // Secondary text: #64748B is 4.8:1 on white (AA); light is for icons/decoration only
         steel: {
-          DEFAULT: '#5B6472',
-          light: '#8A93A3',
-          subtle: '#EDEFF5',
-          border: '#D3D9E4',
+          DEFAULT: '#64748B',
+          light: '#94A3B8',
+          subtle: '#EEF2F8',
+          border: '#D8E0EC',
         },
         // Secondary accent -> kept within the blue palette
         gold: {
@@ -53,13 +55,13 @@ export default {
           border: '#C9DCFF',
         },
         surface: {
-          DEFAULT: '#EEF2FB',
-          light: '#F6F8FD',
-          dark: '#E2E8F4',
+          DEFAULT: '#F1F5FD',
+          light: '#F8FAFF',
+          dark: '#E6ECF8',
         },
         ink: {
-          DEFAULT: '#050505',
-          muted: '#3A3D45',
+          DEFAULT: '#475569',
+          muted: '#64748B',
         }
       },
       // Slightly larger small sizes for easier reading
@@ -69,16 +71,18 @@ export default {
         base: ['1.0625rem', { lineHeight: '1.75rem' }],
       },
       fontFamily: {
-        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        display: ['Manrope', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        // Noto Sans Devanagari renders the Hindi campaign text (Inter/Manrope have no Devanagari glyphs)
+        sans: ['Inter', 'Noto Sans Devanagari', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        display: ['Manrope', 'Inter', 'Noto Sans Devanagari', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
       },
       boxShadow: {
-        'glass': '0 12px 32px rgba(5, 5, 5, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.65)',
-        'glass-hover': '0 20px 40px rgba(5, 5, 5, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
-        'glass-dark': '0 16px 36px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12)',
-        'subtle': '0 2px 8px rgba(5, 5, 5, 0.05)',
-        'card': '0 8px 24px rgba(5, 5, 5, 0.07)',
-        'elevated': '0 16px 36px rgba(5, 5, 5, 0.12)',
+        // Softer, lighter shadows tinted with slate-blue
+        'glass': '0 8px 24px rgba(30, 41, 59, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.65)',
+        'glass-hover': '0 14px 32px rgba(30, 41, 59, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
+        'glass-dark': '0 8px 24px rgba(30, 41, 59, 0.06)',
+        'subtle': '0 1px 4px rgba(30, 41, 59, 0.05)',
+        'card': '0 6px 18px rgba(30, 41, 59, 0.06)',
+        'elevated': '0 12px 28px rgba(30, 41, 59, 0.10)',
         'gold-glow': '0 0 20px rgba(84, 140, 255, 0.28)',
         'liquid': '0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 -1px 0 rgba(84, 140, 255, 0.08) inset, 0 10px 30px -8px rgba(30, 79, 191, 0.18), 0 2px 6px rgba(5, 5, 5, 0.04)',
       },
