@@ -5,7 +5,8 @@ import { isFiltering, matchesFilters, OCCUPYING, type BranchSchedule, type Filte
 import type { AdminBooking, BookingListData } from '../../types';
 import { BookingCard } from './BookingCard';
 import { BookingRow } from './BookingRow';
-import { offerLabel, OldTimeBadge, STATUS_LABEL } from './StatusBadge';
+import { OldTimeBadge, useOfferLabel } from './StatusBadge';
+import { useRT } from '../i18n';
 
 interface ScheduleViewProps {
   schedule: BranchSchedule;
@@ -23,8 +24,10 @@ const visible = (row: SlotRow, f: Filters) => ({
 
 /** Every slot of the day for one branch: a table at 1024px+, cards under 1024px. */
 export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filters, isPast }) => {
+  const { t, clinicName, weekday } = useRT();
   const { openWalkIn, unblock, busy, readOnly } = useActions();
   const { summary, dayBlock } = schedule;
+  const clinic = clinicName(summary.locationId, summary.locationName);
   const [showEarlier, setShowEarlier] = useState(false);
 
   useEffect(() => {
@@ -62,7 +65,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
         aria-label={label}
       >
         {busy[blockKey(slot)] ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Unlock className="w-3.5 h-3.5" aria-hidden="true" />}
-        Unblock
+        {t('schedule.unblock')}
       </button>
     );
 
@@ -71,30 +74,30 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
     row.block ? (
       <span className="flex flex-wrap items-center gap-2 text-sm">
         <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
-          <Ban className="w-3.5 h-3.5" aria-hidden="true" /> Blocked
+          <Ban className="w-3.5 h-3.5" aria-hidden="true" /> {t('schedule.blocked')}
         </span>
         {row.block.reason && <span className="text-body">{row.block.reason}</span>}
-        {!row.block.wholeDay && unblockButton(row.time, `Unblock ${row.label}`)}
+        {!row.block.wholeDay && unblockButton(row.time, t('schedule.unblockSlot', { time: row.label }))}
       </span>
     ) : row.ended ? (
-      <span className="text-sm font-medium text-muted">Time over</span>
+      <span className="text-sm font-medium text-muted">{t('schedule.timeOver')}</span>
     ) : (
       <span className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-blue font-medium">Free</span>
+        <span className="text-blue font-medium">{t('schedule.free')}</span>
         {!isPast && (
           <button
             type="button"
             onClick={() => openWalkIn({ locationId: summary.locationId, date, slotTime: row.time })}
             className="btn-chip"
-            aria-label={`Add booking at ${row.label}`}
+            aria-label={t('schedule.addAt', { time: row.label })}
           >
-            <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add here
+            <Plus className="w-3.5 h-3.5" aria-hidden="true" /> {t('schedule.addHere')}
           </button>
         )}
       </span>
     );
 
-  const earlierLabel = `${showEarlier ? 'Hide' : 'Show'} ${earlierFreeCount} earlier ${earlierFreeCount === 1 ? 'slot' : 'slots'}`;
+  const earlierLabel = t(showEarlier ? 'schedule.hideEarlier' : 'schedule.showEarlier', { count: earlierFreeCount });
   const earlierToggleButton = (
     <button
       type="button"
@@ -111,26 +114,27 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
     <section aria-labelledby={`sched-${summary.locationId}`} className="bg-white rounded-xl border border-line shadow-subtle print:hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-3 border-b border-line">
         <h2 id={`sched-${summary.locationId}`} className="font-display font-bold text-ink">
-          {summary.locationName}
+          {clinic}
         </h2>
-        {filtering && <span className="text-xs text-muted">Showing matching bookings only</span>}
+        {filtering && <span className="text-xs text-muted">{t('schedule.filtered')}</span>}
       </div>
 
       {dayBlock && (
         <div className="flex flex-wrap items-center gap-2 px-3 sm:px-4 py-2.5 bg-slate-100 border-b border-slate-300 text-sm text-slate-800">
           <Ban className="w-4 h-4" aria-hidden="true" />
-          <span className="font-semibold">Whole day blocked</span>
+          <span className="font-semibold">{t('schedule.wholeDayBlocked')}</span>
           {dayBlock.reason && <span>· {dayBlock.reason}</span>}
-          {unblockButton(null, `Unblock the whole day at ${summary.locationName}`)}
+          {unblockButton(null, t('schedule.unblockDay', { clinic }))}
         </div>
       )}
 
       {closed && (
         <div role="status" className="flex flex-wrap items-center gap-2 px-3 sm:px-4 py-3 bg-page border-b border-line text-sm text-ink">
           <CalendarOff className="w-4 h-4 text-muted" aria-hidden="true" />
-          <span className="font-semibold">Closed ({summary.closedDay ?? 'weekly closed day'})</span>
+          <span className="font-semibold">{t('schedule.closed', { day: weekday(date) })}</span>
           <span className="text-body">
-            No bookings can be made on this day.{rows.length > 0 ? ' Bookings already made are listed below.' : ''}
+            {t('schedule.closedText')}
+            {rows.length > 0 ? ` ${t('schedule.closedExisting')}` : ''}
           </span>
         </div>
       )}
@@ -138,7 +142,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
       {rows.length === 0 ? (
         !closed && (
           <p className="px-4 py-6 text-sm text-muted text-center">
-            {filtering ? 'No bookings match the filters.' : 'No slots are set up for this branch.'}
+            {filtering ? t('schedule.noMatches') : t('schedule.noSlots')}
           </p>
         )
       ) : (
@@ -147,16 +151,16 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
           <div className="hidden lg:block overflow-x-auto">
             <table className="w-full table-fixed text-left">
               <caption className="sr-only">
-                Schedule for {summary.locationName}
+                {t('schedule.caption', { clinic })}
               </caption>
               <thead className="bg-page/70 text-[11px] uppercase tracking-wide text-body">
                 <tr>
-                  <th scope="col" className="py-2 pl-3 pr-2 font-semibold w-[90px]">Time</th>
-                  <th scope="col" className="py-2 px-2 font-semibold">Patient</th>
-                  <th scope="col" className="py-2 px-2 font-semibold w-[130px]">Phone</th>
-                  <th scope="col" className="py-2 px-2 font-semibold">Reason</th>
-                  <th scope="col" className="py-2 px-2 font-semibold w-[130px]">Status</th>
-                  <th scope="col" className="py-2 pl-2 pr-3 font-semibold text-right w-[260px]">Actions</th>
+                  <th scope="col" className="py-2 pl-3 pr-2 font-semibold w-[96px]">{t('schedule.time')}</th>
+                  <th scope="col" className="py-2 px-2 font-semibold">{t('schedule.patient')}</th>
+                  <th scope="col" className="py-2 px-2 font-semibold w-[130px]">{t('schedule.phone')}</th>
+                  <th scope="col" className="py-2 px-2 font-semibold">{t('schedule.reason')}</th>
+                  <th scope="col" className="py-2 px-2 font-semibold w-[136px]">{t('schedule.status')}</th>
+                  <th scope="col" className="py-2 pl-2 pr-3 font-semibold text-right w-[280px]">{t('schedule.actions')}</th>
                 </tr>
               </thead>
               {earlierFreeCount > 0 && (
@@ -214,17 +218,19 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
               const slotFree = !row.block && !row.ended && !row.offGrid && row.occupants.length === 0;
               return (
                 <li key={row.time} className={`px-3 py-2.5 ${row.ended && list.length === 0 && !row.block ? 'bg-page/40' : ''}`}>
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                    <span className={`inline-flex items-center gap-1.5 font-semibold text-sm ${row.ended && list.length === 0 && !row.block ? 'text-muted' : 'text-ink'}`}>
-                      {row.label}
-                      {row.offGrid && <OldTimeBadge />}
-                    </span>
-                    {(list.length === 0 || row.block) && emptySlot(row)}
-                  </div>
+                  {(list.length === 0 || row.block || row.offGrid) && (
+                    <div className={`flex flex-wrap items-center justify-between gap-2 min-h-[32px] ${list.length > 0 ? 'mb-1.5' : ''}`}>
+                      <span className={`inline-flex items-center gap-1.5 font-semibold text-sm ${row.ended && list.length === 0 && !row.block ? 'text-muted' : 'text-ink'}`}>
+                        {row.label}
+                        {row.offGrid && <OldTimeBadge />}
+                      </span>
+                      {(list.length === 0 || row.block) && emptySlot(row)}
+                    </div>
+                  )}
                   {list.length > 0 && (
-                    <div className="space-y-1.5">
+                    <div className="space-y-2">
                       {list.map(b => (
-                        <BookingCard key={b.bookingId} booking={b} slotFree={slotFree} />
+                        <BookingCard key={b.bookingId} booking={b} slotFree={slotFree} timeLabel={row.label} />
                       ))}
                     </div>
                   )}
@@ -239,23 +245,33 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
 };
 
 /** Plain day list for printing (hidden on screen) */
-export const PrintDayList: React.FC<{ data: BookingListData; schedules: BranchSchedule[] }> = ({ data, schedules }) => (
+export const PrintDayList: React.FC<{ data: BookingListData; schedules: BranchSchedule[] }> = ({ data, schedules }) => {
+  const { t, clinicName, fmtDate, status } = useRT();
+  const offerLabel = useOfferLabel();
+  const heads = [t('print.time'), t('print.name'), t('print.phone'), t('print.age'), t('print.reason'), t('print.status')];
+  return (
   <div className="hidden print:block text-black">
     {schedules.map(s => {
       const list = s.rows.flatMap(r => [...r.occupants, ...r.waitlist]).filter(b => OCCUPYING.includes(b.status) || b.status === 'Waitlisted');
       return (
         <section key={s.summary.locationId} className="mb-6 break-inside-avoid-page">
           <h2 className="text-lg font-bold">
-            {s.summary.locationName} · {data.dateLabel}
+            {clinicName(s.summary.locationId, s.summary.locationName)} ·{' '}
+            {fmtDate(data.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </h2>
-          {s.dayBlock && <p className="text-sm">Whole day blocked{s.dayBlock.reason ? `: ${s.dayBlock.reason}` : ''}</p>}
+          {s.dayBlock && (
+            <p className="text-sm">
+              {t('print.wholeDayBlocked')}
+              {s.dayBlock.reason ? `: ${s.dayBlock.reason}` : ''}
+            </p>
+          )}
           {list.length === 0 ? (
-            <p className="text-sm mt-1">No bookings.</p>
+            <p className="text-sm mt-1">{t('print.noBookings')}</p>
           ) : (
             <table className="w-full mt-2 text-xs border-collapse">
               <thead>
                 <tr>
-                  {['Time', 'Name', 'Phone', 'Age', 'Reason', 'Status'].map(h => (
+                  {heads.map(h => (
                     <th key={h} className="border border-black/40 px-1.5 py-1 text-left">
                       {h}
                     </th>
@@ -271,7 +287,7 @@ export const PrintDayList: React.FC<{ data: BookingListData; schedules: BranchSc
                     <td className="border border-black/40 px-1.5 py-1">{b.age ?? ''}</td>
                     <td className="border border-black/40 px-1.5 py-1">{b.reason}</td>
                     <td className="border border-black/40 px-1.5 py-1 whitespace-nowrap">
-                      {STATUS_LABEL[b.status]}
+                      {status(b.status)}
                       {b.status === 'Waitlisted' && b.waitlistPos ? ` #${b.waitlistPos}` : ''}
                       {b.offer && <strong className="block">{offerLabel(b.offer)}</strong>}
                     </td>
@@ -284,4 +300,5 @@ export const PrintDayList: React.FC<{ data: BookingListData; schedules: BranchSc
       );
     })}
   </div>
-);
+  );
+};

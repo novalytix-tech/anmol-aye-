@@ -1,14 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Trans } from 'react-i18next';
 import { AlertCircle, Ban, LogOut, Plus, Printer, RefreshCw, Search, Sparkles, X } from 'lucide-react';
 import { getLocations } from '../lib/api';
-import type { AdminBooking, BookingListData, ClinicLocation, SettableStatus } from '../types';
-import { BRANCHES, type BranchId } from '../data/clinicData';
+import type { AdminBooking, ApiError, BookingListData, ClinicLocation, SettableStatus } from '../types';
+import type { BranchId } from '../data/clinicData';
 import { WhatsAppIcon } from '../components/common/WhatsAppIcon';
 import { BranchToggle, readBranchChoice, storeBranchChoice } from './components/BranchToggle';
 import { DashboardContext, type Admin, type DashboardContextValue, type ToastInput } from './admin';
 import { ActionsContext, type ActionsContextValue, type WalkInPreset } from './actions';
 import { closedWeekdays, istNowMinutes, istToday, openWindow } from './dates';
-import { messageLink } from './messages';
+import { useRT } from './i18n';
+import { useMessages } from './messages';
 import { buildSchedule, matchesFilters, type StatusFilter } from './schedule';
 import { AffectedBookingsDialog } from './components/AffectedBookingsDialog';
 import { BlockSlotModal } from './components/BlockSlotModal';
@@ -17,7 +19,9 @@ import { Filters } from './components/Filters';
 import { ConfirmDialog } from './components/Modal';
 import { RescheduleModal } from './components/RescheduleModal';
 import { PrintDayList, ScheduleView } from './components/ScheduleView';
-import { STATUS_LABEL } from './components/StatusBadge';
+import { HeaderMenu } from './components/HeaderMenu';
+import { LangSwitch } from './components/LangSwitch';
+import { ReceptionTabBar, type ReceptionTab } from './components/ReceptionTabBar';
 import { SummaryBar } from './components/SummaryBar';
 import { Toasts, type Toast } from './components/Toasts';
 import { WalkInModal } from './components/WalkInModal';
@@ -28,7 +32,11 @@ type ModalEntry =
   | { kind: 'walkin'; preset?: WalkInPreset }
   | { kind: 'block' }
   | { kind: 'cancel'; booking: AdminBooking; fromAffected?: boolean }
-  | { kind: 'affected'; label: string; items: AdminBooking[]; handled: Record<string, string> };
+  | { kind: 'affected'; blocked: BlockedWhat; items: AdminBooking[]; handled: Record<string, HandledAs> };
+
+/** What was blocked; the dialog's label is built at render so it follows the language */
+type BlockedWhat = { locationId: string; date: string; slotLabel: string | null };
+type HandledAs = 'rescheduled' | 'cancelled';
 
 const AUTO_REFRESH_MS = 60_000;
 /** Full width with 16 / 24 / 32px side padding; capped at 1920px only on very wide screens.
@@ -42,6 +50,8 @@ interface DashboardPageProps {
 }
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout }) => {
+  const { t, fmtDate, clinicName, clinicArea, weekday, status: statusLabel, errorText } = useRT();
+  const messages = useMessages();
   const [today, setToday] = useState(istToday);
   const [nowMin, setNowMin] = useState(istNowMinutes);
   const [date, setDate] = useState(today);
@@ -56,7 +66,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
   const [query, setQuery] = useState('');
 
   const [data, setData] = useState<BookingListData | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  // Kept as data and translated at render, so a language switch also changes the message
+  const [loadError, setLoadError] = useState<Pick<ApiError, 'code' | 'field' | 'error'> | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [locationsData, setLocationsData] = useState<{ locations: ClinicLocation[]; waitlistCap: number; daysAhead: number } | null>(null);
@@ -65,6 +76,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [promoted, setPromoted] = useState<AdminBooking[]>([]);
   const [busy, setBusy] = useState<Record<string, boolean>>({});
+  // Phones: whether the schedule has reached the top of the screen (highlights "Appointments" in the bottom bar)
+  const [onSchedule, setOnSchedule] = useState(false);
+  const scheduleRef = useRef<HTMLDivElement>(null);
 
   const modalOpenRef = useRef(false);
   modalOpenRef.current = modals.length > 0;
@@ -97,7 +111,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
         setLoadError(null);
         setLastUpdated(new Date());
       } else if (res.code !== 'AUTH') {
-        setLoadError(res.error);
+        setLoadError({ code: res.code, field: res.field, error: res.error });
       }
     },
     [admin, date]
@@ -157,6 +171,27 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
     };
   }, []);
 
+  // Phones: track whether the schedule is on screen for the bottom bar's highlight
+  useEffect(() => {
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const el = scheduleRef.current;
+      setOnSchedule(!!el && el.getBoundingClientRect().top < window.innerHeight * 0.45);
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [data]);
+
   // ---- Locations: getLocations names, falling back to the summary ----------------------------
   const locations: ClinicLocation[] = useMemo(() => {
     if (locationsData) return locationsData.locations;
@@ -171,8 +206,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
   }, [locationsData, data]);
 
   const locationName = useCallback(
-    (id: string) => locations.find(l => l.id === id)?.name ?? data?.summary.find(s => s.locationId === id)?.locationName ?? id,
-    [locations, data]
+    (id: string) => clinicName(id, locations.find(l => l.id === id)?.name ?? data?.summary.find(s => s.locationId === id)?.locationName ?? id),
+    [locations, data, clinicName]
   );
 
   const ctx: DashboardContextValue = useMemo(
@@ -183,7 +218,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
   // ---- Modal stack --------------------------------------------------------------------------
   const push = (m: ModalEntry) => setModals(list => [...list, m]);
   const pop = () => setModals(list => list.slice(0, -1));
-  const markHandled = (bookingId: string, label: string) =>
+  const markHandled = (bookingId: string, label: HandledAs) =>
     setModals(list => list.map(m => (m.kind === 'affected' ? { ...m, handled: { ...m.handled, [bookingId]: label } } : m)));
 
   const setBusyKey = (key: string, on: boolean) =>
@@ -205,17 +240,21 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
     setBusyKey(b.bookingId, false);
     if (!res.ok) {
       if (res.code !== 'AUTH') {
-        toast({ kind: 'error', message: res.error });
+        toast({ kind: 'error', message: errorText(res) });
         load('silent');
       }
       return false;
     }
     if (next === 'Cancelled') {
-      toast({ kind: 'success', message: `Booking for ${b.name} cancelled.`, action: { label: 'Send cancellation on WhatsApp', href: messageLink('cancelled', b) } });
+      toast({
+        kind: 'success',
+        message: t('toast.cancelled', { name: b.name }),
+        action: { label: t('toast.sendCancellation'), href: messages.link('cancelled', b) },
+      });
     } else if (next === 'Confirmed') {
-      toast({ kind: 'success', message: `${b.name} set back to Confirmed.` });
+      toast({ kind: 'success', message: t('toast.backToConfirmed', { name: b.name }) });
     } else {
-      toast({ kind: 'success', message: `${b.name} marked ${STATUS_LABEL[next]}.` });
+      toast({ kind: 'success', message: t('toast.marked', { name: b.name, status: statusLabel(next) }) });
     }
     addPromoted(res.promoted);
     load('silent');
@@ -233,15 +272,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
     setBusyKey(b.bookingId, false);
     if (!res.ok) {
       if (res.code !== 'AUTH') {
-        toast({ kind: 'error', message: res.error });
+        toast({ kind: 'error', message: errorText(res) });
         load('silent');
       }
       return false;
     }
     toast({
       kind: 'success',
-      message: `${res.booking.name} confirmed for ${res.booking.slotLabel}.`,
-      action: { label: 'Send confirmation on WhatsApp', href: messageLink('confirmation', res.booking) },
+      message: t('toast.confirmedFor', { name: res.booking.name, time: res.booking.slotLabel }),
+      action: { label: t('toast.sendConfirmation'), href: messages.link('confirmation', res.booking) },
     });
     addPromoted(res.promoted);
     load('silent');
@@ -259,12 +298,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
       toast({
         kind: 'success',
         message:
-          (slotTime ? 'Slot unblocked.' : 'Day unblocked.') +
-          (promotedNow.length ? ` ${promotedNow.length} waitlisted patient${promotedNow.length === 1 ? '' : 's'} confirmed.` : ''),
+          t(slotTime ? 'toast.slotUnblocked' : 'toast.dayUnblocked') +
+          (promotedNow.length ? ` ${t('toast.promotedCount', { count: promotedNow.length })}` : ''),
       });
       load('silent');
     } else if (res.code !== 'AUTH') {
-      toast({ kind: 'error', message: res.error });
+      toast({ kind: 'error', message: errorText(res) });
     }
   };
 
@@ -320,53 +359,81 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
   const branchClosed = !!summary?.closed;
   const defaultLocation = branch;
   const top = modals[modals.length - 1];
+  const longDate = (ymd: string) => fmtDate(ymd, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const blockedText = (w: BlockedWhat) =>
+    `${locationName(w.locationId)} · ${fmtDate(w.date)}${w.slotLabel ? `, ${w.slotLabel}` : ` (${t('toast.wholeDay')})`}`;
+  const addDisabledNote = isPast ? t('header.pastViewOnly') : branchClosed ? t('header.closedOn', { day: weekday(date) }) : undefined;
+  const openBlock = () => push({ kind: 'block' });
+  const printDay = () => window.print();
+
+  // ---- Phone bottom bar ---------------------------------------------------------------------
+  const smooth = (): ScrollBehavior => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+  const scrollToSchedule = () =>
+    window.requestAnimationFrame(() => scheduleRef.current?.scrollIntoView({ behavior: smooth(), block: 'start' }));
+  const activeTab: ReceptionTab = status === 'Arrived' ? 'arrivals' : onSchedule ? 'appointments' : 'dashboard';
 
   return (
     <DashboardContext.Provider value={ctx}>
       <ActionsContext.Provider value={actions}>
         <div className="min-h-screen bg-page/80">
           <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-line print:hidden">
-            <div className={`${PAGE} py-2.5 flex flex-wrap md:flex-nowrap items-center gap-1.5 sm:gap-2`}>
-              <div className="min-w-0">
-                {/* Below 1024px the name sits on its own small line, so the action buttons stay on one row */}
-                <h1 className="font-display font-extrabold text-ink text-base sm:text-lg leading-tight whitespace-nowrap">
-                  <a href="/" className="block lg:inline text-xs lg:text-lg font-bold lg:font-extrabold text-muted lg:text-ink rounded hover:text-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-blue">
-                    Dr. Deepa Tewari
+            {/* Phones: brand, Add, "⋯" (block, print, language, log out); the clinic toggle sits full width below.
+                Tablets add the clinic toggle. From 1024px every action and the language switch are inline. */}
+            <div className={`${PAGE} py-2.5 flex items-center gap-2`}>
+              <div className="min-w-0 flex-1 md:flex-none">
+                <h1 className="font-display leading-tight">
+                  <a
+                    href="/"
+                    title={t('header.website')}
+                    className="block text-xs font-bold text-muted truncate rounded hover:text-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-blue"
+                  >
+                    {t('header.doctor')}
                   </a>
-                  <span className="hidden lg:inline text-muted font-bold"> · </span>
-                  <span className="lg:text-muted lg:font-bold">Reception</span>
+                  <span className="block text-base sm:text-lg font-extrabold text-navy truncate">{t('header.reception')}</span>
                 </h1>
-                <p className="text-xs text-muted truncate">{data?.dateLabel ?? '…'}</p>
+                <p className="text-xs text-muted truncate">{data ? longDate(data.date) : '…'}</p>
               </div>
-              <BranchToggle value={branch} onChange={setBranch} counts={counts} className="hidden md:block mr-auto ml-1" />
+              <BranchToggle value={branch} onChange={setBranch} counts={counts} className="hidden md:block mr-auto ml-1 lg:ml-3" />
+              <LangSwitch className="hidden lg:inline-flex shrink-0" />
               <button
                 type="button"
                 onClick={() => push({ kind: 'walkin', preset: { locationId: defaultLocation, date } })}
                 disabled={branchClosed || isPast}
-                title={isPast ? 'Past date, view only' : branchClosed ? `Closed on ${summary?.closedDay ?? 'this day'}` : undefined}
-                className="btn-primary !px-3 sm:!px-3.5 ml-auto md:ml-0"
+                title={addDisabledNote}
+                className="btn-primary !px-3 sm:!px-3.5 shrink-0"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
-                <span className="sm:hidden">Add</span>
-                <span className="hidden sm:inline">Add booking</span>
-                {(branchClosed || isPast) && <span className="sr-only">{isPast ? ' (past date, view only)' : ' (clinic closed on this day)'}</span>}
+                <span className="sm:hidden">{t('header.addShort')}</span>
+                <span className="hidden sm:inline">{t('header.add')}</span>
+                {addDisabledNote && <span className="sr-only"> ({addDisabledNote})</span>}
               </button>
-              <button type="button" onClick={() => push({ kind: 'block' })} className="btn-secondary !px-2.5 sm:!px-3.5" aria-label="Block slot or day">
-                <Ban className="w-4 h-4" aria-hidden="true" />
-                <span className="hidden xl:inline">Block slot / day</span>
-              </button>
-              <button type="button" onClick={() => window.print()} className="btn-secondary !px-2.5 sm:!px-3.5" aria-label="Print day list">
-                <Printer className="w-4 h-4" aria-hidden="true" />
-                <span className="hidden xl:inline">Print</span>
-              </button>
-              <button type="button" onClick={onLogout} className="btn-secondary !px-2.5 sm:!px-3.5" aria-label="Log out">
-                <LogOut className="w-4 h-4" aria-hidden="true" />
-                <span className="hidden xl:inline">Log out</span>
-              </button>
+              <div className="hidden lg:flex items-center gap-2 shrink-0">
+                <button type="button" onClick={openBlock} className="btn-secondary !px-2.5 xl:!px-3.5" aria-label={t('header.block')} title={t('header.block')}>
+                  <Ban className="w-4 h-4" aria-hidden="true" />
+                  <span className="hidden xl:inline">{t('header.block')}</span>
+                </button>
+                <button type="button" onClick={printDay} className="btn-secondary !px-2.5 xl:!px-3.5" aria-label={t('header.printAria')} title={t('header.printAria')}>
+                  <Printer className="w-4 h-4" aria-hidden="true" />
+                  <span className="hidden xl:inline">{t('header.print')}</span>
+                </button>
+                <button type="button" onClick={onLogout} className="btn-secondary !px-2.5 xl:!px-3.5" aria-label={t('header.logout')} title={t('header.logout')}>
+                  <LogOut className="w-4 h-4" aria-hidden="true" />
+                  <span className="hidden xl:inline">{t('header.logout')}</span>
+                </button>
+              </div>
+              <HeaderMenu
+                className="lg:hidden shrink-0"
+                items={[
+                  { label: t('header.block'), icon: Ban, onSelect: openBlock },
+                  { label: t('header.printAria'), icon: Printer, onSelect: printDay },
+                  { label: t('header.logout'), icon: LogOut, onSelect: onLogout },
+                ]}
+              />
             </div>
           </header>
 
-          <main className={`${PAGE} py-4 space-y-4`}>
+          {/* Phones: extra bottom space so the fixed bottom bar never covers the last card */}
+          <main className={`${PAGE} pt-3 md:pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-4 space-y-3 md:space-y-4`}>
             {/* Under 768px the clinic toggle gets its own full-width row */}
             <BranchToggle value={branch} onChange={setBranch} counts={counts} fullWidth className="md:hidden print:hidden" />
             <Filters
@@ -391,16 +458,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
                 <div key={p.bookingId} className="flex flex-wrap items-center gap-2 p-3 rounded-xl border-2 border-blue bg-blue-soft text-sm text-navy">
                   <Sparkles className="w-5 h-5 text-blue shrink-0" aria-hidden="true" />
                   <p className="flex-1 min-w-[12rem]">
-                    <strong>{p.name}</strong> moved from waitlist to confirmed for <strong>{p.slotLabel}</strong> ({p.dateLabel},{' '}
-                    {locationName(p.locationId)}).
+                    <Trans
+                      t={t}
+                      i18nKey="page.promoted"
+                      values={{ name: p.name, time: p.slotLabel, date: fmtDate(p.date), clinic: locationName(p.locationId) }}
+                      components={{ b: <strong /> }}
+                    />
                   </p>
-                  <a href={messageLink('promoted', p)} target="_blank" rel="noopener noreferrer" className="btn-secondary !border-whatsapp hover:!bg-whatsapp/10">
-                    <WhatsAppIcon variant="brand" className="w-4 h-4" /> Notify on WhatsApp
+                  <a href={messages.link('promoted', p)} target="_blank" rel="noopener noreferrer" className="btn-secondary !border-whatsapp hover:!bg-whatsapp/10">
+                    <WhatsAppIcon variant="brand" className="w-4 h-4" /> {t('page.notify')}
                   </a>
                   <button
                     type="button"
                     onClick={() => setPromoted(list => list.filter(x => x.bookingId !== p.bookingId))}
-                    aria-label={`Dismiss notice about ${p.name}`}
+                    aria-label={t('page.dismissPromoted', { name: p.name })}
                     className="p-1.5 rounded-lg text-navy hover:bg-blue/10"
                   >
                     <X className="w-4 h-4" />
@@ -412,15 +483,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
             {loadError && (
               <div role="alert" className="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 print:hidden">
                 <AlertCircle className="w-4 h-4" aria-hidden="true" />
-                <span className="flex-1">{loadError}</span>
+                <span className="flex-1">{errorText(loadError)}</span>
                 <button type="button" onClick={() => load('refresh')} className="btn-chip">
-                  <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" /> Retry
+                  <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" /> {t('page.retry')}
                 </button>
               </div>
             )}
 
             {!data && !loadError && (
-              <div className="space-y-3" aria-busy="true" aria-label="Loading bookings">
+              <div className="space-y-3" aria-busy="true" aria-label={t('page.loading')}>
                 <div className="h-28 rounded-xl bg-muted/10 animate-pulse" />
                 <div className="h-72 rounded-xl bg-muted/10 animate-pulse" />
               </div>
@@ -433,16 +504,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
                   <div role="status" className="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-blue-soft border border-blue/30 text-sm text-ink print:hidden">
                     <Search className="w-4 h-4 text-blue" aria-hidden="true" />
                     <span className="flex-1">
-                      {otherMatches} match{otherMatches === 1 ? '' : 'es'} in {BRANCHES[otherBranch].area}
+                      {t('page.otherMatches', { area: clinicArea(otherBranch), count: otherMatches })}
                     </span>
                     <button type="button" onClick={() => setBranch(otherBranch)} className="btn-chip">
-                      Show
+                      {t('page.show')}
                     </button>
                   </div>
                 )}
-                {schedules.map(s => (
-                  <ScheduleView key={s.summary.locationId} schedule={s} date={data.date} filters={filters} isPast={data.date < today} />
-                ))}
+                <div ref={scheduleRef} id="reception-schedule" className="scroll-mt-[76px] space-y-3 md:space-y-4">
+                  {schedules.map(s => (
+                    <ScheduleView key={s.summary.locationId} schedule={s} date={data.date} filters={filters} isPast={data.date < today} />
+                  ))}
+                </div>
                 <PrintDayList data={data} schedules={schedules} />
               </>
             )}
@@ -456,7 +529,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
             onClose={pop}
             onSaved={b => {
               pop();
-              toast({ kind: 'success', message: `Details updated for ${b.name}.` });
+              toast({ kind: 'success', message: t('toast.detailsUpdated', { name: b.name }) });
               load('silent');
             }}
           />
@@ -467,11 +540,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
             onClose={pop}
             onDone={res => {
               pop();
-              if (top.fromAffected) markHandled(top.booking.bookingId, 'Rescheduled');
+              if (top.fromAffected) markHandled(top.booking.bookingId, 'rescheduled');
               toast({
                 kind: 'success',
-                message: `${res.booking.name} moved to ${res.booking.dateLabel}, ${res.booking.slotLabel}.`,
-                action: { label: 'Send new time on WhatsApp', href: messageLink('rescheduled', res.booking) },
+                message: t('toast.moved', { name: res.booking.name, date: fmtDate(res.booking.date), time: res.booking.slotLabel }),
+                action: { label: t('toast.sendNewTime'), href: messages.link('rescheduled', res.booking) },
               });
               addPromoted(res.promoted);
               load('silent');
@@ -490,6 +563,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
                 name: payload.name.trim().replace(/\s+/g, ' '),
                 phone: payload.phone.replace(/\D/g, '').slice(-10),
                 locationId: res.locationId,
+                date: res.date,
                 dateLabel: res.dateLabel,
                 slotLabel: res.slotLabel,
                 status: res.status,
@@ -499,9 +573,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
                 kind: 'success',
                 message:
                   res.status === 'Waitlisted'
-                    ? `${msgBooking.name} added to the waitlist (#${res.waitlistPos}) for ${res.slotLabel}, ${res.dateLabel}.`
-                    : `${msgBooking.name} booked for ${res.slotLabel}, ${res.dateLabel}. ID ${res.bookingId}.`,
-                action: { label: 'Send confirmation on WhatsApp', href: messageLink('confirmation', msgBooking) },
+                    ? t('toast.waitlisted', { name: msgBooking.name, pos: res.waitlistPos ?? '', time: res.slotLabel, date: fmtDate(res.date) })
+                    : t('toast.booked', { name: msgBooking.name, time: res.slotLabel, date: fmtDate(res.date), id: res.bookingId }),
+                action: { label: t('toast.sendConfirmation'), href: messages.link('confirmation', msgBooking) },
               });
               load('silent');
             }}
@@ -514,12 +588,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
             onClose={pop}
             onDone={res => {
               pop();
-              const where = `${locationName(res.blocked.locationId)} · ${res.affectedBookings[0]?.dateLabel ?? res.blocked.date}${
-                res.blocked.slotTime ? `, ${res.affectedBookings[0]?.slotLabel ?? res.blocked.slotTime}` : ' (whole day)'
-              }`;
-              toast({ kind: 'success', message: `Blocked ${where}.` });
+              const what: BlockedWhat = {
+                locationId: res.blocked.locationId,
+                date: res.blocked.date,
+                slotLabel: res.blocked.slotTime ? res.affectedBookings[0]?.slotLabel ?? res.blocked.slotTime : null,
+              };
+              toast({ kind: 'success', message: t('toast.blocked', { where: blockedText(what) }) });
               if (res.affectedBookings.length > 0) {
-                push({ kind: 'affected', label: where, items: res.affectedBookings, handled: {} });
+                push({ kind: 'affected', blocked: what, items: res.affectedBookings, handled: {} });
               }
               load('silent');
             }}
@@ -527,7 +603,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
         )}
         {top?.kind === 'affected' && (
           <AffectedBookingsDialog
-            blockedLabel={top.label}
+            blockedLabel={blockedText(top.blocked)}
             items={top.items}
             handled={top.handled}
             onReschedule={b => push({ kind: 'reschedule', booking: b, fromAffected: true })}
@@ -537,19 +613,22 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
         )}
         {top?.kind === 'cancel' && (
           <ConfirmDialog
-            title="Cancel this booking?"
+            title={t('cancel.title')}
             danger
-            confirmLabel="Cancel booking"
+            confirmLabel={t('cancel.confirm')}
+            cancelLabel={t('cancel.keep')}
             busy={!!busy[top.booking.bookingId]}
             message={
               <>
                 <p>
-                  Cancel <strong>{top.booking.name}</strong>'s appointment on {top.booking.dateLabel} at {top.booking.slotLabel} (
-                  <span className="font-mono">{top.booking.bookingId}</span>)?
+                  <Trans
+                    t={t}
+                    i18nKey="cancel.message"
+                    values={{ name: top.booking.name, date: fmtDate(top.booking.date), time: top.booking.slotLabel, id: top.booking.bookingId }}
+                    components={{ b: <strong /> }}
+                  />
                 </p>
-                {top.booking.status !== 'Waitlisted' && (
-                  <p className="mt-2 text-muted">If someone is on the waitlist for this slot, the first in line is confirmed automatically.</p>
-                )}
+                {top.booking.status !== 'Waitlisted' && <p className="mt-2 text-muted">{t('cancel.waitlistNote')}</p>}
               </>
             }
             onClose={pop}
@@ -557,10 +636,27 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
               const entry = top;
               const ok = await changeStatus(entry.booking, 'Cancelled');
               pop();
-              if (ok && entry.fromAffected) markHandled(entry.booking.bookingId, 'Cancelled');
+              if (ok && entry.fromAffected) markHandled(entry.booking.bookingId, 'cancelled');
             }}
           />
         )}
+
+        <ReceptionTabBar
+          active={activeTab}
+          arrivedCount={summary?.counts.Arrived ?? 0}
+          onDashboard={() => window.scrollTo({ top: 0, behavior: smooth() })}
+          onAppointments={() => {
+            if (status === 'Arrived') setStatus('active');
+            scrollToSchedule();
+          }}
+          onArrivals={() => {
+            setStatus('Arrived');
+            scrollToSchedule();
+          }}
+          onBlock={openBlock}
+          onPrint={printDay}
+          onLogout={onLogout}
+        />
 
         <Toasts toasts={toasts} onDismiss={dismissToast} />
       </ActionsContext.Provider>

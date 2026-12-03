@@ -12,12 +12,16 @@ export interface FormErrors {
 
 export const NO_ERRORS: FormErrors = { fields: {} };
 
-/** Maps an error to a form position by code and field, never by message text. */
-export function toFormErrors(res: ApiError): FormErrors {
-  if (res.field) return { fields: { [res.field]: res.error } };
-  if (res.code === 'SLOT_FULL' || res.code === 'WAITLIST_FULL' || res.code === 'SLOT_ENDED') return { fields: { slotTime: res.error } };
-  if (res.code === 'DUPLICATE_PATIENT' || res.code === 'PHONE_DAILY_LIMIT') return { fields: {}, patient: res.error };
-  return { fields: {}, general: res.error };
+/**
+ * Maps an error to a form position by code and field, never by message text.
+ * `text` is the error in the chosen language (useRT().errorText).
+ */
+export function toFormErrors(res: ApiError, text: (res: ApiError) => string): FormErrors {
+  const msg = text(res);
+  if (res.field) return { fields: { [res.field]: msg } };
+  if (res.code === 'SLOT_FULL' || res.code === 'WAITLIST_FULL' || res.code === 'SLOT_ENDED') return { fields: { slotTime: msg } };
+  if (res.code === 'DUPLICATE_PATIENT' || res.code === 'PHONE_DAILY_LIMIT') return { fields: {}, patient: msg };
+  return { fields: {}, general: msg };
 }
 
 /** True when the slot list on screen is probably stale and should be reloaded */

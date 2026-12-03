@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { Loader2, X } from 'lucide-react';
+import { useRT } from '../i18n';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -15,6 +16,7 @@ interface ModalProps {
 
 /** Accessible modal: traps focus, closes on Escape, restores focus, locks page scroll. */
 export const Modal: React.FC<ModalProps> = ({ title, onClose, children, footer, size = 'md', role = 'dialog' }) => {
+  const { t } = useRT();
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -86,7 +88,7 @@ export const Modal: React.FC<ModalProps> = ({ title, onClose, children, footer, 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('modal.close')}
             className="p-2 -mr-2 rounded-lg text-muted hover:text-ink hover:bg-page"
           >
             <X className="w-5 h-5" />
@@ -105,13 +107,15 @@ interface ConfirmDialogProps {
   title: string;
   message: React.ReactNode;
   confirmLabel: string;
+  /** The "no" button (e.g. "Keep booking") */
+  cancelLabel: string;
   danger?: boolean;
   busy?: boolean;
   onConfirm: () => void;
   onClose: () => void;
 }
 
-export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({ title, message, confirmLabel, danger, busy, onConfirm, onClose }) => (
+export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({ title, message, confirmLabel, cancelLabel, danger, busy, onConfirm, onClose }) => (
   <Modal
     title={title}
     onClose={onClose}
@@ -120,7 +124,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({ title, message, co
     footer={
       <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
         <button type="button" onClick={onClose} className="btn-secondary">
-          Keep booking
+          {cancelLabel}
         </button>
         <button type="button" onClick={onConfirm} disabled={busy} className={danger ? 'btn-danger' : 'btn-primary'}>
           {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}

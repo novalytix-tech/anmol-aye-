@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
 import type { ToastInput } from '../admin';
+import { useRT } from '../i18n';
 
 export interface Toast extends ToastInput {
   id: number;
@@ -14,11 +15,13 @@ const TONE = {
 };
 
 /** Toast stack. The region is always mounted so screen readers announce new toasts. */
-export const Toasts: React.FC<{ toasts: Toast[]; onDismiss: (id: number) => void }> = ({ toasts, onDismiss }) => (
+export const Toasts: React.FC<{ toasts: Toast[]; onDismiss: (id: number) => void }> = ({ toasts, onDismiss }) => {
+  const { t: tr } = useRT();
+  return (
   <div
     aria-live="polite"
     aria-relevant="additions"
-    className="fixed z-[60] bottom-3 inset-x-3 sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-96 flex flex-col gap-2 print:hidden"
+    className="fixed z-[60] bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:bottom-4 inset-x-3 sm:inset-x-auto sm:right-4 sm:w-96 flex flex-col gap-2 print:hidden"
   >
     {toasts.map(t => {
       const Icon = ICON[t.kind];
@@ -37,11 +40,12 @@ export const Toasts: React.FC<{ toasts: Toast[]; onDismiss: (id: number) => void
               </a>
             )}
           </div>
-          <button type="button" onClick={() => onDismiss(t.id)} aria-label="Dismiss notification" className="p-1 -m-1 rounded text-muted hover:text-ink">
+          <button type="button" onClick={() => onDismiss(t.id)} aria-label={tr('toast.dismiss')} className="p-1 -m-1 rounded text-muted hover:text-ink">
             <X className="w-4 h-4" />
           </button>
         </div>
       );
     })}
   </div>
-);
+  );
+};

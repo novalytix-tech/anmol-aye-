@@ -1,8 +1,9 @@
 import React, { useEffect, useId, useMemo, useState } from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { useDashboard } from '../admin';
+import { useRT } from '../i18n';
 import { buildSchedule, type SlotRow } from '../schedule';
-import type { BookingListData } from '../../types';
+import type { ApiError, BookingListData } from '../../types';
 import { ErrorText, labelClass } from './FormFields';
 
 export interface SlotChoice {
@@ -39,11 +40,12 @@ export const SlotChooser: React.FC<SlotChooserProps> = ({
   currentBookingId,
   error,
   reloadKey = 0,
-  label = 'Time slot',
+  label,
 }) => {
+  const { t, errorText, weekday } = useRT();
   const { admin, waitlistCap, locations, today, nowMin } = useDashboard();
   const [listData, setListData] = useState<BookingListData | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<Pick<ApiError, 'code' | 'field' | 'error'> | null>(null);
   const [retry, setRetry] = useState(0);
   const labelId = useId();
   const errorId = useId();
@@ -59,7 +61,7 @@ export const SlotChooser: React.FC<SlotChooserProps> = ({
     admin.listBookings({ date, locationId }).then(res => {
       if (cancelled) return;
       if (!res.ok) {
-        setLoadError(res.error);
+        setLoadError({ code: res.code, field: res.field, error: res.error });
         return;
       }
       setListData(res);
@@ -82,7 +84,7 @@ export const SlotChooser: React.FC<SlotChooserProps> = ({
     return buildSchedule(listData, { today, nowMin, slotMinutesByLoc }).find(s => s.summary.locationId === locationId) ?? null;
   }, [listData, locationId, today, nowMin, slotMinutesByLoc]);
 
-  const closedDay = schedule?.summary.closed ? schedule.summary.closedDay ?? 'this day' : null;
+  const closedDay = schedule?.summary.closed ? weekday(date) : null;
   const rows = listData ? (schedule?.summary.closed ? [] : schedule?.rows ?? []) : null;
 
   // Walk-in and reschedule hide ended slots on today. Old-grid times (offGrid) are never offered: the backend
@@ -92,16 +94,16 @@ export const SlotChooser: React.FC<SlotChooserProps> = ({
       .filter(row => !row.offGrid && (mode === 'block' || !row.ended))
       .map(row => {
         const occupant = row.occupants[0];
-        if (row.block) return { row, selectable: false, tag: 'Blocked' };
-        if (mode === 'block') return { row, selectable: true, waitlist: false, tag: occupant ? 'Booked' : undefined };
+        if (row.block) return { row, selectable: false, tag: t('slots.blocked') };
+        if (mode === 'block') return { row, selectable: true, waitlist: false, tag: occupant ? t('slots.booked') : undefined };
         if (!occupant) return { row, selectable: true, waitlist: false };
-        if (mode === 'reschedule') return { row, selectable: false, tag: occupant.bookingId === currentBookingId ? 'Current' : 'Booked' };
+        if (mode === 'reschedule') return { row, selectable: false, tag: occupant.bookingId === currentBookingId ? t('slots.current') : t('slots.booked') };
         if (row.waitlist.length < waitlistCap) {
-          return { row, selectable: true, waitlist: true, tag: `Waitlist ${row.waitlist.length}/${waitlistCap}` };
+          return { row, selectable: true, waitlist: true, tag: t('slots.waitlist', { n: row.waitlist.length, cap: waitlistCap }) };
         }
-        return { row, selectable: false, tag: 'Full' };
+        return { row, selectable: false, tag: t('slots.full') };
       });
-  }, [rows, mode, currentBookingId, waitlistCap]);
+  }, [rows, mode, currentBookingId, waitlistCap, t]);
 
   // Drop a selection that is no longer offered after a reload or minute rollover.
   useEffect(() => {
@@ -115,17 +117,17 @@ export const SlotChooser: React.FC<SlotChooserProps> = ({
   return (
     <div role="group" aria-labelledby={labelId} aria-describedby={error ? errorId : undefined} aria-busy={rows === null && !loadError}>
       <span id={labelId} className={labelClass}>
-        {label} <span className="text-blue">*</span>
+        {label ?? t('slots.label')} <span className="text-blue">*</span>
       </span>
 
       {!/^\d{4}-\d{2}-\d{2}$/.test(date) ? (
-        <p className="text-sm text-muted">Choose a date first.</p>
+        <p className="text-sm text-muted">{t('slots.chooseDate')}</p>
       ) : loadError ? (
         <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 flex flex-wrap items-center gap-2">
           <AlertCircle className="w-4 h-4" aria-hidden="true" />
-          <span className="flex-1">{loadError}</span>
+          <span className="flex-1">{errorText(loadError)}</span>
           <button type="button" onClick={() => setRetry(n => n + 1)} className="btn-chip">
-            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" /> Retry
+            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" /> {t('slots.retry')}
           </button>
         </div>
       ) : rows === null ? (
@@ -135,14 +137,14 @@ export const SlotChooser: React.FC<SlotChooserProps> = ({
           ))}
         </div>
       ) : closedDay ? (
-        <p className="text-sm text-muted">The clinic is closed on {closedDay}s. Choose another date.</p>
+        <p className="text-sm text-muted">{t('slots.closed', { day: closedDay })}</p>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-muted">No slots are set up for this branch.</p>
+        <p className="text-sm text-muted">{t('slots.noSlots')}</p>
       ) : options.length === 0 ? (
-        <p className="text-sm text-muted">Today&apos;s slots are already over. Try another date or branch.</p>
+        <p className="text-sm text-muted">{t('slots.over')}</p>
       ) : (
         <>
-          {!anySelectable && <p className="mb-2 text-sm text-muted">No free slots on this date. Try another date or branch.</p>}
+          {!anySelectable && <p className="mb-2 text-sm text-muted">{t('slots.noFree')}</p>}
           <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
             {options.map(o => {
               const selected = !!value && o.selectable && value.time === o.row.time && value.waitlist === o.waitlist;
@@ -153,7 +155,7 @@ export const SlotChooser: React.FC<SlotChooserProps> = ({
                     type="button"
                     aria-disabled="true"
                     aria-pressed={false}
-                    aria-label={`${o.row.label}, unavailable: ${o.tag.toLowerCase()}`}
+                    aria-label={t('slots.unavailableAria', { time: o.row.label, reason: o.tag })}
                     onClick={e => e.preventDefault()}
                     className="h-11 rounded-lg border border-line bg-muted/10 text-muted cursor-not-allowed leading-tight"
                   >
@@ -167,7 +169,13 @@ export const SlotChooser: React.FC<SlotChooserProps> = ({
                   key={o.row.time}
                   type="button"
                   aria-pressed={selected}
-                  aria-label={`${o.row.label}${o.waitlist ? `, booked, add to waitlist (${o.row.waitlist.length} waiting)` : o.tag ? `, ${o.tag.toLowerCase()}` : ', free'}`}
+                  aria-label={
+                    o.waitlist
+                      ? t('slots.waitlistAria', { time: o.row.label, n: o.row.waitlist.length })
+                      : o.tag
+                      ? t('slots.tagAria', { time: o.row.label, tag: o.tag })
+                      : t('slots.freeAria', { time: o.row.label })
+                  }
                   onClick={() => onChange({ time: o.row.time, label: o.row.label, waitlist: o.waitlist })}
                   className={`h-11 rounded-lg border leading-tight transition-colors ${
                     selected
