@@ -1,7 +1,5 @@
 [
   "brand.title",
-  "hero.headline",
-  "hero.chips.phaco",
   "trust.consult.title",
   "trust.cataract.title",
   "trust.cataract.subtitle",
@@ -145,13 +143,13 @@
   "checklist.symptoms.frequent-change.label",
   "checklist.symptoms.frequent-change.description",
   "checklist.disclaimer",
-  "booking.intro.title",
-  "booking.hours.title",
-  "booking.fields.reason.label",
-  "booking.fields.reason.other",
-  "booking.fields.notes.label",
-  "booking.fields.notes.placeholder",
   "booking.offer.badge",
   "confirmation.offer.title",
-  "confirmation.whatsapp.offerLine"
+  "confirmation.whatsapp.offerLine",
+  "hero.role",
+  "hero.description",
+  "campaignCard.cataractTitle",
+  "campaignCard.cataractLead",
+  "campaignCard.facts.phaco",
+  "campaignCard.facts.cghs"
 ]

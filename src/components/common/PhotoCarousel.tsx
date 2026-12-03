@@ -46,16 +46,16 @@ export const PhotoCarousel: React.FC<PhotoCarouselProps> = ({ photos, label, siz
   };
 
   const arrow =
-    'hidden md:flex absolute top-1/2 -translate-y-1/2 w-10 h-10 items-center justify-center rounded-full bg-white/90 text-navy shadow-elevated border border-white hover:bg-white hover:text-teal transition-colors';
+    'hidden md:flex absolute top-1/2 -translate-y-1/2 w-10 h-10 items-center justify-center rounded-full bg-white/90 text-ink shadow-elevated border border-white hover:bg-white hover:text-blue transition-colors';
 
   return (
-    <div className={`relative rounded-xl overflow-hidden bg-surface ${className}`} role="region" aria-roledescription="carousel" aria-label={t('carousel.photos', { label })}>
+    <div className={`relative rounded-xl overflow-hidden bg-blue-soft ${className}`} role="region" aria-roledescription="carousel" aria-label={t('carousel.photos', { label })}>
       <div
         ref={trackRef}
         onScroll={onScroll}
         onKeyDown={onKeyDown}
         tabIndex={0}
-        className="snap-carousel flex h-full overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-inset"
+        className="snap-carousel flex h-full overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-blue focus-visible:ring-inset"
       >
         {photos.map((photo, i) => (
           <div

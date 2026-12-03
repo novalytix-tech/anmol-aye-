@@ -33,7 +33,9 @@
       "location": "Pata aur samay",
       "locationShort": "Pata",
       "faq": "Sawaal-jawaab",
-      "faqShort": "Sawaal"
+      "faqShort": "Sawaal",
+      "gallery": "Gallery",
+      "contact": "Sampark"
     },
     "mainNav": "Main navigation",
     "mobileNav": "Menu links",
@@ -45,16 +47,17 @@
     "chatWhatsApp": "WhatsApp par baat karein",
     "callClinic": "Clinic ko call karein: {{number}}",
     "changeClinic": "Clinic: {{name}}, {{area}}. Clinic badlein",
-    "whatsappInquiry": "Namaste {{clinic}}, mujhe {{doctor}} se aankhon ki jaanch ke appointment ke baare mein jaankari chahiye."
+    "whatsappInquiry": "Namaste {{clinic}}, mujhe {{doctor}} se aankhon ki jaanch ke appointment ke baare mein jaankari chahiye.",
+    "book": "Book karein"
   },
   "branch": {
     "chooseClinic": "Clinic chunein",
-    "clinicLabel": "Clinic:",
     "showing": "{{name}}, {{area}} dikhaya ja raha hai"
   },
   "staff": {
     "login": "Staff login",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "loginShort": "Login"
   },
   "schedule": {
     "dayShort": {
@@ -98,15 +101,8 @@
       "tomorrow": "kal"
     }
   },
-  "offer": {
-    "label": "Offer",
-    "bookNow": "Abhi book karein",
-    "from": "{{date}} se",
-    "dismiss": "Offer hatayein"
-  },
   "popup": {
     "close": "Band karein",
-    "later": "Baad mein",
     "book": "Jaanch book karein"
   },
   "carousel": {
@@ -126,7 +122,7 @@
     "yashoda-4": "Anmol Eye Clinic, Yashoda Nagar: sadak kinaare Dr. Deepa Tewari ka board",
     "kidwai-1": "Hemlata Clinic, Kidwai Nagar: Dr. Deepa Tewari ka board, Refractive & Cataract Surgeon",
     "kidwai-2": "Hemlata Clinic, Kidwai Nagar: Dr. Deepa Tewari ke board ke saath entrance",
-    "kidwai-3": "Hemlata Clinic, Kidwai Nagar: Chauraha Road par building ka saamne ka hissa"
+    "kidwai-3": "Hemlata Clinic, Kidwai Nagar: Side No. 1 par building ka saamne ka hissa"
   },
   "booking": {
     "branchName": "{{name}}, {{area}}",
@@ -134,45 +130,19 @@
     "retry": "Phir se try karein",
     "privacy": "Hum patient ki privacy ka samman karte hain. Aapki jaankari kisi se share nahi ki jaati aur surakshit rakhi jaati hai.",
     "intro": {
-      "eyebrow": "Seedhe appointment book karein",
-      "title": "{{doctor}} se apni jaanch ka samay tay karein.",
       "text": "Apna clinic, date aur khaali time slot chunkar appointment book karein. Khaali slots live dikhte hain, aur form bhejte hi aapko Booking ID mil jaati hai."
     },
-    "hours": {
-      "title": "Jaanch ka samay · {{clinic}}",
-      "callClinic": "kripya clinic ko call karein",
-      "loading": "load ho raha hai…",
-      "note": "* Doctor ka samay jaanch wale din clinic se confirm kar lein."
-    },
-    "callCard": {
-      "title": "Seedhe call karna chahte hain?",
-      "text": "Slot ke baare mein turant jaankari ke liye clinic reception se seedhe baat karein."
-    },
-    "form": {
-      "title": "Apna appointment book karein",
-      "subtitle": "{{doctor}} se appointment book karne ke liye yeh form bharein."
+    "steps": {
+      "clinic": "Clinic"
     },
     "fields": {
-      "branch": "Clinic",
       "name": {
         "label": "Patient ka poora naam",
-        "placeholder": "Jaise: Ramesh Chandra Sharma"
-      },
-      "age": {
-        "label": "Patient ki umar (saal)",
-        "placeholder": "Jaise: 58"
+        "placeholder": "Patient ka poora naam likhein"
       },
       "phone": {
-        "label": "Phone number (confirmation ke liye)",
-        "placeholder": "Jaise: 9876543210 ya +91 94540 77294"
-      },
-      "reason": {
-        "label": "Jaanch ka kaaran",
-        "other": "Aankhon ki koi aur samasya"
-      },
-      "notes": {
-        "label": "Lakshan / notes (zaroori nahi)",
-        "placeholder": "Aankhon ki koi khaas pareshani likhein (jaise raat mein chakachaundh, door ka dhundhla dikhna, pehle hua aankh ka operation)..."
+        "label": "Mobile number",
+        "placeholder": "10-digit mobile number likhein"
       },
       "consent": "Main sahmati deta/deti hoon ki {{clinic}} is appointment ke baare mein mujhse phone call ya WhatsApp par sampark kar sakta hai."
     },
@@ -180,37 +150,28 @@
       "nameRequired": "Kripya patient ka naam likhein.",
       "nameLength": "Kripya patient ka naam likhein (2 se 60 akshar).",
       "nameChars": "Naam mein sirf letters, space, dot (.), hyphen (-) ya apostrophe (') hi likhein.",
-      "ageRequired": "Kripya patient ki umar likhein.",
-      "ageInvalid": "Kripya umar 0 se 120 ke beech poore number mein likhein.",
       "phoneRequired": "Kripya apna phone number likhein.",
       "phoneInvalid": "Kripya sahi 10 digit ka Indian phone number likhein (jo 6, 7, 8 ya 9 se shuru ho).",
       "slotRequired": "Kripya date aur koi khaali time slot chunein.",
-      "notesTooLong": "Kripya apne notes chhote karein (kaaran milakar zyada se zyada {{max}} akshar).",
       "consentRequired": "Is appointment ke baare mein aapse sampark karne ke liye aapki sahmati zaroori hai."
     },
     "slots": {
       "dateLabel": "Date chunein",
-      "timeLabel": "Time slot",
+      "timeLabel": "Shuru hone ka samay",
       "today": "Aaj",
       "openCount": "{{count}} khaali",
       "waitlistOnly": "Sirf waitlist",
       "noSlots": "Slot nahi",
       "loadError": "Khaali time load nahi ho paaye.",
       "noneLeft": "{{date}} ko koi online slot khaali nahi hai. Kripya koi aur din chunein, ya <call>clinic ko call karein</call>.",
-      "joinWaitlist": "Waitlist mein judein",
-      "tag": {
-        "past": "Band",
-        "blocked": "Uplabdh nahi",
-        "full": "Bhara hua"
+      "option": {
+        "waitlist": "{{time}} – Waitlist",
+        "full": "{{time}} – Bhara hua (Full)",
+        "past": "{{time}} – Band (Closed)",
+        "blocked": "{{time}} – Uplabdh nahi (Unavailable)"
       },
-      "aria": {
-        "past": "{{time}}, uplabdh nahi: is time ki online booking band ho chuki hai",
-        "blocked": "{{time}}, uplabdh nahi: is time clinic appointment nahi le raha hai",
-        "full": "{{time}}, uplabdh nahi: slot aur waitlist dono bhare hue hain",
-        "unavailable": "{{time}}, uplabdh nahi",
-        "waitlist": "{{time}}, poora book hai. Waitlist mein judein, {{count}} log pehle se intezaar mein hain",
-        "available": "{{time}}, khaali hai"
-      }
+      "waitlistHint": "Yeh time bhara hua hai. Aap waitlist mein {{pos}} number par judenge.",
+      "pickDateFirst": "Samay dekhne ke liye pehle date chunein."
     },
     "notice": {
       "slotGone": "Aapka chuna hua time ab khaali nahi hai. Kripya koi aur slot chunein.",
@@ -219,15 +180,17 @@
       "joinWaitlistFor": "{{time}} ki waitlist mein judein"
     },
     "offer": {
-      "badge": "Muft jaanch",
+      "badge": "Free consultation",
       "until": "website se booking par, {{date}} tak"
     },
     "submit": {
       "busy": "Aapka slot book ho raha hai…",
       "waitlist": "Waitlist mein judein",
-      "confirm": "Appointment confirm karein",
-      "note": "Form bhejte hi aapka slot reserve ho jaata hai. Agli screen par aapko Booking ID milegi."
-    }
+      "confirm": "Appointment confirm karein"
+    },
+    "progress": "Booking ki progress",
+    "selectedTime": "Chuna gaya appointment samay",
+    "noTimeYet": "Abhi koi samay nahi chuna gaya"
   },
   "errors": {
     "generic": "Kuch gadbad ho gayi. Kripya phir se try karein, ya clinic ko call karein.",
@@ -262,7 +225,6 @@
     "fields": {
       "name": "Kripya patient ka naam likhein (2 se 60 akshar), sirf letters, space, dot, hyphen ya apostrophe ke saath.",
       "phone": "Kripya sahi 10 digit ka Indian mobile number likhein.",
-      "age": "Kripya umar 0 se 120 ke beech poore number mein likhein.",
       "reason": "Jaanch ka kaaran bahut lamba hai. Kripya apne notes chhote karein.",
       "notes": "Aapke notes bahut lambe hain. Kripya inhe chhota karein.",
       "date": "Kripya sahi date chunein.",
@@ -271,7 +233,7 @@
     }
   },
   "confirmation": {
-    "titleConfirmed": "Aapka appointment confirm ho gaya hai",
+    "titleConfirmed": "Appointment confirm ho gaya",
     "titleWaitlisted": "Aap waitlist mein hain (#{{pos}})",
     "textConfirmed": "Dhanyavaad, <b>{{name}}</b>. Kripya 10 minute pehle pahunchein.",
     "textWaitlisted": "Dhanyavaad, <b>{{name}}</b>. Aap {{date}} ko {{time}} ki waitlist mein <b>#{{pos}}</b> par hain. Yeh slot khaali hone par clinic aapse sampark karega.",
@@ -280,26 +242,21 @@
       "waitlisted": "Waitlist #{{pos}}"
     },
     "offer": {
-      "title": "Aapki jaanch muft hai",
-      "text": "Website se booking ka offer"
+      "title": "Aapki jaanch muft hai"
     },
     "summary": {
       "bookingId": "Booking ID:",
-      "patient": "Patient:",
       "clinic": "Clinic:",
       "date": "Date:",
       "time": "Time:",
       "status": "Status:"
     },
-    "arriveEarly": "Kripya 10 minute pehle pahunchein.",
-    "sendWhatsApp": "Details clinic ke WhatsApp par bhejein ({{number}})",
-    "callDirect": "Ya clinic ko seedhe call karein: {{number}}",
-    "bookFamily": "Parivaar ke kisi aur sadasya ke liye book karein",
-    "newBooking": "Nayi booking shuru karein",
     "whatsapp": {
       "message": "Namaste, maine appointment book kiya hai.\nBooking ID: {{bookingId}}\nNaam: {{name}}\nClinic: {{clinic}}\nDate: {{date}}\nTime: {{time}}\nStatus: {{status}}",
       "offerLine": "Offer: Muft jaanch (website se booking)"
-    }
+    },
+    "sendWhatsAppShort": "WhatsApp par details bhejein",
+    "bookAnother": "Ek aur appointment book karein"
   },
   "services": {
     "eyebrow": "Aankhon ki jaanch aur ilaaj",
@@ -328,7 +285,7 @@
     },
     "specialty": {
       "title": "Khaas dekhbhaal aur khaas jaanchein",
-      "subtitle": "Retina, dry eye, tirchhapan (squint) aur buzurgon ki dekhbhaal"
+      "subtitle": "Sabalbai (glaucoma), tirchhapan (squint) aur nasoor ilaaj"
     },
     "note": "* Kisi bhi operation ya ilaaj par baat clinic mein poori jaanch ke baad hi ki jaati hai. Hum jaanch mein jo zaroori lage, wahi salaah dete hain aur mareez ko har baat saaf-saaf samjhaate hain.",
     "images": {
@@ -454,6 +411,28 @@
           "Dono aankhon ke taalmel aur seedh ke baare mein salaah"
         ]
       },
+      "glaucoma-treatment": {
+        "title": "Sabalbai (Glaucoma) ka ilaaj aur operation",
+        "shortDesc": "Aankh ki roshni bachane ke liye sabalbai (glaucoma) ki jaanch, ilaaj aur zaroorat par operation.",
+        "detailedDesc": "Sabalbai (glaucoma) mein aankh ke pressure aur nas ki jaanch ke aadhar par dawa ya operation ki sahi salaah aur ilaaj diya jaata hai.",
+        "tag": "Clinic Seva",
+        "keyBenefits": [
+          "Aankh ke pressure ki jaanch",
+          "Dawa aur operation se ilaaj ki salaah",
+          "Niyamit follow-up dekhbhaal"
+        ]
+      },
+      "nasoor-treatment": {
+        "title": "Nasoor, Nakhoona aur Parwal ka ilaaj aur operation",
+        "shortDesc": "Aankh ke nasoor, nakhoona aur parwal ki samasya ka ilaaj aur operation.",
+        "detailedDesc": "Nasoor (aansu ki nali ki dikkat), nakhoona aur parwal (palkon ka andar mudna) ki jaanch aur zaroorat anusaar ilaaj va operation ki suvidha.",
+        "tag": "Clinic Seva",
+        "keyBenefits": [
+          "Nasoor ka ilaaj aur operation",
+          "Nakhoona ki jaanch aur upchar",
+          "Parwal ka ilaaj aur dekhbhaal"
+        ]
+      },
       "geriatric-eye-care": {
         "title": "Buzurgon ki aankhon ki dekhbhaal",
         "shortDesc": "Buzurg mareezon ke liye apnepan aur dheeraj se, unki raftaar ke hisaab se aankhon ki dekhbhaal — umar ke saath nazar mein aane wale badlaavon par dhyaan.",
@@ -527,17 +506,37 @@
     }
   },
   "checklist": {
-    "badge": "Jaanch se pehle ki taiyaari",
-    "title": "Lakshanon ki checklist: jaanch ki taiyaari",
-    "intro": "Aapko ya aapke parivaar mein kisi ko jo dikkatein ho rahi hain, unhein chunein. Phir {{doctor}} se jaanch ke samay saath laane ke liye unka saar bana sakte hain.",
+    "badge": "Motiyabind Jaagrookta",
+    "title": "Motiyabind ke lakshan jaanchein",
+    "intro": "Agar aapko ya parivaar mein kisi ko inmein se koi lakshan mehsoos hota hai, toh {{doctor}} se jaanch se pehle unhein yahan chunein.",
     "symptoms": {
+      "blurred": {
+        "label": "Nazar mein dhundhlapan aa jaana",
+        "description": "Rozmarra ke kaamon mein saaf dikhne ke bajaay dhundhlapan mehsoos hona"
+      },
+      "night": {
+        "label": "Raat ko kam dikhna",
+        "description": "Kam roshni mein ya raat ke samay dekhne mein kathinai hona"
+      },
+      "double": {
+        "label": "Dohri nazar / chhaya",
+        "description": "Ek hi cheez ki do chhaya ya dohri tasveer dikhayi dena"
+      },
+      "colours": {
+        "label": "Rang dhundhle ya badle hue dikhna",
+        "description": "Rang pehle jaise saaf na dikhkar pheeke ya badle hue lagna"
+      },
+      "glare": {
+        "label": "Chakachaundh / aabhamandal banna",
+        "description": "Tez dhoop ya tez roshni se chakachaundh (atisamvedansheelta) mehsoos karna"
+      },
+      "frequent-change": {
+        "label": "Chashme ka number baar-baar badal jaana",
+        "description": "Kam samay mein hi chashme ka number baar-baar badalne ki zaroorat padna"
+      },
       "cloudy": {
         "label": "Dhundhla ya dhuan-sa dikhna",
         "description": "Cheezein aisi dikhein jaise dhundhle kaanch ya dhuein waali khidki se dekh rahe hon"
-      },
-      "glare": {
-        "label": "Roshni se chaundh / roshni ke chaaron or ghere",
-        "description": "Raat mein gaadiyon ki headlight aur street light ke chaaron or chamakti kirnein ya ghere dikhein"
       },
       "reading": {
         "label": "Baareek akshar padhne mein dikkat",
@@ -550,10 +549,6 @@
       "dryness": {
         "label": "Aankhon mein kirkirapan, jalan ya paani aana",
         "description": "Aankh mein ret jaisa lagna, bahut zyada paani aana, ya jalan"
-      },
-      "frequent-change": {
-        "label": "Haal mein chashme ka number badla",
-        "description": "Naya chashma banwaane ke thode hi samay baad woh theek na lage"
       }
     },
     "selected": "Chune gaye lakshan: {{n}}",
@@ -561,24 +556,25 @@
     "copy": "Saar copy karein",
     "copied": "Copy ho gaya!",
     "copyFailed": "Copy nahin hua, text khud chunkar copy karein",
-    "include": "Appointment form mein jodein",
     "disclaimer": "Yeh checklist sirf jaankari aur taiyaari ke liye hai, yeh bimaari ki pehchaan (diagnosis) nahin hai. Poori jaanch clinic mein aakar hi hoti hai.",
     "notes": {
-      "copy": "{{doctor}} ke liye lakshanon ka saar:\n- {{list}}\n({{clinic}} ki website par banaya gaya)",
-      "prefill": "Jaanch ke liye mareez ke lakshan: {{list}}."
-    }
+      "copy": "{{doctor}} ke liye lakshanon ka saar:\n- {{list}}\n({{clinic}} ki website par banaya gaya)"
+    },
+    "book": "Appointment book karein"
   },
   "hero": {
-    "eyebrow": "Kanpur mein aankhon ka ilaaj",
-    "headline": "Eye Surgeon · Phaco (motiyabind) aur refractive specialist",
-    "chipsLabel": "Anubhav aur suvidhayein",
-    "chips": {
-      "formerSurgeon": "Purv eye surgeon: {{hospital}}, {{place}}",
-      "hospitalPlace": "{{hospital}}, {{place}}",
-      "cghs": "CGHS aur sabhi TPA (mediclaim) maanya",
-      "phaco": "World-class phaco machine"
+    "role": "Eye Surgeon aur Phaco Specialist",
+    "description": "Aadhunik technique aur vyaktigat dekhbhaal ke saath aapki aur aapke parivaar ki aankhon ka sampoorn ilaaj, taaki aap saaf dekh sakein.",
+    "call": "Clinic ko call karein",
+    "offer": {
+      "lead": "December Special Offer!",
+      "line": "Online book karein, offer ke dino mein consultation fee ZERO (₹0).",
+      "free": "100% FREE Consultation"
     },
-    "photoAlt": "{{doctor}}, Eye Surgeon"
+    "badges": {
+      "freeCheckup": "FREE Consultation · {{range}}",
+      "expertCare": "Expert Eye Care"
+    }
   },
   "trust": {
     "label": "Clinic ki khaas baatein",
@@ -636,12 +632,12 @@
     "whatsappMessage": "Namaste, mujhe {{clinic}}, {{area}}, {{city}} mein {{doctor}} se aankhon ki jaanch ka appointment book karna hai.",
     "branches": {
       "yashoda": {
-        "route": "Yashoda Nagar ke main chauraahe par pahunchein, phir Central Bank ke paas Shankaracharya Nagar wali gali ki taraf jaayein.",
-        "landmark": "Raaste mein Shukla Bakery (R-26) dekhein. Aas-paas kisi se {{doctor}} ka clinic pooch lein."
+        "route": "Anmol Eye Clinic, Shukla Bakery, Central Bank ke paas, Yashoda Nagar, Kanpur.",
+        "landmark": "Shukla Bakery aur Central Bank ke paas. Samay: Subah 11 se 2 baje tak (pratidin)."
       },
       "kidwai": {
-        "route": "Kidwai Nagar Chauraha par pahunchein aur Chauraha Road se Marble Market ki taraf jaayein.",
-        "landmark": "Kotak Mahindra Bank dekhein. Clinic uske theek bagal mein, Site No. 1 par hai."
+        "route": "Hemlata Clinic, Side No. 1, Kidwai Nagar, Kanpur.",
+        "landmark": "Hemlata Clinic, Side No. 1. Samay: Shaam 6 se 8 baje tak (Somwar se Shukrawar)."
       }
     }
   },
@@ -699,5 +695,60 @@
     "bookAria": "Appointment form par jaayein",
     "book": "Book karein",
     "top": "Page mein sabse upar jaayein"
+  },
+  "tabs": {
+    "label": "Quick actions",
+    "home": "Home",
+    "book": "Book karein",
+    "whatsapp": "WhatsApp",
+    "location": "Location",
+    "menu": "Menu",
+    "services": "Services"
+  },
+  "campaign": {
+    "dates": {
+      "strip": "{{start}} se {{end}} tak",
+      "stripSameMonth": "{{startDay}} se {{endDay}} {{month}} tak",
+      "card": "{{start}} – {{end}}",
+      "cardSameMonth": "{{startDay}} – {{endDay}} {{month}}",
+      "note": "{{start}} se {{end}}",
+      "noteSameMonth": "{{startDay}} se {{endDay}} {{month}}",
+      "days": "Sirf in {{n}} dinon ke liye"
+    }
+  },
+  "campaignCard": {
+    "label": "Vishesh abhiyaan",
+    "badge": "Vishesh abhiyaan",
+    "big": "Website se book karein,<br/>consultation <b>bilkul FREE!</b>",
+    "note": "{{range}} ke beech website se ki gayi booking par consultation ki koi fees nahi.",
+    "cataractTitle": "Motiyabind jaanch abhiyaan",
+    "cataractLead": "Inmein se koi bhi lakshan ho to jaanch zaroor karaayein:",
+    "facts": {
+      "phaco": "World-class phaco machine se motiyabind operation",
+      "cghs": "CGHS aur sabhi TPA (mediclaim) suvidhayein uplabdh"
+    },
+    "cta": "Abhi free consultation book karein",
+    "later": "Website dekhein",
+    "free": {
+      "top": "100% FREE",
+      "sub": "Muft consultation",
+      "only": "Yeh chhoot sirf consultation fees par hai. Surgery, dawaiyaan, jaanchein aur baaki procedures ismein shaamil nahi hain."
+    }
+  },
+  "pages": {
+    "gallery": {
+      "title": "Clinic ki tasveerein",
+      "intro": "Dono clinic ki tasveerein, taaki pahunchne par aap unhein aasaani se pehchaan sakein."
+    },
+    "contact": {
+      "title": "Sampark karein",
+      "intro": "Clinic ko call ya WhatsApp karein, ya ek minute mein online appointment book karein.",
+      "addresses": "Clinic ke pate"
+    }
+  },
+  "offer": {
+    "label": "Offer",
+    "bookNow": "Abhi book karein",
+    "from": "{{date}} se"
   }
 }

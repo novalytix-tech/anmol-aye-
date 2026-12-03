@@ -80,7 +80,7 @@ export const BranchToggle: React.FC<BranchToggleProps> = ({ value, onChange, cou
         role="radiogroup"
         aria-labelledby={labelId}
         onKeyDown={onKeyDown}
-        className={`p-0.5 rounded-lg bg-white border border-steel-border ${fullWidth ? 'grid grid-cols-2' : 'inline-flex'}`}
+        className={`p-0.5 rounded-lg bg-white border border-line ${fullWidth ? 'grid grid-cols-2' : 'inline-flex'}`}
       >
         {OPTIONS.map((o, i) => {
           const checked = o.id === value;
@@ -97,8 +97,8 @@ export const BranchToggle: React.FC<BranchToggleProps> = ({ value, onChange, cou
               tabIndex={checked ? 0 : -1}
               title={o.title}
               onClick={() => onChange(o.id)}
-              className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal/40 ${
-                checked ? 'bg-teal text-white shadow-sm' : 'text-navy hover:bg-warm-card'
+              className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue/40 ${
+                checked ? 'bg-blue text-white shadow-sm' : 'text-ink hover:bg-page'
               }`}
             >
               {o.label}
@@ -107,7 +107,7 @@ export const BranchToggle: React.FC<BranchToggleProps> = ({ value, onChange, cou
                   <span
                     aria-hidden="true"
                     className={`min-w-[1.25rem] px-1.5 rounded-full text-[11px] leading-5 font-bold text-center ${
-                      checked ? 'bg-white/25 text-white' : 'bg-teal-subtle text-teal-dark'
+                      checked ? 'bg-white/25 text-white' : 'bg-blue-soft text-blue'
                     }`}
                   >
                     {n}

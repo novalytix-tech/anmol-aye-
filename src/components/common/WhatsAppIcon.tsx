@@ -23,9 +23,9 @@ export const WhatsAppIcon: React.FC<WhatsAppIconProps> = ({
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
       >
-        {/* Official WhatsApp Green Circular Background */}
+        {/* WhatsApp green circle (the only green on the site) */}
         <circle cx="12" cy="12" r="12" fill="#25D366" />
-        {/* Official WhatsApp White Handset & Speech Bubble */}
+        {/* White handset and speech bubble */}
         <path
           d="M17.5 14.3c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.18.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51l-.57-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49 0 1.47 1.07 2.89 1.22 3.09.15.2 2.08 3.29 5.1 4.55.72.3 1.28.48 1.72.61.72.23 1.38.19 1.9.12.58-.09 1.79-.73 2.04-1.44.25-.71.25-1.31.18-1.44-.08-.12-.27-.2-.58-.35z"
           fill="#FFFFFF"

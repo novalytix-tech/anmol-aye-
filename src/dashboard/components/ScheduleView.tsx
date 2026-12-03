@@ -5,7 +5,7 @@ import { isFiltering, matchesFilters, OCCUPYING, type BranchSchedule, type Filte
 import type { AdminBooking, BookingListData } from '../../types';
 import { BookingCard } from './BookingCard';
 import { BookingRow } from './BookingRow';
-import { offerLabel, STATUS_LABEL } from './StatusBadge';
+import { offerLabel, OldTimeBadge, STATUS_LABEL } from './StatusBadge';
 
 interface ScheduleViewProps {
   schedule: BranchSchedule;
@@ -35,9 +35,15 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
   // Weekly closed day: no free rows or "Add here", but bookings already on this day stay visible.
   const closed = !!summary.closed;
 
+  // An old-grid time (offGrid, e.g. 11:15 after SlotMinutes went to 10) appears only while it has bookings to
+  // show (or its own block to remove): it is never offered as "Free / Add here".
   const rows = schedule.rows
     .map(row => ({ row, ...visible(row, filters) }))
-    .filter(r => !(filtering || closed) || r.occupants.length + r.waitlist.length + r.cancelled.length > 0);
+    .filter(r => {
+      const shown = r.occupants.length + r.waitlist.length + r.cancelled.length > 0;
+      if (r.row.offGrid) return shown || (!!r.row.block && !r.row.block.wholeDay && !filtering);
+      return !(filtering || closed) || shown;
+    });
 
   const isPastFree = (r: (typeof rows)[number]) =>
     r.row.ended && !r.row.block && r.occupants.length + r.waitlist.length + r.cancelled.length === 0;
@@ -64,17 +70,17 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
   const emptySlot = (row: SlotRow) =>
     row.block ? (
       <span className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="inline-flex items-center gap-1 font-semibold text-red-700">
+        <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
           <Ban className="w-3.5 h-3.5" aria-hidden="true" /> Blocked
         </span>
-        {row.block.reason && <span className="text-charcoal-muted">{row.block.reason}</span>}
+        {row.block.reason && <span className="text-body">{row.block.reason}</span>}
         {!row.block.wholeDay && unblockButton(row.time, `Unblock ${row.label}`)}
       </span>
     ) : row.ended ? (
-      <span className="text-sm font-medium text-steel">Time over</span>
+      <span className="text-sm font-medium text-muted">Time over</span>
     ) : (
       <span className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-emerald-700 font-medium">Free</span>
+        <span className="text-blue font-medium">Free</span>
         {!isPast && (
           <button
             type="button"
@@ -94,7 +100,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
       type="button"
       onClick={() => setShowEarlier(v => !v)}
       aria-expanded={showEarlier}
-      className="w-full flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold text-steel hover:text-navy hover:bg-warm-card/70 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal"
+      className="w-full flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold text-muted hover:text-ink hover:bg-page/70 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue"
     >
       {showEarlier ? <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" /> : <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />}
       {earlierLabel}
@@ -102,16 +108,16 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
   );
 
   return (
-    <section aria-labelledby={`sched-${summary.locationId}`} className="bg-white rounded-xl border border-warm-border shadow-subtle print:hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-3 border-b border-warm-border">
-        <h2 id={`sched-${summary.locationId}`} className="font-display font-bold text-navy">
+    <section aria-labelledby={`sched-${summary.locationId}`} className="bg-white rounded-xl border border-line shadow-subtle print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-3 border-b border-line">
+        <h2 id={`sched-${summary.locationId}`} className="font-display font-bold text-ink">
           {summary.locationName}
         </h2>
-        {filtering && <span className="text-xs text-steel">Showing matching bookings only</span>}
+        {filtering && <span className="text-xs text-muted">Showing matching bookings only</span>}
       </div>
 
       {dayBlock && (
-        <div className="flex flex-wrap items-center gap-2 px-3 sm:px-4 py-2.5 bg-red-50 border-b border-red-200 text-sm text-red-800">
+        <div className="flex flex-wrap items-center gap-2 px-3 sm:px-4 py-2.5 bg-slate-100 border-b border-slate-300 text-sm text-slate-800">
           <Ban className="w-4 h-4" aria-hidden="true" />
           <span className="font-semibold">Whole day blocked</span>
           {dayBlock.reason && <span>· {dayBlock.reason}</span>}
@@ -120,10 +126,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
       )}
 
       {closed && (
-        <div role="status" className="flex flex-wrap items-center gap-2 px-3 sm:px-4 py-3 bg-steel-subtle border-b border-steel-border text-sm text-navy">
-          <CalendarOff className="w-4 h-4 text-steel" aria-hidden="true" />
+        <div role="status" className="flex flex-wrap items-center gap-2 px-3 sm:px-4 py-3 bg-page border-b border-line text-sm text-ink">
+          <CalendarOff className="w-4 h-4 text-muted" aria-hidden="true" />
           <span className="font-semibold">Closed ({summary.closedDay ?? 'weekly closed day'})</span>
-          <span className="text-charcoal-muted">
+          <span className="text-body">
             No bookings can be made on this day.{rows.length > 0 ? ' Bookings already made are listed below.' : ''}
           </span>
         </div>
@@ -131,7 +137,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
 
       {rows.length === 0 ? (
         !closed && (
-          <p className="px-4 py-6 text-sm text-steel text-center">
+          <p className="px-4 py-6 text-sm text-muted text-center">
             {filtering ? 'No bookings match the filters.' : 'No slots are set up for this branch.'}
           </p>
         )
@@ -143,7 +149,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
               <caption className="sr-only">
                 Schedule for {summary.locationName}
               </caption>
-              <thead className="bg-warm-card/70 text-[11px] uppercase tracking-wide text-charcoal-muted">
+              <thead className="bg-page/70 text-[11px] uppercase tracking-wide text-body">
                 <tr>
                   <th scope="col" className="py-2 pl-3 pr-2 font-semibold w-[90px]">Time</th>
                   <th scope="col" className="py-2 px-2 font-semibold">Patient</th>
@@ -154,7 +160,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
                 </tr>
               </thead>
               {earlierFreeCount > 0 && (
-                <tbody className="border-t border-warm-border bg-warm-card/40">
+                <tbody className="border-t border-line bg-page/40">
                   <tr>
                     <td colSpan={6} className="p-0">
                       {earlierToggleButton}
@@ -164,14 +170,19 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
               )}
               {visibleRows.map(({ row, occupants, waitlist, cancelled }) => {
                 const list: AdminBooking[] = [...occupants, ...waitlist, ...cancelled];
-                const slotFree = !row.block && !row.ended && row.occupants.length === 0;
+                const slotFree = !row.block && !row.ended && !row.offGrid && row.occupants.length === 0;
                 return (
-                  <tbody key={row.time} className="border-t border-warm-border">
+                  <tbody key={row.time} className="border-t border-line">
                     {/* Free, ended, or blocked line; a blocked slot keeps it above any bookings so it can be unblocked */}
                     {(list.length === 0 || row.block) && (
-                      <tr className={row.block ? 'bg-red-50/50' : row.ended ? 'bg-steel-subtle/40' : ''}>
-                        <td className={`py-2.5 pl-3 pr-2 text-sm font-semibold whitespace-nowrap ${row.ended && list.length === 0 && !row.block ? 'text-steel' : 'text-navy'}`}>
+                      <tr className={row.block ? 'bg-slate-50' : row.ended ? 'bg-page/40' : ''}>
+                        <td className={`py-2.5 pl-3 pr-2 text-sm font-semibold whitespace-nowrap ${row.ended && list.length === 0 && !row.block ? 'text-muted' : 'text-ink'}`}>
                           {row.label}
+                          {row.offGrid && (
+                            <span className="block mt-0.5">
+                              <OldTimeBadge />
+                            </span>
+                          )}
                         </td>
                         <td colSpan={5} className="py-2 px-2">
                           {emptySlot(row)}
@@ -179,7 +190,13 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
                       </tr>
                     )}
                     {list.map((b, i) => (
-                      <BookingRow key={b.bookingId} booking={b} timeLabel={i === 0 && !row.block ? row.label : undefined} slotFree={slotFree} />
+                      <BookingRow
+                        key={b.bookingId}
+                        booking={b}
+                        timeLabel={i === 0 && !row.block ? row.label : undefined}
+                        oldTime={row.offGrid}
+                        slotFree={slotFree}
+                      />
                     ))}
                   </tbody>
                 );
@@ -188,18 +205,19 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
           </div>
 
           {/* Mobile & tablet cards (under 1024px) */}
-          <ul className="lg:hidden divide-y divide-warm-border">
+          <ul className="lg:hidden divide-y divide-line">
             {earlierFreeCount > 0 && (
-              <li className="bg-warm-card/40">{earlierToggleButton}</li>
+              <li className="bg-page/40">{earlierToggleButton}</li>
             )}
             {visibleRows.map(({ row, occupants, waitlist, cancelled }) => {
               const list = [...occupants, ...waitlist, ...cancelled];
-              const slotFree = !row.block && !row.ended && row.occupants.length === 0;
+              const slotFree = !row.block && !row.ended && !row.offGrid && row.occupants.length === 0;
               return (
-                <li key={row.time} className={`px-3 py-2.5 ${row.ended && list.length === 0 && !row.block ? 'bg-steel-subtle/40' : ''}`}>
+                <li key={row.time} className={`px-3 py-2.5 ${row.ended && list.length === 0 && !row.block ? 'bg-page/40' : ''}`}>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                    <span className={`font-semibold text-sm ${row.ended && list.length === 0 && !row.block ? 'text-steel' : 'text-navy'}`}>
+                    <span className={`inline-flex items-center gap-1.5 font-semibold text-sm ${row.ended && list.length === 0 && !row.block ? 'text-muted' : 'text-ink'}`}>
                       {row.label}
+                      {row.offGrid && <OldTimeBadge />}
                     </span>
                     {(list.length === 0 || row.block) && emptySlot(row)}
                   </div>

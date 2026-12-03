@@ -20,7 +20,7 @@ const render = () =>
   ReactDOM.createRoot(rootElement).render(
     <React.StrictMode>
       {isDashboard ? (
-        <Suspense fallback={<p className="p-6 text-sm text-steel">Loading reception dashboard…</p>}>
+        <Suspense fallback={<p className="p-6 text-sm text-muted">Loading reception dashboard…</p>}>
           <DashboardApp />
         </Suspense>
       ) : (

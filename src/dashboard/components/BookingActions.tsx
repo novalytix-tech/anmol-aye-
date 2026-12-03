@@ -161,7 +161,7 @@ const MoreActionsMenu: React.FC<{ bookingName: string; items: MenuItem[]; disabl
           role="menu"
           aria-label={`More actions for ${bookingName}`}
           style={{ position: 'fixed', top: pos.top, left: pos.left, width: 176 }}
-          className="z-50 py-1.5 rounded-xl bg-white border border-warm-border shadow-elevated"
+          className="z-50 py-1.5 rounded-xl bg-white border border-line shadow-elevated"
         >
           {normalItems.map(item => {
             const Icon = item.icon;
@@ -174,14 +174,14 @@ const MoreActionsMenu: React.FC<{ bookingName: string; items: MenuItem[]; disabl
                   setOpen(false);
                   item.onClick();
                 }}
-                className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm text-navy hover:bg-warm-card focus:bg-warm-card focus:outline-none"
+                className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm text-ink hover:bg-page focus:bg-page focus:outline-none"
               >
-                <Icon className="w-3.5 h-3.5 text-steel shrink-0" aria-hidden="true" />
+                <Icon className="w-3.5 h-3.5 text-muted shrink-0" aria-hidden="true" />
                 {item.label}
               </button>
             );
           })}
-          {normalItems.length > 0 && dangerItems.length > 0 && <div role="separator" className="my-1 border-t border-warm-border" />}
+          {normalItems.length > 0 && dangerItems.length > 0 && <div role="separator" className="my-1 border-t border-line" />}
           {dangerItems.map(item => {
             const Icon = item.icon;
             return (
@@ -243,7 +243,7 @@ export const BookingActions: React.FC<BookingActionsProps> = ({ booking: b, slot
       className={`flex items-center gap-1.5 ${align === 'end' ? 'justify-end flex-nowrap [&>*]:shrink-0' : 'flex-wrap'}`}
       aria-busy={isBusy}
     >
-      {isBusy && <Loader2 className="w-4 h-4 animate-spin text-teal shrink-0" aria-label="Saving" />}
+      {isBusy && <Loader2 className="w-4 h-4 animate-spin text-blue shrink-0" aria-label="Saving" />}
       {primary && (
         <button
           type="button"
@@ -265,7 +265,7 @@ export const BookingActions: React.FC<BookingActionsProps> = ({ booking: b, slot
 /** Long reasons (up to 500 characters) are cut to one or two lines with a More/Less toggle. */
 export const ReasonText: React.FC<{ text: string; limit?: number }> = ({ text, limit = 70 }) => {
   const [open, setOpen] = useState(false);
-  if (!text) return <span className="text-steel-light">—</span>;
+  if (!text) return <span className="text-muted">—</span>;
   if (text.length <= limit) return <span className="break-words">{text}</span>;
   return (
     <span className="break-words">
@@ -274,7 +274,7 @@ export const ReasonText: React.FC<{ text: string; limit?: number }> = ({ text, l
         type="button"
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
-        className="text-teal font-semibold text-xs underline underline-offset-2 print:hidden"
+        className="text-blue font-semibold text-xs underline underline-offset-2 print:hidden"
       >
         {open ? 'Less' : 'More'}
       </button>

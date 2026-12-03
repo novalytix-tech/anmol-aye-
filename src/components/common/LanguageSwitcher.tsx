@@ -1,48 +1,31 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Check, ChevronDown, Languages } from 'lucide-react';
-import { HTML_LANG, LANGS, LANG_LABEL, useLang, type Lang } from '../../lib/i18n';
+import { Check } from 'lucide-react';
+import { HTML_LANG, LANGS, LANG_LABEL, LANG_SHORT, useLang, type Lang } from '../../lib/i18n';
+import { ChevronDownIcon } from './WireIcons';
+import { HEADER_PILL } from './pill';
 
 interface LanguageSwitcherProps {
   /**
-   * nav: small button with a pop-up list (header).
-   * menu: full-width segmented control (top of the mobile menu).
-   * banner: tiny pills (offer banner, first visit only).
+   * nav: the header pill ("हिंदी ⌄" / "EN ⌄") with a list below it.
+   * menu: full-width segmented control (top of the menu).
    */
-  variant: 'nav' | 'menu' | 'banner';
+  variant: 'nav' | 'menu';
   className?: string;
-  /** Called after a choice (e.g. the banner hides its switch) */
-  onChoose?: (lang: Lang) => void;
 }
 
 /** हिंदी / Hinglish / English. Each label is written in its own language. */
-export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ variant, className = '', onChoose }) => {
+export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ variant, className = '' }) => {
   const { t, lang, setLang } = useLang();
-  const choose = (l: Lang) => {
-    setLang(l);
-    onChoose?.(l);
-  };
 
-  if (variant === 'nav') return <NavLanguageMenu className={className} lang={lang} choose={choose} t={t} />;
+  if (variant === 'nav') return <NavLanguageMenu className={className} lang={lang} choose={setLang} t={t} />;
 
-  const labelId = `lang-label-${variant}`;
-  const menu = variant === 'menu';
+  const labelId = 'lang-label-menu';
   return (
     <div className={className}>
-      <span
-        id={labelId}
-        className={menu ? 'block text-xs font-semibold uppercase tracking-wider text-steel mb-2' : 'sr-only'}
-      >
+      <span id={labelId} className="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">
         {t('lang.choose')}
       </span>
-      <div
-        role="group"
-        aria-labelledby={labelId}
-        className={
-          menu
-            ? 'grid grid-cols-3 gap-1 p-1 rounded-xl bg-steel/10 border border-steel/15'
-            : 'inline-flex gap-1'
-        }
-      >
+      <div role="group" aria-labelledby={labelId} className="grid grid-cols-3 gap-1 p-1 rounded-full bg-white border border-line">
         {LANGS.map(l => {
           const active = l === lang;
           return (
@@ -51,16 +34,10 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ variant, cla
               type="button"
               lang={HTML_LANG[l]}
               aria-pressed={active}
-              onClick={() => choose(l)}
-              className={
-                menu
-                  ? `px-2 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
-                      active ? 'bg-teal text-white shadow-sm' : 'text-navy hover:bg-white'
-                    }`
-                  : `px-2 py-0.5 rounded-md text-[13px] font-semibold leading-6 border transition-colors ${
-                      active ? 'bg-teal border-teal text-white' : 'bg-white border-teal/25 text-teal-dark hover:border-teal'
-                    }`
-              }
+              onClick={() => setLang(l)}
+              className={`px-2 py-2 rounded-full text-sm font-semibold transition-colors ${
+                active ? 'bg-blue text-white' : 'text-ink hover:bg-page'
+              }`}
             >
               {LANG_LABEL[l]}
             </button>
@@ -71,7 +48,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ variant, cla
   );
 };
 
-/** Header: a button showing the current language; the list opens below it. */
+/** Header: a pill showing the current language; the full list opens below it. */
 const NavLanguageMenu: React.FC<{
   className: string;
   lang: Lang;
@@ -114,16 +91,15 @@ const NavLanguageMenu: React.FC<{
         aria-label={t('lang.current', { name: LANG_LABEL[lang] })}
         title={t('lang.choose')}
         onClick={() => setOpen(o => !o)}
-        className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-steel/30 text-xs font-semibold text-navy hover:border-teal/50 hover:bg-white/60 transition-colors"
+        className={HEADER_PILL}
       >
-        <Languages className="w-4 h-4 text-teal" aria-hidden="true" />
-        <span lang={HTML_LANG[lang]}>{LANG_LABEL[lang]}</span>
-        <ChevronDown className={`w-3 h-3 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        <span lang={HTML_LANG[lang]}>{LANG_SHORT[lang]}</span>
+        <ChevronDownIcon size={13} className={`text-[#174A91] transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <ul
           id={listId}
-          className="absolute right-0 mt-1.5 w-40 py-1 rounded-xl bg-white border border-warm-border shadow-elevated z-50"
+          className="absolute right-0 mt-1.5 w-40 py-1 rounded-2xl bg-white border border-[#D7E4F5] shadow-elevated z-50"
         >
           {LANGS.map(l => (
             <li key={l}>
@@ -136,12 +112,12 @@ const NavLanguageMenu: React.FC<{
                   setOpen(false);
                   buttonRef.current?.focus();
                 }}
-                className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-sm text-left hover:bg-surface-light ${
-                  l === lang ? 'font-semibold text-teal-dark' : 'text-navy'
+                className={`w-full flex items-center justify-between gap-2 px-3.5 py-2 text-[15px] text-left hover:bg-[#F5F9FF] ${
+                  l === lang ? 'font-semibold text-[#0866E9]' : 'text-[#102B60]'
                 }`}
               >
                 {LANG_LABEL[l]}
-                {l === lang && <Check className="w-4 h-4 text-teal" aria-hidden="true" />}
+                {l === lang && <Check className="w-4 h-4 text-[#0866E9]" aria-hidden="true" />}
               </button>
             </li>
           ))}

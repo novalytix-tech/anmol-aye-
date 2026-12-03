@@ -50,7 +50,7 @@ export const EditBookingModal: React.FC<EditBookingModalProps> = ({ booking, onC
       }
     >
       <form id="edit-booking-form" onSubmit={submit} noValidate className="space-y-3">
-        <p className="text-xs text-steel">
+        <p className="text-xs text-muted">
           <span className="font-mono">{booking.bookingId}</span> · {booking.dateLabel}, {booking.slotLabel}
         </p>
         <Field id="edit-name" label="Patient name" required error={errors.fields.name}>

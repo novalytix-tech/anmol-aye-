@@ -1,7 +1,7 @@
 import React from 'react';
 import type { AdminBooking } from '../../types';
 import { BookingActions, ReasonText, SOURCE_LABEL } from './BookingActions';
-import { OfferBadge, StatusBadge } from './StatusBadge';
+import { OfferBadge, OldTimeBadge, StatusBadge } from './StatusBadge';
 
 interface BookingRowProps {
   booking: AdminBooking;
@@ -9,44 +9,51 @@ interface BookingRowProps {
   timeLabel?: string;
   /** True when the slot is free (used for waitlisted "Confirm" action) */
   slotFree?: boolean;
+  /** The slot is not on the current grid: show "Old time" under the time */
+  oldTime?: boolean;
 }
 
 /** One booking as a desktop table row (1024px+). Waitlist entries are indented under their slot. */
-export const BookingRow: React.FC<BookingRowProps> = ({ booking: b, timeLabel, slotFree = false }) => {
+export const BookingRow: React.FC<BookingRowProps> = ({ booking: b, timeLabel, slotFree = false, oldTime = false }) => {
   const waitlisted = b.status === 'Waitlisted';
   const faded = b.status === 'Cancelled';
   return (
-    <tr className={`align-top ${faded ? 'opacity-60' : ''} ${waitlisted ? 'bg-amber-50/40' : ''}`}>
+    <tr className={`align-top ${faded ? 'opacity-60' : ''} ${waitlisted ? 'bg-yellow-bg' : ''}`}>
       <td className="py-2.5 pl-3 pr-2 whitespace-nowrap text-sm">
-        {timeLabel && <span className="font-semibold text-navy">{timeLabel}</span>}
+        {timeLabel && <span className="font-semibold text-ink">{timeLabel}</span>}
+        {timeLabel && oldTime && (
+          <span className="block mt-0.5">
+            <OldTimeBadge />
+          </span>
+        )}
         {waitlisted && (
-          <span className={`block text-xs text-amber-800 ${timeLabel ? 'mt-0.5' : 'pl-3'}`} aria-label={`Waitlist position ${b.waitlistPos}`}>
+          <span className={`block text-xs text-navy ${timeLabel ? 'mt-0.5' : 'pl-3'}`} aria-label={`Waitlist position ${b.waitlistPos}`}>
             ↳ Waitlist #{b.waitlistPos}
           </span>
         )}
       </td>
       <td className={`py-2.5 px-2 text-sm min-w-0 break-words ${waitlisted ? 'pl-5' : ''}`}>
-        <div className="font-semibold text-navy">
+        <div className="font-semibold text-ink">
           {b.name}
-          {b.age !== null && <span className="font-normal text-steel"> · {b.age}y</span>}
+          {b.age !== null && <span className="font-normal text-muted"> · {b.age}y</span>}
         </div>
-        <div className="text-xs text-steel mt-0.5">
-          <span className="font-mono tracking-wide text-charcoal-muted select-all">{b.bookingId}</span>
+        <div className="text-xs text-muted mt-0.5">
+          <span className="font-mono tracking-wide text-body select-all">{b.bookingId}</span>
           <span className="mx-1">·</span>
           {SOURCE_LABEL[b.source] ?? b.source}
         </div>
         {b.notes && (
-          <div className="text-xs text-charcoal-muted italic mt-0.5">
+          <div className="text-xs text-body italic mt-0.5">
             Note: <ReasonText text={b.notes} limit={60} />
           </div>
         )}
       </td>
       <td className="py-2.5 px-2 text-sm whitespace-nowrap">
-        <a href={`tel:+91${b.phone}`} className="text-navy hover:text-teal underline-offset-2 hover:underline">
+        <a href={`tel:+91${b.phone}`} className="text-ink hover:text-blue underline-offset-2 hover:underline">
           {b.phone}
         </a>
       </td>
-      <td className="py-2.5 px-2 text-sm text-charcoal min-w-0 break-words">
+      <td className="py-2.5 px-2 text-sm text-body min-w-0 break-words">
         <ReasonText text={b.reason} limit={120} />
       </td>
       <td className="py-2.5 px-2">

@@ -84,10 +84,11 @@ The `/exec` URL stays the same, so the website needs no change.
 
 | LocationID | LocationName | StartTime | EndTime | SlotMinutes | Active | ClosedDays |
 |---|---|---|---|---|---|---|
-| yashoda | Yashoda Nagar | 11:00 | 14:00 | 15 | TRUE | Sunday |
-| kidwai | Hemlata Clinic, Kidwai Nagar | 18:00 | 20:00 | 15 | TRUE | Sunday |
+| yashoda | Yashoda Nagar | 11:00 | 14:00 | 10 | TRUE | Sunday |
+| kidwai | Hemlata Clinic, Kidwai Nagar | 18:00 | 20:00 | 10 | TRUE | Sunday |
 
-- Type times as `18:00` (24-hour) or `6:00 PM`. Either works, even if Sheets turns the cell into a time value. EndTime is when the last appointment *finishes*, so 11:00–14:00 in 15-minute steps gives 12 slots (the last one at 13:45).
+- Type times as `18:00` (24-hour) or `6:00 PM`. Either works, even if Sheets turns the cell into a time value. EndTime is when the last appointment *finishes*, so 11:00–14:00 in 10-minute steps gives 18 slots (the last one at 13:50) and 18:00–20:00 gives 12 (the last one at 19:50). With 15 minutes it is 12 and 8.
+- **SlotMinutes** can be changed at any time (for example from 15 to 10); the website and dashboard follow it on their next refresh. Bookings already made on the old grid (such as 11:15 after a switch to 10 minutes) are kept: the dashboard lists them in time order with an "Old time" badge, and reception can Move them as usual. No new booking or walk-in can be made at an old-grid time.
 - Set **Active** to `FALSE` to stop online booking at that clinic.
 - **ClosedDays** lists the weekdays the clinic is always closed, separated by commas: `Sunday`, or `Sun, Thu`. Leave it blank to open every day. Closed days never appear in online booking, and neither patients nor reception can book them. For a one-off closure such as a holiday, block the day instead.
 - **Do not change LocationID.** It must match the branch ids in the website (`src/data/clinicData.ts`).
@@ -152,7 +153,7 @@ Error codes: `VALIDATION`, `DUPLICATE_PATIENT`, `PHONE_DAILY_LIMIT`, `SLOT_FULL`
 | `getLocations` | none | `{locations:[{id, name, startTime, endTime, startLabel, endLabel, slotMinutes, slotsPerDay, closedDays:["Sunday"]}], daysAhead, bookingCutoffMinutes, waitlistCap, clinicWhatsApp}` |
 | `getCampaigns` | none | `{campaigns:[{id, type, startDate, endDate, offerStart, offerStartLabel, offerEndLabel, offerActive, titleHi, titleEn, bodyHi, bodyEn, imageUrl, ctaLabelHi, ctaLabelEn, offerTag}]}`: active campaigns for today |
 | `getAvailability` | `locationId` | `{locationId, locationName, slotMinutes, waitlistCap, bookingCutoffMinutes, generatedAt, days:[{date, label, isToday, slots:[{time, label, status, waitlistCount, waitlistOpen}]}]}`. `status` is `available`, `full`, `blocked` or `past` |
-| `book` | `name, phone, age, locationId, date, slotTime`; optional `reason, joinWaitlist, website` (honeypot, leave empty). `age` is a whole number 0–120 | `{bookingId, status, waitlistPos, locationId, locationName, date, dateLabel, slotTime, slotLabel, source, offer}`. `offer` is the campaign's OfferTag when the booking was made during an offer, else `null` |
+| `book` | `name, phone, locationId, date, slotTime`; optional `reason, joinWaitlist, website` (honeypot, leave empty). No age: any `age` sent is ignored and the Age cell stays blank | `{bookingId, status, waitlistPos, locationId, locationName, date, dateLabel, slotTime, slotLabel, source, offer}`. `offer` is the campaign's OfferTag when the booking was made during an offer, else `null` |
 | `login` | `password` | `{token, expiresAt}` |
 | `logout` | `token` | `{}` |
 
@@ -166,7 +167,7 @@ Error codes: `VALIDATION`, `DUPLICATE_PATIENT`, `PHONE_DAILY_LIMIT`, `SLOT_FULL`
 | `updateBooking` | `bookingId, fields:{name?, phone?, age?, reason?, notes?}` | `{booking}` |
 | `setStatus` | `bookingId, status` (`Arrived`, `Completed`, `NoShow`, `Cancelled`, or `Confirmed` to undo the first three) | `{booking, promoted}` |
 | `reschedule` | `bookingId, date, slotTime`; optional `locationId`. `date` must be in the booking window (next 3 open days); today's slots only until they end (`SLOT_ENDED`) | `{booking, promoted}` |
-| `addWalkIn` | same as `book` (`age` required); `date` defaults to today and must be in the booking window (next 3 open days); today's slots only until they end (`SLOT_ENDED`); optional `notes`, `source` (`WalkIn` default, or `Reception` for phone bookings) | same as `book` |
+| `addWalkIn` | same as `book`, plus optional `age` (whole number 0–120 when given); `date` defaults to today and must be in the booking window (next 3 open days); today's slots only until they end (`SLOT_ENDED`); optional `notes`, `source` (`WalkIn` default, or `Reception` for phone bookings) | same as `book` |
 | `blockSlot` | `locationId, date` (today up to 30 days ahead); optional `slotTime` (blank blocks the whole day), `reason` | `{blocked, affectedBookings:[booking]}` |
 | `unblockSlot` | `locationId, date`; optional `slotTime` | `{removed, promoted:[booking]}`. A freed slot with no confirmed patient promotes waitlist #1 (every slot of the day for a whole-day unblock) |
 
@@ -181,7 +182,7 @@ Error codes: `VALIDATION`, `DUPLICATE_PATIENT`, `PHONE_DAILY_LIMIT`, `SLOT_FULL`
   - **Reception exception:** reception walk-ins may go over the 3-per-phone limit, but can never double-book the same patient.
 - **Weekly closed days.** On a branch's ClosedDays (Sunday by default), `book`, `addWalkIn` and `reschedule` are rejected with `CLOSED_DAY`. `listBookings` marks the day `closed: true` and still lists any existing bookings.
 - **Booking window.** Online bookings are only for the next 3 **open** days (closed days are skipped, so on a Saturday the window is Saturday, Monday and Tuesday), and close 30 minutes before the slot. Reception walk-ins and reschedules use the same 3 open days (anything later returns `OUTSIDE_WINDOW`), and on today may use any slot whose end time (start + SlotMinutes) is still in the future, including the one running now. Slots that have ended return `SLOT_ENDED`; `listBookings` marks them `ended: true`. Past days are rejected (`PAST_DATE`). Blocking works from today up to 30 days ahead. `listBookings` works for any date, so history stays viewable.
-- **Age.** New bookings (`book`, `addWalkIn`) must include the patient's age as a whole number from 0 to 120 (`VALIDATION`, field `age`). `updateBooking` checks it when it is changed; older bookings without an age still load normally.
+- **Age.** Not part of booking. Online bookings (`book`) ignore any age, so the Age cell stays blank and the dashboard shows no age; the website can never get an age error. Reception may note an age on a walk-in (`addWalkIn`) or an edit (`updateBooking`): optional, and when given it must be a whole number from 0 to 120 (`VALIDATION`, field `age`). The Age column stays in the sheet (same position), so older bookings keep their ages and no other column moves.
 - **Abuse protection.** No more than 8 online booking attempts per mobile number per hour, counting successful and failed ones, so a family booking 3 people has room for mistakes. Bots that fill the hidden `website` field are rejected.
 - **Blocking.** Blocking a slot or day does not cancel existing bookings (`blockSlot` returns them as `affectedBookings`). When a confirmed patient is moved out of or cancelled from a blocked slot, nobody is promoted into it from the waitlist; the waitlist is only renumbered.
 - **No double booking.** Every booking is checked and saved under a script lock, so two people can never get the same slot or the same Booking ID.

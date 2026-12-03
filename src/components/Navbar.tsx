@@ -1,243 +1,218 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { WhatsAppIcon } from './common/WhatsAppIcon';
 import { DoctorBrand } from './common/DoctorBrand';
 import { BranchSelector } from './common/BranchSelector';
 import { BranchChangeNotice } from './common/BranchChangeNotice';
 import { StaffLoginLink } from './common/StaffLoginLink';
 import { LanguageSwitcher } from './common/LanguageSwitcher';
+import { HEADER_PILL_BASE } from './common/pill';
+import { CalendarIcon } from './common/WireIcons';
 import { useLang } from '../lib/i18n';
 import { useClinic } from '../context/BranchContext';
 import { useBranchSchedule } from '../lib/schedule';
-import { Phone, Calendar, Menu, X, ChevronRight, ChevronDown } from 'lucide-react';
+import { BOOKING_HREF, hrefFor, linkTo, navigate, type PageId } from '../lib/router';
+import { Phone, Calendar, X, ChevronRight, Menu } from 'lucide-react';
 
-export const Navbar: React.FC = () => {
+export const MENU_ID = 'site-menu';
+
+/** Header links (desktop): one per page; the brand links home (addresses are in the hero) */
+const HEADER_LINKS: { page: PageId; key: string }[] = [
+  { page: 'home', key: 'home' },
+  { page: 'about', key: 'aboutShort' },
+  { page: 'services', key: 'servicesShort' },
+  { page: 'locations', key: 'locationShort' },
+  { page: 'faq', key: 'faqShort' },
+  { page: 'contact', key: 'contact' },
+];
+
+interface NavbarProps {
+  menuOpen: boolean;
+  onMenuChange: (open: boolean) => void;
+  /** Current page, for the active link */
+  page: PageId;
+}
+
+/**
+ * Responsive sticky header:
+ * - Mobile / Tablet (< 1024px): compact brand + Login + Language + Hamburger menu button.
+ * - Desktop (>= 1024px): brand + section links + Login + Language + Book CTA + WhatsApp.
+ */
+export const Navbar: React.FC<NavbarProps> = ({ menuOpen, onMenuChange, page }) => {
   const clinic = useClinic();
   const schedule = useBranchSchedule(clinic.id);
-  const { t } = useLang();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { t, lang } = useLang();
+  const setMobileMenuOpen = onMenuChange;
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 15);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Handle escape key to close menu
-  useEffect(() => {
+    if (!menuOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && mobileMenuOpen) {
-        setMobileMenuOpen(false);
-      }
+      if (e.key === 'Escape') onMenuChange(false);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [mobileMenuOpen]);
+  }, [menuOpen, onMenuChange]);
 
-  // Lock body scroll cleanly
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.classList.add('overflow-hidden');
-    } else {
-      document.body.classList.remove('overflow-hidden');
-    }
+    document.body.classList.toggle('overflow-hidden', menuOpen);
     return () => {
       document.body.classList.remove('overflow-hidden');
     };
-  }, [mobileMenuOpen]);
+  }, [menuOpen]);
 
-  // short: the desktop label below 2xl, so the bar never wraps between 1280px and 1535px
-  const navLinks = [
-    { label: t('nav.links.home'), short: t('nav.links.home'), href: "#hero" },
-    { label: t('nav.links.about'), short: t('nav.links.aboutShort'), href: "#about-doctor" },
-    { label: t('nav.links.services'), short: t('nav.links.servicesShort'), href: "#services" },
-    { label: t('nav.links.guide'), short: t('nav.links.guideShort'), href: "#patient-guide" },
-    { label: t('nav.links.checklist'), short: t('nav.links.checklistShort'), href: "#vision-checklist" },
-    { label: t('nav.links.location'), short: t('nav.links.locationShort'), href: "#location" },
-    { label: t('nav.links.faq'), short: t('nav.links.faqShort'), href: "#faqs" },
+  const navLinks: { label: string; page: PageId; section?: string }[] = [
+    { label: t('nav.links.home'), page: 'home' },
+    { label: t('nav.links.about'), page: 'about' },
+    { label: t('nav.links.services'), page: 'services' },
+    { label: t('nav.bookAppointment'), page: 'home', section: 'appointment' },
+    { label: t('nav.links.faq'), page: 'faq' },
+    { label: t('nav.links.contact'), page: 'contact' },
   ];
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+  /** Closes the menu, then goes to the page (and section); Ctrl/Cmd clicks keep the browser's behaviour */
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, to: PageId, section?: string) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     setMobileMenuOpen(false);
     document.body.classList.remove('overflow-hidden');
-
-    const targetId = href.replace('#', '');
-    const element = document.getElementById(targetId);
-
-    if (element) {
-      setTimeout(() => {
-        const navHeight = 75;
-        const elementPosition = element.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo({
-          top: Math.max(0, elementPosition - navHeight),
-          behavior: 'smooth'
-        });
-      }, 60);
-    }
+    setTimeout(() => navigate(to, section), 60);
   };
 
-  // In the visitor's language, with the clinic and doctor names in that language
   const whatsappInquiryUrl = `https://wa.me/${clinic.whatsappNumber}?text=${encodeURIComponent(
     t('nav.whatsappInquiry', { clinic: clinic.name, doctor: clinic.doctor.name })
   )}`;
 
   return (
     <>
-      <header 
-        className={`sticky top-0 z-40 transition-all duration-300 ${
-          isScrolled 
-            ? 'glass-nav py-2.5' 
-            : 'glass-nav py-3.5'
-        }`}
-      >
-        <div className="site-container">
-          <div className="flex items-center justify-between gap-2 sm:gap-3 xl:gap-4">
+      <header className="sticky top-0 z-40 glass-nav">
+        <div className="w-full mx-auto flex items-center justify-between gap-2 lg:gap-4 xl:gap-6 px-3 sm:px-5 py-2.5 lg:px-5 xl:px-8 2xl:px-10 lg:py-3">
+          {/* LEFT ZONE: Brand */}
+          <a
+            href={hrefFor('home')}
+            onClick={(e) => handleNavClick(e, 'home')}
+            aria-label={t('brand.homeLink', { doctor: clinic.doctor.name })}
+            className="flex items-center min-w-0 shrink-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue"
+          >
+            <DoctorBrand />
+          </a>
 
-            {/* Brand: Dr. Deepa Tewari (links home). The eye mark hides below 380px so the name fits
-                beside the clinic chip and menu button. */}
-            <a
-              href="/"
-              onClick={(e) => handleNavClick(e, '#hero')}
-              aria-label={t('brand.homeLink', { doctor: clinic.doctor.name })}
-              className="flex items-center self-center min-w-0 shrink rounded-lg p-1 -m-1 focus:outline-none focus:ring-2 focus:ring-teal"
-            >
-              <DoctorBrand />
-            </a>
-
-            {/* Desktop Navigation Links (the logo links home, so no "Home" here) */}
-            <nav className="hidden xl:flex items-center gap-4 2xl:gap-6 whitespace-nowrap" aria-label={t('nav.mainNav')}>
-              {navLinks.slice(1, 6).map((link) => (
+          {/* CENTER ZONE: Desktop section links evenly distributed */}
+          <nav
+            className="hidden lg:flex flex-1 items-center justify-evenly gap-3 xl:gap-6 px-4 xl:px-8 border-x border-[#D7E4F5] text-[15px] xl:text-[15.5px] font-semibold text-[#172B4D] whitespace-nowrap min-w-0"
+            aria-label={t('nav.mainNav')}
+          >
+            {HEADER_LINKS.map(link => {
+              const on = page === link.page;
+              return (
                 <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={(e) => handleNavClick(e, link.href)}
-                  title={link.label}
-                  className="text-sm font-medium text-charcoal-muted hover:text-teal transition-colors py-1 relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-teal hover:after:w-full after:transition-all"
+                  key={link.page}
+                  href={hrefFor(link.page)}
+                  onClick={linkTo(link.page)}
+                  aria-current={on ? 'page' : undefined}
+                  className={`relative py-1 transition-colors hover:text-[#0866E9] ${
+                    on ? 'text-[#0866E9] font-bold after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-[#0866E9]' : ''
+                  }`}
                 >
-                  <span className="2xl:hidden">{link.short}</span>
-                  <span className="hidden 2xl:inline">{link.label}</span>
+                  {t(`nav.links.${link.key}`)}
                 </a>
-              ))}
-            </nav>
+              );
+            })}
+          </nav>
 
-            {/* Desktop Actions */}
-            <div className="hidden sm:flex items-center gap-2 whitespace-nowrap">
-              <BranchSelector className="hidden lg:inline-flex" />
-              <LanguageSwitcher variant="nav" />
-              <a
-                href={`tel:${clinic.phones[0].raw}`}
-                className="hidden lg:inline-flex xl:hidden items-center p-2 text-navy hover:text-teal transition-colors rounded-lg border border-steel/30 hover:border-teal/50 hover:bg-white/60"
-                title={t('nav.callClinic', { number: clinic.phones[0].number })}
-                aria-label={t('nav.callClinic', { number: clinic.phones[0].number })}
-              >
-                <Phone className="w-4 h-4 text-teal" />
-              </a>
+          {/* RIGHT ZONE: Login, Language, Hamburger (mobile/tablet) or Book + WhatsApp (desktop) */}
+          <div className="flex items-center gap-1.5 sm:gap-2 xl:gap-2.5 shrink-0">
+            <StaffLoginLink variant="nav" compact={lang === 'hinglish'} />
+            <LanguageSwitcher variant="nav" />
 
-              <StaffLoginLink variant="nav" />
-
-              <a
-                href="#appointment"
-                onClick={(e) => handleNavClick(e, '#appointment')}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white liquid-btn bg-teal hover:bg-teal-hover transition-all rounded-lg shadow-sm hover:shadow active:scale-[0.99]"
-              >
-                <Calendar className="w-3.5 h-3.5" />
-                <span>{t('nav.bookAppointment')}</span>
-              </a>
-            </div>
-
-            {/* Below xl: the selected clinic as a chip (below lg) + the menu button */}
-            <div className="xl:hidden flex items-center gap-2 shrink-0">
+            {/* Mobile/tablet hamburger trigger */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              aria-label={t('nav.changeClinic', { name: clinic.name, area: clinic.area })}
-              className="lg:hidden inline-flex items-center justify-center gap-1 min-w-[100px] sm:min-w-[118px] px-2 sm:px-2.5 py-1 rounded-full bg-teal-subtle border border-teal/25 text-[11px] font-semibold text-teal-dark whitespace-nowrap hover:bg-white transition-colors"
+              aria-expanded={menuOpen}
+              aria-controls={MENU_ID}
+              aria-label={t('nav.openMenu')}
+              className="lg:hidden inline-flex items-center justify-center w-9 h-9 min-[390px]:w-10 min-[390px]:h-10 rounded-full border border-[#D7E4F5] bg-white text-[#102B60] hover:border-[#0866E9] hover:text-[#0866E9] transition-colors shrink-0"
             >
-              {clinic.area}
-              <ChevronDown className="hidden sm:block w-3 h-3" aria-hidden="true" />
+              <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(prev => !prev)}
-              className="relative z-50 p-2.5 rounded-xl text-navy hover:text-teal bg-white/80 border border-steel/20 shadow-subtle hover:bg-white focus:outline-none focus:ring-2 focus:ring-teal transition-all active:scale-95"
-              aria-expanded={mobileMenuOpen}
-              aria-label={mobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
-            >
-              {mobileMenuOpen ? (
-                <X className="w-6 h-6 text-teal" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
-            </button>
-            </div>
 
+            <a
+              href={BOOKING_HREF}
+              onClick={(e) => handleNavClick(e, 'home', 'appointment')}
+              title={t('nav.book')}
+              aria-label={t('nav.book')}
+              className={`hidden lg:inline-flex ${HEADER_PILL_BASE} btn-book-glow border-[#0866E9] bg-[#0866E9] text-white hover:bg-[#0758C7] hover:border-[#0758C7]`}
+            >
+              <CalendarIcon size={18} className="shrink-0 text-white" />
+              <span>{t('nav.book')}</span>
+            </a>
+            <a
+              href={whatsappInquiryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t('nav.chatWhatsApp')}
+              title={t('nav.chatWhatsApp')}
+              className="hidden lg:inline-flex icon-wa-badge w-10 h-10 xl:w-11 xl:h-11 border-2 border-[#25D366]"
+            >
+              <WhatsAppIcon variant="current" className="w-[21px] h-[21px] text-white" />
+            </a>
           </div>
         </div>
       </header>
 
-      {/* Fully Functional Mobile Navigation Drawer & Backdrop */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 xl:hidden flex justify-end animate-in fade-in duration-200">
-          
-          {/* Dark Backdrop */}
-          <div 
+      {/* Mobile / tablet slide-over menu drawer */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end animate-in fade-in duration-200">
+          <div
             onClick={() => setMobileMenuOpen(false)}
-            className="fixed inset-0 bg-navy/25 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-navy/35 backdrop-blur-sm transition-opacity"
             aria-hidden="true"
           />
 
-          {/* Drawer Container */}
-          <div 
-            className="relative w-full max-w-sm glass-strong h-full shadow-2xl flex flex-col justify-between overflow-y-auto p-6 z-10 animate-in slide-in-from-right duration-300"
+          <div
+            id={MENU_ID}
+            className="relative w-full max-w-sm bg-white border-l border-line h-full shadow-2xl flex flex-col justify-between overflow-y-auto p-5 sm:p-6 z-10 animate-in slide-in-from-right duration-300"
             role="dialog"
             aria-modal="true"
             aria-label={t('nav.menu')}
           >
             <div>
-              {/* Drawer Top Header */}
-              <div className="flex items-center justify-between pb-5 border-b border-warm-border">
+              <div className="flex items-center justify-between pb-4 border-b border-line">
                 <DoctorBrand variant="plain" />
-
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-2 rounded-xl text-steel hover:text-navy bg-white border border-steel/20 hover:bg-warm-card transition-colors"
+                  className="p-2.5 rounded-full text-navy hover:text-blue bg-page border border-line hover:border-blue transition-colors"
                   aria-label={t('nav.closeMenu')}
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Language first (a Hindi-default site must be easy to switch), then the clinic */}
               <LanguageSwitcher variant="menu" className="mt-5" />
               <BranchSelector variant="full" className="mt-4" />
 
-              {/* Mobile Nav Links */}
               <nav className="mt-5 space-y-1" aria-label={t('nav.mobileNav')}>
                 {navLinks.map((link) => (
                   <a
-                    key={link.href}
-                    href={link.href}
-                    onClick={(e) => handleNavClick(e, link.href)}
-                    className="flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold text-navy hover:text-teal hover:bg-white transition-all border border-transparent hover:border-warm-border"
+                    key={link.page + (link.section ?? '')}
+                    href={hrefFor(link.page, link.section)}
+                    onClick={(e) => handleNavClick(e, link.page, link.section)}
+                    aria-current={!link.section && page === link.page ? 'page' : undefined}
+                    className="flex items-center justify-between px-3.5 py-3 rounded-xl text-[15px] font-semibold text-navy hover:text-blue hover:bg-blue-soft/60 transition-all border border-transparent hover:border-blue-line"
                   >
                     <span>{link.label}</span>
-                    <ChevronRight className="w-4 h-4 text-steel-light" />
+                    <ChevronRight className="w-4 h-4 text-muted" />
                   </a>
                 ))}
               </nav>
 
-              {/* Quick Mobile Action Buttons */}
-              <div className="mt-6 pt-5 border-t border-warm-border space-y-2.5">
+              <div className="mt-6 pt-5 border-t border-line space-y-2.5">
                 <a
-                  href="#appointment"
-                  onClick={(e) => handleNavClick(e, '#appointment')}
-                  className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl liquid-btn bg-teal hover:bg-teal-hover text-white text-sm font-semibold shadow-sm transition-all"
+                  href={BOOKING_HREF}
+                  onClick={(e) => handleNavClick(e, 'home', 'appointment')}
+                  className="btn-book-glow w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-full bg-[#0866E9] hover:bg-[#0758C7] text-white text-[15px] font-semibold"
                 >
-                  <Calendar className="w-4 h-4" />
+                  <Calendar className="w-4 h-4 text-white" />
                   <span>{t('nav.requestAppointment')}</span>
                 </a>
 
@@ -245,39 +220,39 @@ export const Navbar: React.FC = () => {
                   href={whatsappInquiryUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white text-sm font-semibold shadow-sm transition-all"
+                  className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-full bg-white border-2 border-[#25D366] text-[#102B60] hover:bg-[#25D366]/10 text-[15px] font-semibold transition-all"
                 >
-                  <WhatsAppIcon variant="brand" className="w-5 h-5 shrink-0" />
+                  <span className="icon-wa-badge w-7 h-7 shrink-0">
+                    <WhatsAppIcon variant="current" className="w-4 h-4 text-white" />
+                  </span>
                   <span>{t('nav.chatWhatsApp')}</span>
                 </a>
 
                 <a
                   href={`tel:${clinic.phones[0].raw}`}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white border border-steel/30 text-navy text-xs font-semibold hover:border-teal transition-all"
+                  className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-full bg-white border border-line text-[#102B60] text-sm font-semibold hover:border-[#8B5E3C] transition-all"
                 >
-                  <Phone className="w-4 h-4 text-teal" />
+                  <span className="icon-phone-badge w-7 h-7 shrink-0">
+                    <Phone className="w-3.5 h-3.5 text-white" />
+                  </span>
                   <span>{t('common.callNumber', { number: clinic.phones[0].number })}</span>
                 </a>
               </div>
 
-              {/* Staff only, kept apart from the patient actions */}
-              <div className="mt-6 pt-5 border-t border-warm-border">
+              <div className="mt-5 pt-5 border-t border-line">
                 <StaffLoginLink variant="menu" />
               </div>
             </div>
 
-            {/* Bottom Clinic Info in Drawer */}
-            <div className="pt-6 mt-6 border-t border-warm-border/80 text-xs text-steel leading-relaxed">
-              <p className="font-semibold text-navy">{clinic.name}, {clinic.area}</p>
-              <p className="mt-0.5">{clinic.address.street}, {clinic.area}, {clinic.address.city}</p>
-              <p className="text-teal font-medium mt-1">
+            <div className="pt-5 mt-6 border-t border-line text-xs text-body leading-relaxed">
+              <p className="font-bold text-navy">{clinic.name}, {clinic.area}</p>
+              <p className="mt-0.5 text-muted">{clinic.address.street}, {clinic.area}, {clinic.address.city}</p>
+              <p className="text-highlight font-semibold mt-1">
                 {schedule.summary}
                 {schedule.closedText && ` · ${schedule.closedText}`}
               </p>
             </div>
-
           </div>
-
         </div>
       )}
 
@@ -285,3 +260,4 @@ export const Navbar: React.FC = () => {
     </>
   );
 };
+

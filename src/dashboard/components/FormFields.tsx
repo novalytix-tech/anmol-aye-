@@ -2,11 +2,11 @@ import React from 'react';
 import { AlertCircle } from 'lucide-react';
 
 export const inputClass = (error?: string) =>
-  `w-full px-3 py-2 rounded-lg border text-sm text-navy bg-white focus:outline-none focus:ring-2 focus:ring-teal/30 ${
-    error ? 'border-red-500' : 'border-steel-border focus:border-teal'
+  `w-full px-3 py-2 rounded-lg border text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-blue/30 ${
+    error ? 'border-red-500' : 'border-line focus:border-blue'
   }`;
 
-export const labelClass = 'block text-xs font-semibold text-charcoal-muted uppercase tracking-wide mb-1';
+export const labelClass = 'block text-xs font-semibold text-body uppercase tracking-wide mb-1';
 
 export const ErrorText: React.FC<{ id?: string; children: React.ReactNode }> = ({ id, children }) => (
   <p id={id} role="alert" className="mt-1 text-xs text-red-600 flex items-start gap-1">
@@ -41,11 +41,11 @@ export const Field: React.FC<FieldProps> = ({ id, label, error, required, hint, 
     <div>
       <label htmlFor={id} className={labelClass}>
         {label}
-        {required && <span className="text-red-500"> *</span>}
+        {required && <span className="text-blue"> *</span>}
       </label>
       {children(describedBy, !!error)}
       {hint && !error && (
-        <p id={hintId} className="mt-1 text-xs text-steel">
+        <p id={hintId} className="mt-1 text-xs text-muted">
           {hint}
         </p>
       )}

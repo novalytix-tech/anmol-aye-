@@ -74,11 +74,11 @@ export const RescheduleModal: React.FC<RescheduleModalProps> = ({ booking, onClo
       }
     >
       <form id="reschedule-form" onSubmit={submit} noValidate className="space-y-3">
-        <div className="p-3 rounded-lg bg-warm-card text-sm">
-          <div className="font-semibold text-navy">
+        <div className="p-3 rounded-lg bg-page text-sm">
+          <div className="font-semibold text-ink">
             {booking.name} · {booking.phone}
           </div>
-          <div className="text-xs text-steel mt-0.5">
+          <div className="text-xs text-muted mt-0.5">
             Now: {locationName(booking.locationId)}, {booking.dateLabel} at {booking.slotLabel} ·{' '}
             <span className="font-mono">{booking.bookingId}</span>
           </div>

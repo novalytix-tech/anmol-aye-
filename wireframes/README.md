@@ -10,9 +10,10 @@ source/mockup.html is the live mockup the images were rendered from.
 Open with ?lang=hi|en&branch=yashoda|kidwai&card=1 to see each state.
 Copy exact colours, sizes and spacing from its <style> block.
 
-Tokens: green #174D2C, green-soft #E7F0E9, gold #C9A24A, gold-bg #FFF8E6,
-cream bg #FBF8F1, card #FFFDF8, line #E9E2D2, ink #1D2A22, body #3E4A43,
-muted #6B746E, offer red #B4231E.
+Tokens (blue / white / yellow only): primary blue #1A4FD6, blue-2 #2D63E8, blue-soft #EAF1FF,
+navy #0F2A6B (name heading), ink #0F2557, body #3A4A66, muted #64748B, line #DCE5F5,
+page bg #F6F9FF, card #FFFFFF, yellow #FFD23F (offer pill, rule, active tab), yellow-dark #F5B400, yellow-bg #FFF9E5.
 Fonts: DM Serif Display (English name heading), Hind 400–700 (all body text,
 Hindi + English, incl. Hindi name heading).
 The doctor image is a placeholder; real photo goes in DOCTOR.photo.
+No hamburger icon in the header at any width (mobile menu = tab bar Menu).

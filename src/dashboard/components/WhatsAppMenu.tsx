@@ -82,7 +82,7 @@ export const WhatsAppMenu: React.FC<WhatsAppMenuProps> = ({ booking, templates =
           role="menu"
           aria-label={`WhatsApp message to ${booking.name}`}
           style={{ position: 'fixed', top: pos.top, left: pos.left, width: 224 }}
-          className="z-50 py-1.5 rounded-xl bg-white border border-warm-border shadow-elevated"
+          className="z-50 py-1.5 rounded-xl bg-white border border-line shadow-elevated"
         >
           {templates.map(id => (
             <a
@@ -92,7 +92,7 @@ export const WhatsAppMenu: React.FC<WhatsAppMenuProps> = ({ booking, templates =
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2 px-3 py-2 text-sm text-navy hover:bg-warm-card focus:bg-warm-card focus:outline-none"
+              className="flex items-center gap-2 px-3 py-2 text-sm text-ink hover:bg-page focus:bg-page focus:outline-none"
             >
               <WhatsAppIcon variant="brand" className="w-3.5 h-3.5" />
               {TEMPLATES[id].label}

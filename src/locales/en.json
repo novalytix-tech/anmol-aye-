@@ -33,7 +33,9 @@
       "location": "Location & Timings",
       "locationShort": "Location",
       "faq": "FAQs",
-      "faqShort": "FAQs"
+      "faqShort": "FAQs",
+      "gallery": "Gallery",
+      "contact": "Contact"
     },
     "mainNav": "Main navigation",
     "mobileNav": "Menu links",
@@ -45,16 +47,17 @@
     "chatWhatsApp": "Chat on WhatsApp",
     "callClinic": "Call clinic: {{number}}",
     "changeClinic": "Clinic: {{name}}, {{area}}. Change clinic",
-    "whatsappInquiry": "Hello {{clinic}}, I would like to ask about an eye appointment with {{doctor}}."
+    "whatsappInquiry": "Hello {{clinic}}, I would like to ask about an eye appointment with {{doctor}}.",
+    "book": "Book"
   },
   "branch": {
     "chooseClinic": "Choose clinic",
-    "clinicLabel": "Clinic:",
     "showing": "Showing {{name}}, {{area}}"
   },
   "staff": {
     "login": "Staff Login",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "loginShort": "Login"
   },
   "schedule": {
     "dayShort": {
@@ -98,15 +101,8 @@
       "tomorrow": "tomorrow"
     }
   },
-  "offer": {
-    "label": "Offer",
-    "bookNow": "Book now",
-    "from": "From {{date}}",
-    "dismiss": "Dismiss offer"
-  },
   "popup": {
     "close": "Close",
-    "later": "Later",
     "book": "Book a check-up"
   },
   "carousel": {
@@ -126,7 +122,7 @@
     "yashoda-4": "Anmol Eye Clinic, Yashoda Nagar: roadside sign for Dr. Deepa Tewari",
     "kidwai-1": "Hemlata Clinic, Kidwai Nagar: Dr. Deepa Tewari's board, Refractive & Cataract Surgeon",
     "kidwai-2": "Hemlata Clinic, Kidwai Nagar: entrance with Dr. Deepa Tewari's board",
-    "kidwai-3": "Hemlata Clinic, Kidwai Nagar: building front on Chauraha Road"
+    "kidwai-3": "Hemlata Clinic, Kidwai Nagar: building front at Side No. 1, Kidwai Nagar"
   },
   "booking": {
     "branchName": "{{name}}, {{area}}",
@@ -134,45 +130,19 @@
     "retry": "Retry",
     "privacy": "We respect patient privacy. Your information is never shared or stored insecurely.",
     "intro": {
-      "eyebrow": "Direct Appointment Request",
-      "title": "Plan Your Consultation with {{doctor}}.",
       "text": "Choose your clinic, a date and an open time slot to book your consultation. Slots are shown live, and you get a Booking ID as soon as you submit."
     },
-    "hours": {
-      "title": "Consultation Hours · {{clinic}}",
-      "callClinic": "please call the clinic",
-      "loading": "loading…",
-      "note": "* Doctor timings subject to clinic confirmation on consultation day."
-    },
-    "callCard": {
-      "title": "Prefer to Call Directly?",
-      "text": "Speak with our clinic reception directly for immediate slot queries."
-    },
-    "form": {
-      "title": "Book Your Consultation Slot",
-      "subtitle": "Complete this form to book your appointment with {{doctor}}."
+    "steps": {
+      "clinic": "Clinic"
     },
     "fields": {
-      "branch": "Clinic Branch",
       "name": {
-        "label": "Patient Full Name",
-        "placeholder": "e.g. Ramesh Chandra Sharma"
-      },
-      "age": {
-        "label": "Patient age (years)",
-        "placeholder": "e.g. 58"
+        "label": "Full name",
+        "placeholder": "Enter patient's full name"
       },
       "phone": {
-        "label": "Phone Number (for confirmation)",
-        "placeholder": "e.g. 9876543210 or +91 94540 77294"
-      },
-      "reason": {
-        "label": "Reason for Consultation",
-        "other": "Other Eye Consultation"
-      },
-      "notes": {
-        "label": "Symptoms / Notes (Optional)",
-        "placeholder": "Mention any specific visual difficulties (e.g. night glare, blurred distance, prior eye surgery)..."
+        "label": "Mobile number",
+        "placeholder": "Enter 10-digit mobile number"
       },
       "consent": "I consent to {{clinic}} contacting me via phone call or WhatsApp regarding this appointment."
     },
@@ -180,37 +150,28 @@
       "nameRequired": "Please enter the patient's name.",
       "nameLength": "Please enter the patient's name (2 to 60 characters).",
       "nameChars": "Please use only letters, spaces, dots, hyphens or apostrophes in the name.",
-      "ageRequired": "Please enter the patient's age.",
-      "ageInvalid": "Please enter the age as a whole number from 0 to 120.",
       "phoneRequired": "Please enter your phone number.",
       "phoneInvalid": "Please enter a valid 10-digit Indian phone number (starting with 6, 7, 8, or 9).",
       "slotRequired": "Please choose a date and an available time slot.",
-      "notesTooLong": "Please shorten your notes (maximum {{max}} characters including the reason).",
       "consentRequired": "Your consent is required to contact you regarding this appointment."
     },
     "slots": {
-      "dateLabel": "Preferred Date",
-      "timeLabel": "Time Slot",
+      "dateLabel": "Date",
+      "timeLabel": "Starting time",
       "today": "Today",
       "openCount": "{{count}} open",
       "waitlistOnly": "Waitlist only",
       "noSlots": "No slots",
       "loadError": "We could not load the available times.",
       "noneLeft": "No online slots are left on {{date}}. Please choose another day, or <call>call the clinic</call>.",
-      "joinWaitlist": "Join waitlist",
-      "tag": {
-        "past": "Closed",
-        "blocked": "Unavailable",
-        "full": "Full"
+      "option": {
+        "waitlist": "{{time}} – Waitlist",
+        "full": "{{time}} – Full",
+        "past": "{{time}} – Closed",
+        "blocked": "{{time}} – Unavailable"
       },
-      "aria": {
-        "past": "{{time}}, unavailable: online booking for this time has closed",
-        "blocked": "{{time}}, unavailable: the clinic is not taking appointments at this time",
-        "full": "{{time}}, unavailable: fully booked and the waitlist is full",
-        "unavailable": "{{time}}, not available",
-        "waitlist": "{{time}}, fully booked. Join waitlist, {{count}} already waiting",
-        "available": "{{time}}, available"
-      }
+      "waitlistHint": "This time is full. You will join the waitlist at number {{pos}}.",
+      "pickDateFirst": "Choose a date to see the available times."
     },
     "notice": {
       "slotGone": "The time you picked is no longer available. Please choose another slot.",
@@ -219,15 +180,17 @@
       "joinWaitlistFor": "Join waitlist for {{time}}"
     },
     "offer": {
-      "badge": "Free check-up",
+      "badge": "Free consultation",
       "until": "website bookings until {{date}}"
     },
     "submit": {
       "busy": "Booking your slot…",
       "waitlist": "Join Waitlist",
-      "confirm": "Confirm Appointment",
-      "note": "Your slot is reserved as soon as you submit. You will get a Booking ID on the next screen."
-    }
+      "confirm": "Confirm Appointment"
+    },
+    "progress": "Booking progress",
+    "selectedTime": "Selected Appointment Time",
+    "noTimeYet": "No time selected yet"
   },
   "errors": {
     "generic": "Something went wrong. Please try again, or call the clinic.",
@@ -262,7 +225,6 @@
     "fields": {
       "name": "Please enter the patient's name (2 to 60 characters), using only letters, spaces, dots, hyphens or apostrophes.",
       "phone": "Please enter a valid 10-digit Indian mobile number.",
-      "age": "Please enter the age as a whole number from 0 to 120.",
       "reason": "The reason for the visit is too long. Please shorten your notes.",
       "notes": "Your notes are too long. Please shorten them.",
       "date": "Please choose a valid date.",
@@ -271,7 +233,7 @@
     }
   },
   "confirmation": {
-    "titleConfirmed": "Your Appointment is Confirmed",
+    "titleConfirmed": "Appointment Confirmed",
     "titleWaitlisted": "You're on the Waitlist (#{{pos}})",
     "textConfirmed": "Thank you, <b>{{name}}</b>. Please arrive 10 minutes early.",
     "textWaitlisted": "Thank you, <b>{{name}}</b>. You are <b>#{{pos}}</b> on the waitlist for {{time}} on {{date}}. The clinic will contact you if this slot opens up.",
@@ -280,26 +242,21 @@
       "waitlisted": "Waitlisted #{{pos}}"
     },
     "offer": {
-      "title": "Your check-up is free",
-      "text": "Website booking offer"
+      "title": "Your check-up is free"
     },
     "summary": {
       "bookingId": "Booking ID:",
-      "patient": "Patient:",
       "clinic": "Clinic:",
       "date": "Date:",
       "time": "Time:",
       "status": "Status:"
     },
-    "arriveEarly": "Please arrive 10 minutes early.",
-    "sendWhatsApp": "Send Details to Clinic WhatsApp ({{number}})",
-    "callDirect": "Or Call Clinic Directly: {{number}}",
-    "bookFamily": "Book for another family member",
-    "newBooking": "Start a new booking",
     "whatsapp": {
       "message": "Hello, I have booked an appointment.\nBooking ID: {{bookingId}}\nName: {{name}}\nClinic: {{clinic}}\nDate: {{date}}\nTime: {{time}}\nStatus: {{status}}",
       "offerLine": "Offer: Free check-up (website booking)"
-    }
+    },
+    "sendWhatsAppShort": "Send details on WhatsApp",
+    "bookAnother": "Book another appointment"
   },
   "services": {
     "eyebrow": "Clinical Ophthalmology & Consultations",
@@ -328,7 +285,7 @@
     },
     "specialty": {
       "title": "Specialized Care & Targeted Evaluations",
-      "subtitle": "Retina, Dry Eye, Squint & Senior Care"
+      "subtitle": "Glaucoma, Squint, Misalignment & Eyelid Care"
     },
     "note": "* All surgical procedures or interventions are discussed following a complete in-person clinical examination. We prioritize clinical indications and transparent patient education.",
     "images": {
@@ -454,6 +411,28 @@
           "Binocular coordination and alignment advice"
         ]
       },
+      "glaucoma-treatment": {
+        "title": "Glaucoma Treatment & Surgery",
+        "shortDesc": "Evaluation and treatment or surgical care for glaucoma (sabalbai) to help protect eyesight.",
+        "detailedDesc": "Glaucoma (Sabalbai) is evaluated in person for raised eye pressure and optic nerve health, with appropriate medical management or surgical treatment advised clinically.",
+        "tag": "Board Service",
+        "keyBenefits": [
+          "Intraocular pressure evaluation",
+          "Medical & surgical treatment guidance",
+          "Follow-up care at both Kanpur clinics"
+        ]
+      },
+      "nasoor-treatment": {
+        "title": "Nasoor, Nakhoona & Parwal Treatment",
+        "shortDesc": "Evaluation, treatment and surgical care for nasoor (tear-duct infection), nakhoona (pterygium) and parwal (in-turned eyelashes).",
+        "detailedDesc": "Targeted treatment and surgical procedures for tear-duct blockage/infection (Nasoor), pterygium growth (Nakhoona), and eyelid/eyelash misalignment (Parwal).",
+        "tag": "Board Service",
+        "keyBenefits": [
+          "Tear-duct (Nasoor) care & surgery",
+          "Pterygium (Nakhoona) management",
+          "Eyelid/eyelash (Parwal) treatment"
+        ]
+      },
       "geriatric-eye-care": {
         "title": "Geriatric Eye Care",
         "shortDesc": "Compassionate, patient-paced eye care for elderly patients addressing age-related visual changes.",
@@ -527,17 +506,37 @@
     }
   },
   "checklist": {
-    "badge": "Interactive Pre-Visit Tool",
-    "title": "Consultation Readiness & Symptom Checklist",
-    "intro": "Select any symptoms you or your family member are experiencing. You can make a summary to bring to your consultation with {{doctor}}.",
+    "badge": "Cataract Awareness",
+    "title": "Cataract Symptom Checklist",
+    "intro": "Select any symptoms you or your family member are experiencing from our clinic cataract poster to prepare notes for {{doctor}}.",
     "symptoms": {
+      "blurred": {
+        "label": "Blurred vision",
+        "description": "Vision feels cloudy or less clear during daily tasks"
+      },
+      "night": {
+        "label": "Difficulty seeing at night",
+        "description": "Reduced or poor vision in dim light or at night"
+      },
+      "double": {
+        "label": "Double vision or shadows",
+        "description": "Seeing doubled outlines or faint shadows around objects"
+      },
+      "colours": {
+        "label": "Blurred or changed appearance of colours",
+        "description": "Colours look faded, yellowish, or less vivid than before"
+      },
+      "glare": {
+        "label": "Glare or excessive sensitivity to bright light",
+        "description": "Glare, halos, or discomfort from bright sunlight or headlights"
+      },
+      "frequent-change": {
+        "label": "Frequent changes in spectacle number",
+        "description": "Glasses power changes repeatedly within short intervals"
+      },
       "cloudy": {
         "label": "Cloudy or Hazy Vision",
         "description": "Objects look like you are looking through frosted glass or a smoky window"
-      },
-      "glare": {
-        "label": "Glare / Halos around Lights",
-        "description": "Headlights and street lamps have dazzling starbursts or halos at night"
       },
       "reading": {
         "label": "Difficulty with Small Print",
@@ -550,10 +549,6 @@
       "dryness": {
         "label": "Gritty, Burning or Watery Eyes",
         "description": "Feeling like sand is in the eye, excessive tearing, or burning sensation"
-      },
-      "frequent-change": {
-        "label": "Recent Change in Glasses Number",
-        "description": "New spectacles feel inaccurate within a short time of prescription"
       }
     },
     "selected": "Selected symptoms: {{n}}",
@@ -561,24 +556,25 @@
     "copy": "Copy Summary",
     "copied": "Copied to Clipboard!",
     "copyFailed": "Copy failed, select text manually",
-    "include": "Include in Appointment",
     "disclaimer": "This checklist is an educational preparation aid and is not a diagnosis. Full evaluation takes place in person at the clinic.",
     "notes": {
-      "copy": "Consultation symptoms summary for {{doctor}}:\n- {{list}}\n(Prepared on the {{clinic}} website)",
-      "prefill": "Patient symptoms noted for consultation: {{list}}."
-    }
+      "copy": "Consultation symptoms summary for {{doctor}}:\n- {{list}}\n(Prepared on the {{clinic}} website)"
+    },
+    "book": "Book an appointment"
   },
   "hero": {
-    "eyebrow": "Eye care in Kanpur",
-    "headline": "Eye Surgeon · Phaco (Cataract) & Refractive Specialist",
-    "chipsLabel": "Experience and facilities",
-    "chips": {
-      "formerSurgeon": "Former eye surgeon: {{hospital}}, {{place}}",
-      "hospitalPlace": "{{hospital}}, {{place}}",
-      "cghs": "CGHS & all TPA (mediclaim) accepted",
-      "phaco": "World-class phaco machine"
+    "role": "Eye Surgeon & Phaco Specialist",
+    "description": "Dedicated to providing advanced, personalized eye treatments with precision and care, ensuring clearer vision and a better life for you and your family.",
+    "call": "Call clinic",
+    "offer": {
+      "lead": "Special December Offer!",
+      "line": "Book online and pay ZERO consultation fee during the offer period.",
+      "free": "100% FREE Consultation"
     },
-    "photoAlt": "{{doctor}}, Eye Surgeon"
+    "badges": {
+      "freeCheckup": "FREE CONSULTATION · {{range}}",
+      "expertCare": "EXPERT EYE CARE"
+    }
   },
   "trust": {
     "label": "Clinic highlights",
@@ -636,12 +632,12 @@
     "whatsappMessage": "Hello, I would like to book an eye appointment with {{doctor}} at {{clinic}}, {{area}}, {{city}}.",
     "branches": {
       "yashoda": {
-        "route": "Reach Yashoda Nagar main intersection, then go towards the Shankaracharya Nagar lane near Central Bank.",
-        "landmark": "Look for Shukla Bakery on the approach road (R-26). Ask locally for {{doctor}}'s clinic."
+        "route": "Anmol Eye Clinic, near Shukla Bakery & Central Bank, Yashoda Nagar, Kanpur.",
+        "landmark": "Near Shukla Bakery & Central Bank. Timings: 11:00 AM – 2:00 PM daily."
       },
       "kidwai": {
-        "route": "Reach Kidwai Nagar Chauraha and take Chauraha Road towards Marble Market.",
-        "landmark": "Look for Kotak Mahindra Bank. The clinic is at Site No. 1, right beside it."
+        "route": "Hemlata Clinic, Side No. 1, Kidwai Nagar, Kanpur.",
+        "landmark": "Inside Hemlata Clinic, Side No. 1. Timings: 6:00 PM – 8:00 PM, Monday to Friday."
       }
     }
   },
@@ -699,5 +695,60 @@
     "bookAria": "Go to the appointment form",
     "book": "Book",
     "top": "Scroll to top of page"
+  },
+  "tabs": {
+    "label": "Quick actions",
+    "home": "Home",
+    "book": "Book",
+    "whatsapp": "WhatsApp",
+    "location": "Location",
+    "menu": "Menu",
+    "services": "Services"
+  },
+  "campaign": {
+    "dates": {
+      "strip": "From {{start}} to {{end}}",
+      "stripSameMonth": "From {{startDay}} to {{endDay}} {{month}}",
+      "card": "{{start}} – {{end}}",
+      "cardSameMonth": "{{startDay}} – {{endDay}} {{month}}",
+      "note": "{{start}} and {{end}}",
+      "noteSameMonth": "{{startDay}} and {{endDay}} {{month}}",
+      "days": "For these {{n}} days only"
+    }
+  },
+  "campaignCard": {
+    "label": "Special campaign",
+    "badge": "Special campaign",
+    "big": "Book on the website,<br/>consultation <b>completely FREE!</b>",
+    "note": "No consultation fee on bookings made through the website between {{range}}.",
+    "cataractTitle": "Cataract check-up drive",
+    "cataractLead": "Get checked if you notice any of these:",
+    "facts": {
+      "phaco": "Cataract surgery with a world-class phaco machine",
+      "cghs": "CGHS & all TPA (mediclaim) accepted"
+    },
+    "cta": "Book Your Free Consultation",
+    "later": "View website",
+    "free": {
+      "top": "100% FREE",
+      "sub": "Free consultation",
+      "only": "Applies to the consultation fee only. Surgery, medicines, investigations and other procedures are not included."
+    }
+  },
+  "pages": {
+    "gallery": {
+      "title": "Clinic Gallery",
+      "intro": "Photos of both clinics, so you can recognise them when you arrive."
+    },
+    "contact": {
+      "title": "Contact",
+      "intro": "Call or WhatsApp the clinic, or book online in a minute.",
+      "addresses": "Clinic addresses"
+    }
+  },
+  "offer": {
+    "label": "Offer",
+    "bookNow": "Book now",
+    "from": "From {{date}}"
   }
 }

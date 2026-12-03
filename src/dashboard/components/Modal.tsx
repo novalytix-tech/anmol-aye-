@@ -66,7 +66,7 @@ export const Modal: React.FC<ModalProps> = ({ title, onClose, children, footer, 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-navy/30 backdrop-blur-[2px] sm:p-4 print:hidden"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/30 backdrop-blur-[2px] sm:p-4 print:hidden"
       onMouseDown={e => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -79,15 +79,15 @@ export const Modal: React.FC<ModalProps> = ({ title, onClose, children, footer, 
         tabIndex={-1}
         className={`w-full ${width} max-h-[94vh] flex flex-col bg-white rounded-t-2xl sm:rounded-2xl shadow-elevated outline-none`}
       >
-        <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-warm-border">
-          <h2 id={titleId} className="font-display font-bold text-lg text-navy leading-tight">
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-line">
+          <h2 id={titleId} className="font-display font-bold text-lg text-ink leading-tight">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-2 -mr-2 rounded-lg text-steel hover:text-navy hover:bg-warm-card"
+            className="p-2 -mr-2 rounded-lg text-muted hover:text-ink hover:bg-page"
           >
             <X className="w-5 h-5" />
           </button>
@@ -95,7 +95,7 @@ export const Modal: React.FC<ModalProps> = ({ title, onClose, children, footer, 
         <div data-modal-body className="px-4 sm:px-5 py-4 overflow-y-auto">
           {children}
         </div>
-        {footer && <div className="px-4 sm:px-5 py-3 border-t border-warm-border bg-warm-card/60 rounded-b-2xl">{footer}</div>}
+        {footer && <div className="px-4 sm:px-5 py-3 border-t border-line bg-page/60 rounded-b-2xl">{footer}</div>}
       </div>
     </div>
   );
@@ -129,6 +129,6 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({ title, message, co
       </div>
     }
   >
-    <div className="text-sm text-charcoal">{message}</div>
+    <div className="text-sm text-body">{message}</div>
   </Modal>
 );

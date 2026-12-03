@@ -30,6 +30,9 @@ export const HTML_LANG: Record<Lang, string> = { hi: 'hi', hinglish: 'hi-Latn', 
 /** Label of each language, always written in that language */
 export const LANG_LABEL: Record<Lang, string> = { hi: 'हिंदी', hinglish: 'Hinglish', en: 'English' };
 
+/** Short label for pills and segmented switches (header pill, campaign card) */
+export const LANG_SHORT: Record<Lang, string> = { hi: 'हिंदी', hinglish: 'Hinglish', en: 'EN' };
+
 const isLang = (v: unknown): v is Lang => typeof v === 'string' && (LANGS as readonly string[]).includes(v);
 
 export const storedLang = (): Lang | null => {
@@ -40,9 +43,6 @@ export const storedLang = (): Lang | null => {
     return null;
   }
 };
-
-/** True until the visitor picks a language (used to show the switch in the offer banner) */
-export const hasChosenLang = () => storedLang() !== null;
 
 const applyHtmlLang = (lang: Lang) => {
   const root = document.documentElement;
@@ -117,18 +117,6 @@ export function useLang() {
     formatDate: (ymd: string, opts: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }) =>
       formatYmd(ymd, lang, opts),
   };
-}
-
-/**
- * For components shared with the English-only reception dashboard (e.g. DoctorBrand): useLang() on
- * the public site; English with the given defaults where i18n is not running. Whether i18n runs is
- * fixed for the whole page (see main.tsx), so the hook order never changes between renders.
- */
-export function useOptionalLang(): { lang: Lang; t: (key: string, fallback: string) => string } {
-  if (!i18n.isInitialized) return { lang: 'en', t: (_key, fallback) => fallback };
-  // eslint-disable-next-line react-hooks/rules-of-hooks -- condition is constant for the page's lifetime
-  const { lang, t } = useLang();
-  return { lang, t: key => t(key) };
 }
 
 export const formatYmd =(ymd: string, lang: Lang, opts: Intl.DateTimeFormatOptions) => {

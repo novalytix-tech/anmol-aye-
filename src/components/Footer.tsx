@@ -6,6 +6,7 @@ import { SERVICES_DATA } from '../data/clinicData';
 import { Trans } from 'react-i18next';
 import { clinicFor, useClinic, useDoctor } from '../context/BranchContext';
 import { useLang } from '../lib/i18n';
+import { BOOKING_HREF, goToBooking, hrefFor, linkTo, type PageId } from '../lib/router';
 import { useBranchSchedule } from '../lib/schedule';
 import { Phone, MapPin, Clock, ShieldCheck } from 'lucide-react';
 
@@ -19,40 +20,41 @@ export const Footer: React.FC = () => {
   const kidwai = clinicFor('kidwai', lang);
   const city = t('common.kanpur');
 
-  const mainLinks = [
-    { label: t('nav.links.home'), href: "#hero" },
-    { label: t('footer.aboutDoctor', { doctor: doctor.name }), href: "#about-doctor" },
-    { label: t('nav.links.services'), href: "#services" },
-    { label: t('nav.links.guide'), href: "#patient-guide" },
-    { label: t('nav.links.checklist'), href: "#vision-checklist" },
+  const mainLinks: { label: string; page: PageId; section?: string }[] = [
+    { label: t('nav.links.home'), page: 'home' },
+    { label: t('nav.bookAppointment'), page: 'home', section: 'appointment' },
+    { label: t('footer.aboutDoctor', { doctor: doctor.name }), page: 'about' },
+    { label: t('nav.links.services'), page: 'services' },
+    { label: t('nav.links.gallery'), page: 'gallery' },
+    { label: t('nav.links.location'), page: 'locations' },
+    { label: t('nav.links.faq'), page: 'faq' },
+    { label: t('nav.links.contact'), page: 'contact' },
   ];
   const whatsappUrl = `https://wa.me/${clinic.whatsappNumber}?text=${encodeURIComponent(
     t('nav.whatsappInquiry', { clinic: clinic.name, doctor: doctor.name })
   )}`;
 
   return (
-    <footer className="bg-surface text-ink pt-16 pb-12 border-t border-warm-border relative">
+    <footer className="bg-blue-soft text-body pt-10 sm:pt-12 pb-8 sm:pb-10 border-t-2 border-line relative">
       <div className="site-container">
-        
         {/* Main Footer Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-14 border-b border-warm-border">
-          
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-7 sm:gap-8 lg:gap-10 pb-8 sm:pb-10 border-b border-blue-rule">
           {/* Column 1: Brand & Doctor Info (4 cols) */}
           <div className="lg:col-span-4 space-y-4">
             <DoctorBrand variant="plain" />
 
-            <p className="text-xs sm:text-sm text-ink leading-relaxed pr-4">
+            <p className="text-[14.5px] text-body leading-relaxed sm:pr-4">
               <Trans
                 t={t}
                 i18nKey="footer.about"
                 values={{ doctor: doctor.name, credentials: doctor.credentials, clinic: clinic.name, area: clinic.area, city }}
-                components={{ b: <strong className="text-navy font-medium" /> }}
+                components={{ b: <strong className="text-navy font-bold" /> }}
               />
             </p>
 
-            <div className="pt-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-warm-border text-xs text-ink">
-                <ShieldCheck className="w-4 h-4 text-gold" />
+            <div className="pt-1">
+              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-line text-[13px] font-semibold text-label">
+                <ShieldCheck className="w-4 h-4 text-blue shrink-0" />
                 <span>{t('footer.badge')}</span>
               </div>
             </div>
@@ -60,13 +62,13 @@ export const Footer: React.FC = () => {
 
           {/* Column 2: Navigation Links (2 cols) */}
           <div className="lg:col-span-2">
-            <h4 className="font-display font-bold text-xs uppercase tracking-wider text-teal mb-4">
+            <h4 className="font-display font-bold text-[13.5px] uppercase tracking-wider text-heading mb-4">
               {t('footer.navigation')}
             </h4>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-ink">
+            <ul className="space-y-2.5 text-[14.5px] text-body font-medium">
               {mainLinks.map(link => (
-                <li key={link.href}>
-                  <a href={link.href} className="hover:text-teal transition-colors">
+                <li key={link.page + (link.section ?? '')}>
+                  <a href={hrefFor(link.page, link.section)} onClick={linkTo(link.page, link.section)} className="hover:text-blue transition-colors">
                     {link.label}
                   </a>
                 </li>
@@ -76,19 +78,19 @@ export const Footer: React.FC = () => {
 
           {/* Column 3: Eye Care Services (3 cols) */}
           <div className="lg:col-span-3">
-            <h4 className="font-display font-bold text-xs uppercase tracking-wider text-teal mb-4">
+            <h4 className="font-display font-bold text-[13.5px] uppercase tracking-wider text-heading mb-4">
               {t('footer.servicesTitle')}
             </h4>
-            <ul className="space-y-2 text-xs text-ink">
+            <ul className="space-y-2.5 text-[14px] text-body font-medium">
               {SERVICES_DATA.slice(0, 6).map(service => (
                 <li key={service.id}>
-                  <a href="#services" className="hover:text-teal transition-colors">
+                  <a href={hrefFor('services')} onClick={linkTo('services')} className="hover:text-blue transition-colors">
                     {t(`services.items.${service.id}.title`)}
                   </a>
                 </li>
               ))}
               <li>
-                <a href="#services" className="text-teal hover:underline font-medium">
+                <a href={hrefFor('services')} onClick={linkTo('services')} className="text-blue hover:underline font-bold">
                   {t('footer.viewAllServices', { count: SERVICES_DATA.length })}
                 </a>
               </li>
@@ -96,36 +98,39 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Column 4: Contact & Location (3 cols) */}
-          <div className="lg:col-span-3 space-y-3.5 text-xs text-ink">
-            <h4 className="font-display font-bold text-xs uppercase tracking-wider text-teal mb-4">
+          <div className="lg:col-span-3 space-y-3.5 text-[14px] text-body">
+            <h4 className="font-display font-bold text-[13.5px] uppercase tracking-wider text-heading mb-4">
               {t('footer.addressHours')}
             </h4>
 
             <div className="flex items-start gap-2.5">
-              <MapPin className="w-4 h-4 text-teal shrink-0 mt-0.5" />
+              <MapPin className="w-4 h-4 text-blue shrink-0 mt-1" />
               <address className="not-italic leading-relaxed">
-                {/* address.full names each part once (some streets already include the landmark) */}
                 {t('footer.address', { address: clinic.address.full })}
               </address>
             </div>
 
-            <div className="flex items-start gap-2.5">
-              <Phone className="w-4 h-4 text-teal shrink-0 mt-0.5" />
+            <div className="flex items-center gap-2.5">
+              <span className="icon-phone-badge w-6 h-6 shrink-0">
+                <Phone className="w-3.5 h-3.5 text-white" aria-hidden="true" />
+              </span>
               <div>
-                <a href={`tel:${clinic.phones[0].raw}`} className="hover:text-teal block">
+                <a href={`tel:${clinic.phones[0].raw}`} className="font-semibold text-navy hover:text-blue block">
                   {clinic.phones[0].number}
                 </a>
               </div>
             </div>
 
-            <div className="flex items-start gap-2.5">
-              <WhatsAppIcon variant="brand" className="w-4 h-4 shrink-0 mt-0.5" />
+            <div className="flex items-center gap-2.5">
+              <span className="icon-wa-badge w-6 h-6 shrink-0">
+                <WhatsAppIcon variant="current" className="w-3.5 h-3.5 text-white" />
+              </span>
               <div>
-                <a 
+                <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-emerald-700 text-ink transition-colors block"
+                  className="font-semibold text-navy hover:text-blue transition-colors block"
                 >
                   {t('footer.whatsapp', { number: clinic.phones[0].number })}
                 </a>
@@ -133,28 +138,26 @@ export const Footer: React.FC = () => {
             </div>
 
             <div className="flex items-start gap-2.5">
-              <Clock className="w-4 h-4 text-gold shrink-0 mt-0.5" />
+              <Clock className="w-4 h-4 text-blue shrink-0 mt-1" />
               <div>
-                <span className="text-navy font-medium block">{schedule.days}: {schedule.hours}</span>
-                {schedule.closedText && <span className="text-xs text-steel block mt-0.5">{schedule.closedText}</span>}
-                <span className="text-xs text-steel block mt-0.5">
+                <span className="text-navy font-bold block">{schedule.days}: {schedule.hours}</span>
+                {schedule.closedText && <span className="text-[13.5px] text-body block mt-0.5">{schedule.closedText}</span>}
+                <span className="text-[13px] text-muted block mt-0.5">
                   {t('footer.verify')}
                 </span>
               </div>
             </div>
           </div>
-
         </div>
 
         {/* Bottom Sub-footer */}
-        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-steel">
+        <div className="pt-7 flex flex-col md:flex-row items-center justify-between gap-4 text-[13.5px] text-body">
           <div>
             <p>{t('footer.copyright', { year: currentYear, doctor: doctor.name })}</p>
           </div>
 
-          {/* Clinic Tagline */}
           <div className="text-center md:text-right">
-            <p className="text-xs text-ink">
+            <p className="text-[13.5px] text-label font-medium">
               {t('footer.tagline', {
                 doctor: doctor.name,
                 credentials: doctor.credentials,
@@ -166,17 +169,17 @@ export const Footer: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-4 text-xs">
-            <a 
-              href="#appointment" 
-              className="text-teal hover:underline"
+          <div className="flex items-center gap-4 text-[13.5px]">
+            <a
+              href={BOOKING_HREF}
+              onClick={goToBooking}
+              className="btn-book-glow inline-flex items-center px-4 py-1.5 rounded-full bg-[#0866E9] hover:bg-[#0758C7] text-white text-[13px] font-semibold"
             >
               {t('nav.requestAppointment')}
             </a>
             <StaffLoginLink variant="footer" />
           </div>
         </div>
-
       </div>
     </footer>
   );

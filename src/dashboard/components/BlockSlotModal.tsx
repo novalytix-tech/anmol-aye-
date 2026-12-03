@@ -50,7 +50,7 @@ export const BlockSlotModal: React.FC<BlockSlotModalProps> = ({ defaultLocationI
         setErrors(NO_ERRORS);
       }}
       className={`flex-1 px-3 py-2 rounded-lg border text-sm font-semibold ${
-        wholeDay === value ? 'bg-teal border-teal text-white' : 'bg-white border-steel-border text-navy hover:border-teal'
+        wholeDay === value ? 'bg-blue border-blue text-white' : 'bg-white border-line text-ink hover:border-blue'
       }`}
     >
       {label}
@@ -134,7 +134,7 @@ export const BlockSlotModal: React.FC<BlockSlotModalProps> = ({ defaultLocationI
             <input id="bl-reason" maxLength={100} value={reason} onChange={e => setReason(e.target.value)} aria-describedby={d} aria-invalid={inv} className={inputClass(errors.fields.reason)} />
           )}
         </Field>
-        <p className="text-xs text-steel">Patients already booked are not cancelled. You will see them next, to contact or move them.</p>
+        <p className="text-xs text-muted">Patients already booked are not cancelled. You will see them next, to contact or move them.</p>
         {errors.general && <ErrorBox>{errors.general}</ErrorBox>}
       </form>
     </Modal>

@@ -3,31 +3,31 @@
 @tailwind utilities;
 
 :root {
-  /* Light theme: white + light blue tints, slate text, Cornflower Blue actions. Always light. */
+  /* Blue-and-white clinic theme. Always light for reliable clinical readability. */
   color-scheme: light;
-  --color-navy: #1E293B;
-  --color-teal: #2F6BF0;
-  --color-teal-brand: #548CFF;
-  --color-teal-hover: #1E4FBF;
-  --color-ivory: #FFFFFF;
-  --color-gold: #548CFF;
-  --color-charcoal: #334155;
-  --color-steel: #64748B;
-  --color-surface: #F1F5FD;
-  --color-ink: #475569;
+  --color-blue: #0866E9;
+  --color-blue-2: #0758C7;
+  --color-yellow: #FFD23F;
+  --color-page: #F5F9FF;
+  --color-card: #FFFFFF;
+  --color-line: #D7E4F5;
+  --color-ink: #102B60;
+  --color-body: #26364D;
+  /* Height of the mobile tab bar (BottomTabBar), so content and toasts stay above it */
+  --tabbar-h: calc(76px + env(safe-area-inset-bottom, 0px));
 }
 
 /* Custom Base Tweaks */
 html {
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   text-rendering: optimizeLegibility;
   -webkit-text-size-adjust: 100%; /* stop iOS from auto-inflating text on orientation change */
 }
 
 body {
-  color: var(--color-ink);
-  background-color: var(--color-ivory);
-  line-height: 1.6;
+  color: var(--color-body);
+  background-color: var(--color-page);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.65;
   overflow-x: hidden;
 }
 
@@ -47,13 +47,11 @@ img, svg, video, canvas { max-width: 100%; }
 a, p, h1, h2, h3, h4, li, span { overflow-wrap: break-word; }
 
 /* ---------------------------------------------------------------
-   Liquid Glass System
-   Frosted, refractive panels over a soft cornflower "ambient light"
-   backdrop. Panels stay mostly opaque so body text keeps high contrast.
-   Defined in the components layer so Tailwind utilities can override.
+   Panels ("glass" class names kept so every section keeps its layout)
+   White card panels with clearly visible blue-tinted borders and restrained shadows.
 ---------------------------------------------------------------- */
 
-/* Ambient backdrop: gives the glass something to blur and refract */
+/* Subtle blue radial backdrop */
 body::before {
   content: "";
   position: fixed;
@@ -61,33 +59,26 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(38vmax 38vmax at 12% 8%, rgba(84, 140, 255, 0.12), transparent 70%),
-    radial-gradient(34vmax 34vmax at 92% 22%, rgba(127, 168, 255, 0.10), transparent 70%),
-    radial-gradient(40vmax 40vmax at 70% 95%, rgba(84, 140, 255, 0.08), transparent 70%),
-    radial-gradient(30vmax 30vmax at 5% 75%, rgba(170, 196, 255, 0.12), transparent 70%),
-    linear-gradient(180deg, #FFFFFF 0%, #F8FAFF 100%);
+    radial-gradient(38vmax 38vmax at 12% 8%, rgba(57, 133, 245, 0.06), transparent 70%),
+    radial-gradient(34vmax 34vmax at 92% 22%, rgba(8, 102, 233, 0.05), transparent 70%),
+    radial-gradient(40vmax 40vmax at 70% 95%, rgba(8, 102, 233, 0.04), transparent 70%),
+    var(--color-page);
 }
 
 @layer components {
-  /* Light liquid glass - cards, panels */
   .glass-panel,
   .glass-strong,
   .glass-nav {
     position: relative;
     isolation: isolate;
-    background:
-      linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.66) 55%, rgba(255, 255, 255, 0.78) 100%);
-    -webkit-backdrop-filter: blur(22px) saturate(180%);
-    backdrop-filter: blur(22px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.9);
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.95),
-      inset 0 -1px 0 rgba(84, 140, 255, 0.10),
-      0 10px 30px -8px rgba(30, 79, 191, 0.18),
-      0 2px 6px rgba(30, 41, 59, 0.04);
+      0 8px 24px -10px rgba(16, 43, 96, 0.10),
+      0 2px 6px rgba(16, 43, 96, 0.04);
   }
 
-  /* Specular rim: bright top-left edge fading out, like light caught on curved glass */
+  /* Subtle top-left rim accent */
   .glass-panel::before,
   .glass-strong::before {
     content: "";
@@ -95,7 +86,7 @@ body::before {
     inset: 0;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(140deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 38%, rgba(84, 140, 255, 0.22) 100%);
+    background: linear-gradient(140deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 45%, rgba(8, 102, 233, 0.12) 100%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
@@ -103,49 +94,40 @@ body::before {
     z-index: 1;
   }
 
-  /* Higher opacity for dense content like forms */
+  /* Dense content like forms */
   .glass-strong {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(245, 248, 255, 0.95));
+    background: var(--color-card);
   }
 
   .glass-nav {
-    background: rgba(255, 255, 255, 0.84);
+    background: rgba(255, 255, 255, 0.98);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     border-width: 0 0 1px 0;
-    border-color: rgba(255, 255, 255, 0.85);
-    box-shadow: inset 0 -1px 0 rgba(84, 140, 255, 0.12), 0 8px 24px -12px rgba(30, 79, 191, 0.2);
+    border-color: var(--color-line);
+    box-shadow: 0 2px 10px rgba(16, 43, 96, 0.04);
   }
 
-  /* Formerly the dark glass: now a light, lightly tinted panel (the site has no dark sections) */
+  /* Quiet white card */
   .glass-dark {
     position: relative;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 253, 0.92) 100%);
-    -webkit-backdrop-filter: blur(16px) saturate(150%);
-    backdrop-filter: blur(16px) saturate(150%);
-    border: 1px solid #E3E9F3;
-    box-shadow: 0 8px 24px rgba(30, 41, 59, 0.06);
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    box-shadow: 0 6px 18px rgba(16, 43, 96, 0.06);
   }
 
-  /* Cornflower tinted glass */
-  .glass-teal {
-    background: linear-gradient(135deg, rgba(84, 140, 255, 0.92), rgba(47, 107, 240, 0.88));
-    -webkit-backdrop-filter: blur(16px) saturate(170%);
-    backdrop-filter: blur(16px) saturate(170%);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    box-shadow: 0 20px 40px rgba(30, 79, 191, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  }
-
-  /* Liquid sheen on solid primary buttons */
+  /* Soft sheen on solid blue buttons */
   .liquid-btn {
     position: relative;
     overflow: hidden;
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 55%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 20px -6px rgba(47, 107, 240, 0.55);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 55%);
+    box-shadow: 0 6px 16px rgba(8, 102, 233, 0.20);
   }
 }
 
 @supports not ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
-  .glass-panel, .glass-strong, .glass-nav { background: #FFFFFF; }
-  .glass-dark { background: #FFFFFF; }
+  .glass-panel, .glass-strong { background: var(--color-card); }
+  .glass-nav { background: var(--color-card); }
 }
 
 /* ---------------------------------------------------------------
@@ -155,7 +137,7 @@ body::before {
    prefers-reduced-motion rule below switches all of it off.
 ---------------------------------------------------------------- */
 
-/* Ambient light slowly drifts behind the glass (desktop only - keeps phones smooth) */
+/* Ambient light slowly drifts behind the panels (desktop only - keeps phones smooth) */
 @keyframes ambientDrift {
   0%   { translate: 0 0;        scale: 1; }
   50%  { translate: 3vmax -2vmax; scale: 1.06; }
@@ -168,12 +150,12 @@ body::before {
 /* Scroll reveal - classes are added by useScrollReveal, so content stays visible without JS */
 .reveal {
   opacity: 0;
-  translate: 0 28px;
-  scale: 0.985;
+  translate: 0 22px;
+  scale: 0.99;
   transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    translate 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    scale 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.55s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.3s ease;
   transition-delay: var(--reveal-delay, 0ms);
 }
@@ -183,22 +165,20 @@ body::before {
   scale: 1;
 }
 
-/* Glass cards lift towards the light on hover */
+/* Cards lift gently on hover (desktop pointers only) */
 @media (hover: hover) {
   main section .glass-panel,
   main section .glass-dark {
-    transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, opacity 0.7s ease;
+    transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, opacity 0.55s ease;
   }
   main section .glass-panel.is-visible:hover,
   main section .glass-dark.is-visible:hover {
-    translate: 0 -4px;
+    translate: 0 -3px;
   }
   main section .glass-panel:hover {
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 1),
-      inset 0 -1px 0 rgba(84, 140, 255, 0.16),
-      0 22px 44px -12px rgba(30, 79, 191, 0.28),
-      0 4px 10px rgba(30, 41, 59, 0.05);
+      0 18px 36px -14px rgba(16, 43, 96, 0.16),
+      0 4px 10px rgba(16, 43, 96, 0.05);
   }
 }
 
@@ -218,8 +198,8 @@ body::before {
 
 /* Soft breathing glow for "live" status dots */
 @keyframes softPing {
-  0%   { box-shadow: 0 0 0 0 rgba(84, 140, 255, 0.55); }
-  100% { box-shadow: 0 0 0 10px rgba(84, 140, 255, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(8, 102, 233, 0.45); }
+  100% { box-shadow: 0 0 0 10px rgba(8, 102, 233, 0); }
 }
 .animate-pulse-subtle { animation: softPing 2s ease-out infinite; }
 
@@ -228,7 +208,7 @@ body::before {
   width: 100%;
   margin-inline: auto;
   padding-inline: 1rem;
-  max-width: 80rem; /* 1280px - default (phones/tablets unchanged) */
+  max-width: 80rem; /* 1280px - default (phones/tablets) */
 }
 @media (min-width: 640px)  { .site-container { padding-inline: 1.5rem; } }
 @media (min-width: 1024px) { .site-container { padding-inline: 2rem; } }
@@ -247,14 +227,9 @@ body::before {
   text-wrap: pretty;
 }
 
-/* Subtle gold highlight borders */
-.border-gold-subtle {
-  border-color: rgba(84, 140, 255, 0.28);
-}
-
 /* Smooth Focus Outlines */
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-  outline: 2px solid #2F6BF0;
+  outline: 2px solid var(--color-blue);
   outline-offset: 2px;
 }
 
@@ -267,7 +242,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     scroll-behavior: auto !important;
   }
 }
-
 
 /* Branch photos fade in when the clinic toggle changes */
 @keyframes photoFade {
@@ -293,20 +267,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 /* -----------------------------------------------------------------
-   Hindi (Devanagari). Inter and Manrope have no Devanagari glyphs, so the browser uses
-   Noto Sans Devanagari (400/600/700) for every Hindi character automatically. Devanagari has
+   Hindi (Devanagari). Hind has Devanagari and Latin, so no font switch is needed. Devanagari has
    tall vowel signs above (ि ी ें) and below (ु ू ृ) the line, so tight line heights clip them in
    boxes with overflow hidden (truncate, line-clamp, pills). html.lang-hi is set by src/lib/i18n.ts
    (and early by index.html); [lang="hi"] covers Hindi text inside another language.
    ----------------------------------------------------------------- */
-html.lang-hi body {
-  /* Devanagari first, so Hindi words and the Latin numbers/initials in them share one design */
-  font-family: 'Noto Sans Devanagari', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-}
-html.lang-hi .font-display,
-html.lang-hi .font-sans {
-  font-family: 'Noto Sans Devanagari', 'Manrope', 'Inter', sans-serif;
-}
 html.lang-hi .leading-none,
 [lang="hi"].leading-none {
   line-height: 1.3;
@@ -338,4 +303,392 @@ html.lang-hi .tracking-tighter,
 html.lang-hi .tracking-wide,
 html.lang-hi .tracking-wider {
   letter-spacing: 0;
+}
+
+/* -----------------------------------------------------------------
+   Mobile tab bar (BottomTabBar, below lg): the page ends above it
+   ----------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .pb-tabbar { padding-bottom: var(--tabbar-h); }
+}
+
+/* -----------------------------------------------------------------
+   Hero background images (Hero.tsx; preloaded in index.html). Each image is set only inside its own
+   media query, so a phone never downloads the desktop file and a desktop never the mobile one.
+   #F5F9FF (bg-page on the section) shows until the image arrives.
+   ----------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .hero-bg-mobile { background-image: url('/hero/hero-bg-mobile.webp'); }
+}
+@media (min-width: 1024px) {
+  .hero-bg-desktop {
+    background-image: url('/hero/hero-bg-desktop.webp');
+    background-size: cover;
+    background-position: right center;
+    background-repeat: no-repeat;
+  }
+}
+
+/* -----------------------------------------------------------------
+   Hero call-to-action motion (CSS only). Only the hero's WhatsApp and Call circles and the desktop
+   floating Call button carry these classes; every other WhatsApp / call icon stays still.
+   - No motion at all for visitors who ask for reduced motion (rules exist only for no-preference).
+   - Off once the hero has scrolled away above: Hero.tsx sets html.hero-passed.
+   ----------------------------------------------------------------- */
+@keyframes waGlow {
+  /* a 2 s green ring pulse, then a 4 s pause (6 s cycle) */
+  0%      { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55); }
+  33.33%  { box-shadow: 0 0 0 16px rgba(37, 211, 102, 0); }
+  100%    { box-shadow: 0 0 0 16px rgba(37, 211, 102, 0); }
+}
+@keyframes callShake {
+  /* a 0.6 s ring-shake (about ±12°) every 6 s */
+  0%    { rotate: 0deg; }
+  1.5%  { rotate: -12deg; }
+  3%    { rotate: 12deg; }
+  4.5%  { rotate: -12deg; }
+  6%    { rotate: 12deg; }
+  7.5%  { rotate: -8deg; }
+  9%    { rotate: 6deg; }
+  10%   { rotate: 0deg; }
+  100%  { rotate: 0deg; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.hero-passed) .anim-wa-glow {
+    animation: waGlow 6s ease-out infinite;
+  }
+  html:not(.hero-passed) .anim-call-shake {
+    transform-origin: 50% 50%;
+    animation: callShake 6s ease-in-out infinite;
+  }
+}
+
+/* -----------------------------------------------------------------
+   Visual enhancements: campaign golden highlight, blue CTA glow,
+   WhatsApp green badges, and warm brown phone call badges.
+   ----------------------------------------------------------------- */
+.offer-highlight-banner {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #FFFDF4 0%, #FFF7E0 52%, #FFEFBD 100%);
+  border: 1.5px solid #F2CE63;
+  box-shadow:
+    0 10px 26px rgba(16, 43, 96, 0.08),
+    0 0 22px rgba(245, 180, 0, 0.22);
+}
+
+@keyframes offerOuterBreath {
+  0%, 100% {
+    box-shadow:
+      0 10px 24px rgba(16, 43, 96, 0.07),
+      0 0 18px rgba(245, 180, 0, 0.18);
+  }
+  50% {
+    box-shadow:
+      0 12px 30px rgba(16, 43, 96, 0.10),
+      0 0 28px rgba(255, 200, 40, 0.34);
+  }
+}
+
+.free-offer-pill {
+  position: relative;
+  overflow: hidden;
+}
+
+.free-offer-pill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-150%) skewX(-18deg);
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes offerShine {
+  0%, 56% {
+    transform: translateX(-150%) skewX(-18deg);
+  }
+  82%, 100% {
+    transform: translateX(270%) skewX(-18deg);
+  }
+}
+
+@keyframes freeBadgeGlow {
+  0%, 100% {
+    box-shadow:
+      0 4px 14px rgba(245, 180, 0, 0.30),
+      0 0 12px rgba(255, 210, 63, 0.42);
+  }
+  50% {
+    box-shadow:
+      0 6px 20px rgba(245, 180, 0, 0.46),
+      0 0 22px rgba(255, 210, 63, 0.68);
+  }
+}
+
+@keyframes sparkleTwinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.75) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(22deg);
+  }
+}
+
+@keyframes bannerConfettiFall {
+  0% {
+    transform: translate3d(0, -14px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: var(--bc-opacity, 0.72);
+  }
+  85% {
+    opacity: var(--bc-opacity, 0.72);
+  }
+  100% {
+    transform: translate3d(var(--bc-drift, 12px), 170px, 0) rotate(var(--bc-rot, 180deg));
+    opacity: 0;
+  }
+}
+
+.offer-banner-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.banner-confetti-piece {
+  position: absolute;
+  top: -10px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.offer-sparkle {
+  position: absolute;
+  pointer-events: none;
+  color: #F5B400;
+  filter: drop-shadow(0 0 4px rgba(255, 210, 63, 0.75));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .offer-highlight-banner {
+    animation: offerOuterBreath 5s ease-in-out infinite;
+  }
+  .free-offer-pill {
+    animation: freeBadgeGlow 3.8s ease-in-out infinite;
+  }
+  .free-offer-pill::after {
+    animation: offerShine 4.8s ease-in-out infinite;
+  }
+  .offer-sparkle {
+    animation: sparkleTwinkle 2.8s ease-in-out var(--s-delay, 0s) infinite;
+  }
+  .banner-confetti-piece {
+    animation: bannerConfettiFall var(--bc-dur, 6.5s) linear var(--bc-delay, 0s) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-confetti-piece,
+  .offer-sparkle {
+    display: none;
+  }
+}
+
+.btn-book-glow {
+  background-color: #0866E9;
+  color: #FFFFFF;
+  transform-origin: center center;
+  will-change: transform, box-shadow;
+  box-shadow: 0 6px 20px rgba(8, 102, 233, 0.34), 0 0 12px rgba(8, 102, 233, 0.20);
+  transition: background-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+}
+
+.btn-book-glow:hover {
+  background-color: #0758C7;
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 10px 28px rgba(8, 102, 233, 0.48), 0 0 22px rgba(8, 102, 233, 0.36);
+}
+
+.btn-book-glow:active {
+  transform: translateY(0) scale(0.99);
+}
+
+@keyframes bookAttention {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      0 6px 18px rgba(8, 102, 233, 0.32),
+      0 0 0 0 rgba(8, 102, 233, 0.34);
+  }
+  50% {
+    transform: scale(1.048);
+    box-shadow:
+      0 10px 26px rgba(8, 102, 233, 0.46),
+      0 0 18px 4px rgba(8, 102, 233, 0.24);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-book-glow {
+    animation: bookAttention 2.3s ease-in-out infinite;
+  }
+  .btn-book-glow:hover {
+    animation: none;
+  }
+}
+
+.icon-wa-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: #25D366;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.34);
+  transition: background-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+}
+
+.icon-wa-badge:hover,
+a:hover .icon-wa-badge,
+button:hover .icon-wa-badge {
+  background-color: #1DB954;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(37, 211, 102, 0.44);
+}
+
+.icon-phone-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: #8B5E3C;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(139, 94, 60, 0.30);
+  transition: background-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+}
+
+.icon-phone-badge:hover,
+a:hover .icon-phone-badge,
+button:hover .icon-phone-badge {
+  background-color: #744D30;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(139, 94, 60, 0.40);
+}
+
+/* -----------------------------------------------------------------
+   Campaign modal: subtle festive confetti sprinkle & gentle gift float
+   ----------------------------------------------------------------- */
+.campaign-gift-float {
+  box-shadow:
+    0 10px 24px rgba(16, 43, 96, 0.22),
+    0 0 20px rgba(255, 210, 63, 0.38);
+}
+
+@keyframes giftFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translate3d(0, -16px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--c-opacity, 0.75);
+  }
+  85% {
+    opacity: var(--c-opacity, 0.75);
+  }
+  100% {
+    transform: translate3d(var(--c-drift, 14px), 390px, 0) rotate(var(--c-rot, 200deg));
+    opacity: 0;
+  }
+}
+
+.campaign-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -12px;
+  border-radius: 2px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .campaign-gift-float {
+    animation: giftFloat 4.2s ease-in-out infinite;
+  }
+  .confetti-piece {
+    animation: confettiFall var(--c-dur, 7s) linear var(--c-delay, 0s) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-piece {
+    display: none;
+  }
+}
+
+/* -----------------------------------------------------------------
+   Booking success: one short, quiet confetti burst (AppointmentSection). Runs once (~1.5 s), never loops;
+   hidden entirely when the visitor prefers reduced motion.
+   ----------------------------------------------------------------- */
+.booking-confetti span {
+  opacity: 0;
+  animation: booking-confetti 1.5s ease-out forwards;
+}
+@keyframes booking-confetti {
+  0% { opacity: 0; transform: translate(0, -12px) rotate(0deg); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift, 0px), 150px) rotate(var(--rot, 180deg)); }
+}
+/* Booking success: small pops on the card's left and right edges, moving outward (AppointmentSection) */
+.booking-side-confetti span {
+  opacity: 0;
+  animation: booking-side-pop 1.3s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes booking-side-pop {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0deg); }
+  18% { opacity: 1; transform: translate(calc(var(--dx) * 0.45), calc(var(--dy) * 0.45)) scale(1.1) rotate(calc(var(--rot) * 0.3)); }
+  70% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 14px)) scale(0.9) rotate(var(--rot)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .booking-confetti,
+  .booking-side-confetti { display: none; }
+}
+
+/* Booking form: the selected-time box fades its new time in (AppointmentSection) */
+@keyframes selectedTimeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .selected-time-in { animation: selectedTimeIn 0.28s ease-out; }
 }

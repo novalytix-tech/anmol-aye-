@@ -6,85 +6,60 @@ export default {
   ],
   theme: {
     extend: {
+      // Blue-and-white clinic palette with high-contrast text hierarchy.
+      // Red only for errors/destructive actions (Tailwind red-*); green only for WhatsApp.
       colors: {
-        // Light theme: white + very light blue tints, slate text, Cornflower Blue for actions.
-        // navy = headings (soft dark slate); no section uses it as a background any more.
-        navy: {
-          DEFAULT: '#1E293B',
-          dark: '#0F172A',
-          light: '#334155',
-          surface: '#F1F5FD',
+        // Primary & accent blues
+        blue: {
+          DEFAULT: '#0866E9', // Primary interactive blue, links, active states
+          2: '#0758C7',       // Hover / darker primary blue & important highlights
+          secondary: '#3985F5', // Secondary accent blue
+          soft: '#EAF3FF',    // Light blue surface fills (chips, notes, footer)
+          line: '#C5DAF7',    // Accent borders
+          rule: '#B5CEF2',    // Dividers inside light-blue panels
         },
-        // Primary accent -> Cornflower Blue family
-        // DEFAULT is a deepened cornflower so white-on-blue and blue-on-white text pass WCAG AA (4.7:1);
-        // `brand` is the pure palette swatch, used for glows and decorative fills.
-        teal: {
-          DEFAULT: '#2F6BF0',
-          brand: '#548CFF',
-          hover: '#1E4FBF',
-          dark: '#1A3F99',
-          light: '#7FA8FF',
-          subtle: '#EAF1FF',
-          surface: '#3A74F2',
+        navy: '#102B60',      // Main headings & deep navy contrast
+        heading: '#174A91',   // Section headings
+        highlight: '#0758C7', // Important highlights
+        label: '#263B5B',     // Form labels & strong metadata
+        // Highlight accent (yellow badge/rule only; never white text on it)
+        yellow: {
+          DEFAULT: '#FFD23F',
+          dark: '#F5B400',
+          bg: '#FFF9E5',
         },
-        // Backgrounds / cards -> Paper White + cool neutrals
-        warm: {
-          ivory: '#FFFFFF',
-          card: '#F8FAFF',
-          border: '#E3E9F3',
-          subtle: '#F1F5FD',
-        },
-        // Body text: slate (#475569 is 7.6:1 on white)
-        charcoal: {
-          DEFAULT: '#334155',
-          muted: '#475569',
-        },
-        // Secondary text: #64748B is 4.8:1 on white (AA); light is for icons/decoration only
-        steel: {
-          DEFAULT: '#64748B',
-          light: '#94A3B8',
-          subtle: '#EEF2F8',
-          border: '#D8E0EC',
-        },
-        // Secondary accent -> kept within the blue palette
-        gold: {
-          DEFAULT: '#2F6BF0',
-          hover: '#1E4FBF',
-          light: '#7FA8FF',
-          subtle: '#EAF1FF',
-          border: '#C9DCFF',
-        },
-        surface: {
-          DEFAULT: '#F1F5FD',
-          light: '#F8FAFF',
-          dark: '#E6ECF8',
-        },
-        ink: {
-          DEFAULT: '#475569',
-          muted: '#64748B',
-        }
+        whatsapp: '#25D366',
+        page: '#F5F9FF',      // Page / alternating section background
+        card: '#FFFFFF',      // Card background
+        line: '#D7E4F5',      // Standard borders and dividers
+        ink: '#172B4D',       // Primary text
+        body: '#26364D',      // Body copy (dark slate)
+        muted: '#52647D',     // Secondary text (AA+ contrast on white & #F5F9FF)
       },
-      // Slightly larger small sizes for easier reading
+      // Comfortable base & small font sizes
       fontSize: {
-        xs: ['0.8125rem', { lineHeight: '1.25rem' }],
-        sm: ['0.9375rem', { lineHeight: '1.5rem' }],
-        base: ['1.0625rem', { lineHeight: '1.75rem' }],
+        xs: ['0.8125rem', { lineHeight: '1.35rem' }],   // 13px
+        sm: ['0.9375rem', { lineHeight: '1.5rem' }],    // 15px
+        base: ['1.0625rem', { lineHeight: '1.75rem' }], // 17px
       },
       fontFamily: {
-        // Noto Sans Devanagari renders the Hindi campaign text (Inter/Manrope have no Devanagari glyphs)
-        sans: ['Inter', 'Noto Sans Devanagari', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        display: ['Manrope', 'Inter', 'Noto Sans Devanagari', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        // Hind covers Devanagari and Latin, so Hindi and English text share one typeface
+        sans: ['Hind', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        display: ['Hind', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        // The English name heading ("Dr. Deepa Tewari") only
+        serif: ['"DM Serif Display"', 'Georgia', 'serif'],
       },
       boxShadow: {
-        // Softer, lighter shadows tinted with slate-blue
-        'glass': '0 8px 24px rgba(30, 41, 59, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.65)',
-        'glass-hover': '0 14px 32px rgba(30, 41, 59, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
-        'glass-dark': '0 8px 24px rgba(30, 41, 59, 0.06)',
-        'subtle': '0 1px 4px rgba(30, 41, 59, 0.05)',
-        'card': '0 6px 18px rgba(30, 41, 59, 0.06)',
-        'elevated': '0 12px 28px rgba(30, 41, 59, 0.10)',
-        'gold-glow': '0 0 20px rgba(84, 140, 255, 0.28)',
-        'liquid': '0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 -1px 0 rgba(84, 140, 255, 0.08) inset, 0 10px 30px -8px rgba(30, 79, 191, 0.18), 0 2px 6px rgba(5, 5, 5, 0.04)',
+        'glass': '0 8px 24px rgba(16, 43, 96, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85)',
+        'glass-hover': '0 14px 32px rgba(16, 43, 96, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
+        'glass-dark': '0 8px 24px rgba(16, 43, 96, 0.07)',
+        'subtle': '0 2px 8px rgba(16, 43, 96, 0.05)',
+        'card': '0 6px 18px rgba(16, 43, 96, 0.07)',
+        'elevated': '0 12px 28px rgba(16, 43, 96, 0.12)',
+        'liquid': '0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 8px 24px -8px rgba(8, 102, 233, 0.16), 0 2px 6px rgba(16, 43, 96, 0.05)',
+        'btn': '0 6px 16px rgba(8, 102, 233, 0.22)',
+        'offer': '0 10px 28px rgba(8, 102, 233, 0.10)',
+        'dialog': '0 24px 60px rgba(16, 43, 96, 0.28)',
       },
       borderRadius: {
         'xl': '16px',
@@ -109,4 +84,3 @@ export default {
   },
   plugins: [],
 }
-

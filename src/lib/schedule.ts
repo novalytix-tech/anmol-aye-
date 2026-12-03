@@ -46,10 +46,10 @@ const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 /** Translator: i18next's t() (the strings live in src/locales, section "schedule") */
 type T = TFunction;
 
-/** Defaults matching the Settings tab created by setup() */
+/** Verified consultation schedules: Yashoda Nagar daily 11 AM–2 PM; Kidwai Nagar Mon–Fri 6 PM–8 PM */
 const FALLBACK: Record<BranchId, { start: string; end: string; startLabel: string; endLabel: string; closed: string[] }> = {
-  yashoda: { start: '11:00', end: '14:00', startLabel: '11:00 AM', endLabel: '2:00 PM', closed: ['Sunday'] },
-  kidwai: { start: '18:00', end: '20:00', startLabel: '6:00 PM', endLabel: '8:00 PM', closed: ['Sunday'] },
+  yashoda: { start: '11:00', end: '14:00', startLabel: '11:00 AM', endLabel: '2:00 PM', closed: [] },
+  kidwai: { start: '18:00', end: '20:00', startLabel: '6:00 PM', endLabel: '8:00 PM', closed: ['Saturday', 'Sunday'] },
 };
 
 /**

@@ -5,28 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
     <!-- Primary Meta Tags -->
-    <title>Dr. Deepa Tewari | Eye Surgeon, Phaco (Cataract) &amp; Refractive Specialist | Kanpur</title>
-    <meta name="title" content="Dr. Deepa Tewari | Eye Surgeon | Kanpur" />
-    <meta name="description" content="Dr. Deepa Tewari (MBBS, DNB), Eye Surgeon in Kanpur: phaco cataract surgery, computerised eye testing, glaucoma, retina and squint care at Anmol Eye Clinic, Yashoda Nagar and Hemlata Clinic, Kidwai Nagar." />
-    <meta name="keywords" content="Anmol Eye Clinic, Dr Deepa Tewari, Eye Specialist Kanpur, Cataract surgery consultation Kanpur, Yashoda Nagar Eye Clinic, Phacoemulsification Kanpur, Ophthalmologist Kanpur" />
+    <title>Anmol Eye Clinic | Dr. Deepa Tewari</title>
+    <meta name="title" content="Anmol Eye Clinic | Dr. Deepa Tewari" />
+    <meta name="description" content="Anmol Eye Clinic — Dr. Deepa Tewari (MBBS, DNB), Eye Surgeon & Phaco Specialist at Yashoda Nagar and Kidwai Nagar, Kanpur. Phaco cataract surgery, computerized eye testing, glaucoma, retina & squint care." />
+    <meta name="keywords" content="Anmol Eye Clinic, Dr Deepa Tewari, Eye Surgeon Kanpur, Phaco Specialist Kanpur, Yashoda Nagar Eye Clinic, Kidwai Nagar Eye Clinic" />
     <meta name="author" content="Anmol Eye Clinic" />
-    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="theme-color" content="#0866E9" />
     <!-- Always the light theme, also on phones set to dark mode -->
     <meta name="color-scheme" content="light" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="medical.business" />
     <meta property="og:url" content="https://anmoleyeclinic-kanpur.in/" />
-    <meta property="og:title" content="Dr. Deepa Tewari | Eye Surgeon | Kanpur" />
-    <meta property="og:description" content="Phaco (cataract) and refractive eye care by Dr. Deepa Tewari (MBBS, DNB) at two clinics in Kanpur: Yashoda Nagar and Kidwai Nagar." />
+    <meta property="og:title" content="Anmol Eye Clinic | Dr. Deepa Tewari" />
+    <meta property="og:description" content="Dr. Deepa Tewari (MBBS, DNB), Eye Surgeon & Phaco Specialist at Anmol Eye Clinic, Yashoda Nagar and Hemlata Clinic, Kidwai Nagar, Kanpur." />
     
+    <!-- Hero background: only the file for this screen width -->
+    <link rel="preload" as="image" type="image/webp" href="/hero/hero-bg-mobile.webp" media="(max-width: 1023px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/hero/hero-bg-desktop.webp" media="(min-width: 1024px)" fetchpriority="high" />
+    <!-- Doctor's hero portrait (DOCTOR.photo in src/data/clinicData.ts), shown at every width -->
+    <link rel="preload" as="image" type="image/webp" href="/doctor/dr-deepa-tewari.webp" fetchpriority="high" />
+
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Language before first paint (Hindi by default), so the Devanagari font and line heights apply
-         at once. Must match STORAGE_KEY / HTML_LANG in src/lib/i18n.ts. -->
+    <!-- Hind (Devanagari + Latin) for all text; DM Serif Display for the English name heading -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Language before first paint (Hindi by default), so the Hindi line heights apply at once.
+         Must match STORAGE_KEY / HTML_LANG in src/lib/i18n.ts. -->
     <script>
       (function () {
         var root = document.documentElement;
@@ -38,28 +45,7 @@
       })();
     </script>
 
-    <!-- Preload the selected branch's first photo (the hero image). Must match BRANCHES[..].photos[0]
-         in src/data/clinicData.ts and the "clinic-branch" key in BranchContext.tsx. -->
-    <script>
-      (function () {
-        try {
-          if (location.pathname.indexOf('/dashboard') === 0) return;
-          var b = localStorage.getItem('clinic-branch') === 'kidwai' ? 'kidwai' : 'yashoda';
-          var base = '/clinics/' + b + '/' + b + '-1-';
-          var link = document.createElement('link');
-          link.rel = 'preload';
-          link.as = 'image';
-          link.type = 'image/webp';
-          link.href = base + '800.webp';
-          link.setAttribute('imagesrcset', base + '800.webp 800w, ' + base + '1600.webp 1600w');
-          link.setAttribute('imagesizes', '(min-width: 1024px) 40vw, 100vw');
-          document.head.appendChild(link);
-        } catch (e) {}
-      })();
-    </script>
-
-    <!-- Favicon: Anmol Eye Clinic mark (SVG first, PNG fallbacks) -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Favicon: Dr. Deepa Tewari circular portrait -->
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="192x192" href="/favicon-192.png" />
@@ -81,15 +67,14 @@
         {
           "@type": "MedicalClinic",
           "name": "Anmol Eye Clinic",
-          "description": "Eye clinic of Dr. Deepa Tewari (MBBS, DNB), Eye Surgeon and Phaco (Cataract) & Refractive Specialist, in Yashoda Nagar, Kanpur.",
+          "description": "Eye clinic of Dr. Deepa Tewari (MBBS, DNB), Eye Surgeon and Phaco Specialist, in Yashoda Nagar, Kanpur.",
           "url": "https://anmoleyeclinic-kanpur.in",
           "telephone": "+919454077294",
           "address": {
             "@type": "PostalAddress",
-            "streetAddress": "R-26, Near Shukla Bakery, Shankaracharya Nagar",
+            "streetAddress": "Shukla Bakery, near Central Bank",
             "addressLocality": "Yashoda Nagar, Kanpur",
             "addressRegion": "Uttar Pradesh",
-            "postalCode": "208011",
             "addressCountry": "IN"
           },
           "medicalSpecialty": "Ophthalmology",
@@ -97,7 +82,7 @@
           "openingHoursSpecification": [
             {
               "@type": "OpeningHoursSpecification",
-              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
               "opens": "11:00",
               "closes": "14:00"
             }
@@ -106,15 +91,14 @@
         {
           "@type": "MedicalClinic",
           "name": "Hemlata Clinic",
-          "description": "Eye clinic of Dr. Deepa Tewari (MBBS, DNB), Eye Surgeon and Phaco (Cataract) & Refractive Specialist, in Kidwai Nagar, Kanpur.",
+          "description": "Eye clinic of Dr. Deepa Tewari (MBBS, DNB), Eye Surgeon and Phaco Specialist, in Kidwai Nagar, Kanpur.",
           "url": "https://anmoleyeclinic-kanpur.in",
           "telephone": "+919454077294",
           "address": {
             "@type": "PostalAddress",
-            "streetAddress": "Site No. 1, Marble Market, Chauraha Road, beside Kotak Mahindra Bank",
+            "streetAddress": "Hemlata Clinic, Side No. 1",
             "addressLocality": "Kidwai Nagar, Kanpur",
             "addressRegion": "Uttar Pradesh",
-            "postalCode": "208023",
             "addressCountry": "IN"
           },
           "medicalSpecialty": "Ophthalmology",
@@ -122,7 +106,7 @@
           "openingHoursSpecification": [
             {
               "@type": "OpeningHoursSpecification",
-              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
               "opens": "18:00",
               "closes": "20:00"
             }
@@ -132,7 +116,7 @@
     }
     </script>
   </head>
-  <body class="bg-warm-ivory text-ink font-sans antialiased selection:bg-teal selection:text-white">
+  <body class="bg-page text-body font-sans antialiased selection:bg-blue selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

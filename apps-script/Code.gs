@@ -79,9 +79,11 @@ const USER_TEXT_COLUMNS = {
 
 // LocationIDs match the BranchId values in the website (src/data/clinicData.ts).
 // ClosedDays: comma-separated weekday names ("Sunday", "Sun, Thu"); blank = open every day.
+// SlotMinutes can be changed at any time (e.g. 15 -> 10). Bookings made on the old grid stay listed for
+// reception (offGrid in listBookings) and can be moved; new bookings are only taken on the current grid.
 const DEFAULT_LOCATIONS = [
-  ['yashoda', 'Yashoda Nagar', '11:00', '14:00', 15, true, 'Sunday'],
-  ['kidwai', 'Hemlata Clinic, Kidwai Nagar', '18:00', '20:00', 15, true, 'Sunday'],
+  ['yashoda', 'Yashoda Nagar', '11:00', '14:00', 10, true, 'Sunday'],
+  ['kidwai', 'Hemlata Clinic, Kidwai Nagar', '18:00', '20:00', 10, true, 'Sunday'],
 ];
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -417,10 +419,16 @@ function apiListBookings_(p, ctx) {
     .filter(r => r.Date === date && (!locFilter || r.LocationID === locFilter));
   const blockIdx = indexBlocked_(blockedRows);
 
+  // offGrid: the booking's time is not on its clinic's current slot grid (SlotMinutes was changed after it
+  // was made, e.g. 11:15 after a switch to 10 minutes). It is still listed and can be moved as usual.
+  const grids = {};
+  ctx.locations.forEach(l => { grids[l.id] = generateSlots_(l); });
   const bookings = dayRows
     .filter(r => !statusFilter || r.Status === statusFilter)
     .sort(compareBookings_)
-    .map(publicBooking_);
+    .map(r => Object.assign(publicBooking_(r), {
+      offGrid: !!grids[r.LocationID] && grids[r.LocationID].indexOf(r.SlotTime) === -1,
+    }));
 
   const locs = ctx.locations.filter(l => (locFilter ? l.id === locFilter : l.active));
   const summary = locs.map(loc => summarizeLocation_(loc, date, dayRows, blockIdx, ctx));
@@ -622,7 +630,9 @@ function apiUnblockSlot_(p, ctx) {
 function createBooking_(p, ctx, opts) {
   const name = validateName_(p.name);
   const phone = normalizePhone_(p.phone);
-  const age = validateAge_(p.age, true);
+  // Age is not part of booking. Online bookings ignore it completely (the Age cell stays blank), so the
+  // website can never get an age error. Reception may note one on a walk-in: optional, checked when given.
+  const age = opts.adminMode ? validateAge_(p.age) : '';
   const reason = cleanText_(p.reason, REASON_MAX, 'Reason for visit', false, 'reason');
   const loc = findLocation_(ctx, p.locationId, true);
   const date = readDate_(p.date);
@@ -963,8 +973,10 @@ function summarizeLocation_(loc, date, dayRows, blockIdx, ctx) {
   return {
     locationId: loc.id,
     locationName: loc.name,
+    slotMinutes: loc.slotMinutes,
     totalSlots: slots.length,
-    bookedSlots: Object.keys(occupied).length,
+    // On-grid slots only: an old-grid booking (offGrid) does not take a current slot.
+    bookedSlots: slots.filter(s => occupied[s]).length,
     blockedSlots: blocked.length,
     freeSlots: closed ? 0 : free.length,
     counts: counts,
@@ -1028,15 +1040,12 @@ function stripPhonePrefix_(d) {
 }
 
 /**
- * Age as a whole number 0–120, returned as a string (the Age column is plain text).
- * required: new bookings must give it; edits may leave it blank (older rows have no age).
+ * Optional age (reception only) as a whole number 0–120, returned as a string (the Age column is plain
+ * text). Blank is always allowed and stays blank.
  */
-function validateAge_(v, required) {
+function validateAge_(v) {
   const s = str_(v);
-  if (s === '') {
-    if (required) fail_("Please enter the patient's age.", 'VALIDATION', 'age');
-    return '';
-  }
+  if (s === '') return '';
   const n = /^\d{1,3}$/.test(s) ? Number(s) : NaN;
   if (!(n >= 0 && n <= 120)) fail_('Please enter the age as a whole number from 0 to 120.', 'VALIDATION', 'age');
   return String(n);
@@ -1092,7 +1101,7 @@ function locationsFromRows_(rows) {
       name: str_(r.LocationName) || r.LocationID,
       start: r.StartTime,
       end: r.EndTime,
-      slotMinutes: Number(r.SlotMinutes) || 15,
+      slotMinutes: Number(r.SlotMinutes) > 0 ? Math.round(Number(r.SlotMinutes)) : 10,
       active: r.Active === true || /^(true|yes|1)$/i.test(str_(r.Active)),
       closedDays: parseClosedDays_(r.ClosedDays),
     }));
@@ -1732,7 +1741,7 @@ function testAll() {
     expectError('block: reception cannot block more than 30 days ahead',
       () => apiBlockSlot_({ locationId: loc.id, date: addDays_(ctx, BLOCK_DAYS_AHEAD + 1), reason: 'Test far block' }, ctx), 'VALIDATION');
 
-    // Age is required for new bookings (book and walk-in), whole number 0–120.
+    // Age: never required. Online bookings ignore it (blank Age); a walk-in age is optional, checked when given.
     const ageError = (name, fn) => {
       try {
         fn();
@@ -1741,12 +1750,23 @@ function testAll() {
         check(name, e.code === 'VALIDATION' && e.field === 'age', (e.code || 'internal') + '/' + e.field + ': ' + e.message);
       }
     };
-    ageError('age: online booking without an age is rejected (field age)',
-      () => apiBook_(patient('Test No Age', '9999900023', slots[8], { age: '' }), ctx));
-    ageError('age: 121 is rejected', () => apiBook_(patient('Test Old', '9999900023', slots[8], { age: 121 }), ctx));
-    ageError('age: 4.5 is rejected', () => apiBook_(patient('Test Half', '9999900023', slots[8], { age: '4.5' }), ctx));
-    ageError('age: walk-in without an age is rejected (field age)',
-      () => apiAddWalkIn_(patient('Test No Age', '9999900023', slots[8], { age: null }), ctx));
+    const noAge = attempt('age: online booking without an age is accepted',
+      () => apiBook_(patient('Test No Age', '9999900024', slots[8], { age: undefined }), ctx));
+    const noAgeListed = noAge && apiListBookings_({ date: date, locationId: loc.id }, ctx).bookings.find(x => x.bookingId === noAge.bookingId);
+    check('age: online booking without an age is accepted and listed with age null',
+      !!noAgeListed && noAgeListed.age === null && noAgeListed.status === 'Confirmed', noAgeListed);
+    if (noAge) apiSetStatus_({ bookingId: noAge.bookingId, status: 'Cancelled' }, ctx);
+    const strayAge = attempt('age: an online booking with an invalid age is still accepted',
+      () => apiBook_(patient('Test Stray Age', '9999900025', slots[8], { age: 121 }), ctx));
+    const strayListed = strayAge && apiListBookings_({ date: date, locationId: loc.id }, ctx).bookings.find(x => x.bookingId === strayAge.bookingId);
+    check('age: an online booking ignores any age sent (stored blank, listed with age null)',
+      !!strayListed && strayListed.age === null, strayListed);
+    if (strayAge) apiSetStatus_({ bookingId: strayAge.bookingId, status: 'Cancelled' }, ctx);
+    const walkNoAge = attempt('age: walk-in without an age is accepted',
+      () => apiAddWalkIn_(patient('Test Walk No Age', '9999900026', slots[8], { age: null }), ctx));
+    if (walkNoAge) apiSetStatus_({ bookingId: walkNoAge.bookingId, status: 'Cancelled' }, ctx);
+    ageError('age: walk-in age 121 is rejected', () => apiAddWalkIn_(patient('Test Old', '9999900023', slots[8], { age: 121 }), ctx));
+    ageError('age: walk-in age 4.5 is rejected', () => apiAddWalkIn_(patient('Test Half', '9999900023', slots[8], { age: '4.5' }), ctx));
 
     // --- Blocking -------------------------------------------------------------------------------
     apiBlockSlot_({ locationId: loc.id, date: date, slotTime: slots[3], reason: 'Test block' }, ctx);
@@ -1885,6 +1905,55 @@ function testAll() {
     const s2 = seeded();
     check('setup: a later run neither duplicates the campaign nor refills a cleared Hinglish cell',
       s2.length === 1 && str_(s2[0].TitleHinglish) === '', s2);
+
+    // --- Changing SlotMinutes (15 -> 10) ---------------------------------------------------------
+    const tenRows = rowsFromValues_(SHEET.SETTINGS,
+      [HEADERS.Settings].concat(DEFAULT_LOCATIONS.map(r => r.slice(0, 4).concat([10], r.slice(5))))).rows;
+    const tenLocs = locationsFromRows_(tenRows);
+    const tenCount = id => { const l = tenLocs.find(x => x.id === id); return l ? generateSlots_(l).length : -1; };
+    check('10-minute slots: Yashoda 11:00-14:00 gives 18 slots and Kidwai 18:00-20:00 gives 12',
+      tenCount('yashoda') === 18 && tenCount('kidwai') === 12, { yashoda: tenCount('yashoda'), kidwai: tenCount('kidwai') });
+    const stepCtx = minutes => {
+      const c = makeCtx_(new Date('2099-02-02T07:00:00+05:30')); // a Monday with no other test bookings
+      c.test = true;
+      sundayClosed(c);
+      c.locations.forEach(l => { l.slotMinutes = minutes; });
+      return c;
+    };
+    const ctx15 = stepCtx(15);
+    const ctx10 = stepCtx(10);
+    const loc15 = ctx15.locations.find(l => l.id === loc.id);
+    const loc10 = ctx10.locations.find(l => l.id === loc.id);
+    const grid10 = generateSlots_(loc10);
+    const oldTime = generateSlots_(loc15).find(t => grid10.indexOf(t) === -1);          // 11:15 at Yashoda
+    const newTime = grid10.find(t => toMin_(t) > toMin_(oldTime) && generateSlots_(loc15).indexOf(t) === -1); // 11:20
+    const stepDate = addDays_(ctx15, 1);
+    const oldBooking = attempt('10-minute slots: book ' + oldTime + ' on the 15-minute grid',
+      () => apiBook_(patient('Test Old Grid', '9999900040', oldTime, { date: stepDate, reason: '' }), ctx15));
+    check('10-minute slots: a booking without a reason is accepted (' + oldTime + ', 15-minute grid)',
+      oldBooking && oldBooking.status === 'Confirmed', oldBooking);
+    const list10 = apiListBookings_({ date: stepDate, locationId: loc.id }, ctx10);
+    const oldListed = oldBooking && list10.bookings.find(x => x.bookingId === oldBooking.bookingId);
+    check('10-minute slots: the ' + oldTime + ' booking is still listed after the switch, marked offGrid',
+      !!oldListed && oldListed.offGrid === true && oldListed.slotTime === oldTime, oldListed);
+    check('10-minute slots: offGrid is set exactly for times not on the 10-minute grid',
+      list10.bookings.every(x => x.offGrid === (grid10.indexOf(x.slotTime) === -1)), list10.bookings.map(x => x.slotTime + ':' + x.offGrid));
+    check('10-minute slots: summary has slotMinutes 10 and only grid slots',
+      list10.summary[0].slotMinutes === 10 && list10.summary[0].slots.length === grid10.length &&
+        !list10.summary[0].slots.some(x => x.time === oldTime), list10.summary[0].slotMinutes);
+    expectError('10-minute slots: a new booking at ' + oldTime + ' is rejected after the switch',
+      () => apiBook_(patient('Test Off Grid', '9999900041', oldTime, { date: stepDate }), ctx10), 'VALIDATION');
+    expectError('10-minute slots: a walk-in at ' + oldTime + ' is rejected after the switch',
+      () => apiAddWalkIn_(patient('Test Off Grid', '9999900041', oldTime, { date: stepDate }), ctx10), 'VALIDATION');
+    const onGrid = attempt('10-minute slots: book ' + newTime,
+      () => apiBook_(patient('Test New Grid', '9999900042', newTime, { date: stepDate }), ctx10));
+    check('10-minute slots: booking ' + newTime + ' works after the switch', onGrid && onGrid.status === 'Confirmed', onGrid);
+    if (oldBooking) {
+      const movedOld = attempt('10-minute slots: move the old-grid booking',
+        () => apiReschedule_({ bookingId: oldBooking.bookingId, date: stepDate, slotTime: grid10[grid10.length - 1] }, ctx10));
+      check('10-minute slots: reception can move the ' + oldTime + ' booking onto the new grid',
+        movedOld && movedOld.booking.slotTime === grid10[grid10.length - 1], movedOld && movedOld.booking);
+    }
 
     const tagged = apiBook_(patient('Test Offer In', '9999900030', slots[9]), ctx);
     check('offer: an online booking created during the offer period is tagged', tagged.offer === 'TEST_OFFER', tagged);

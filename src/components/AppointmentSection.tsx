@@ -1,70 +1,37 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Trans } from 'react-i18next';
-import { BranchId, SERVICES_DATA } from '../data/clinicData';
-import { clinicFor, useBranch, useDoctor } from '../context/BranchContext';
-import type {
-  ApiError,
-  ApiErrorField,
-  AppointmentFormData,
-  AvailabilitySlot,
-  BookingPayload,
-  BookingResult,
-} from '../types';
+import { BranchId } from '../data/clinicData';
+import { clinicFor, useBranch } from '../context/BranchContext';
+import type { ApiError, ApiErrorField, AppointmentFormData, AvailabilitySlot, BookingPayload, BookingResult } from '../types';
 import { book } from '../lib/api';
-import { firstBookableDay, slotMode } from '../lib/slots';
+import { bookableCount, slotMode } from '../lib/slots';
 import { useAvailability, useLocations } from '../hooks/useBookingApi';
 import { offerCampaign, useCampaigns } from '../lib/campaigns';
-import { describeDays } from '../lib/schedule';
+import { useBranchSchedule } from '../lib/schedule';
 import { apiErrorMessage } from '../lib/apiErrors';
-import { i18n, loadLanguage, useLang } from '../lib/i18n';
+import { whatsappUrl } from '../lib/whatsapp';
+import { useLang } from '../lib/i18n';
 import { WhatsAppIcon } from './common/WhatsAppIcon';
-import { SlotPicker } from './booking/SlotPicker';
-import {
-  Clock,
-  Phone,
-  User,
-  CheckCircle,
-  AlertCircle,
-  ShieldCheck,
-  Send,
-  RotateCcw,
-  Loader2,
-  Hourglass,
-  MapPin,
-  RefreshCw,
-  Users,
-  Gift,
-} from 'lucide-react';
-
-/** Fired by the symptom checklist to drop its summary into the notes field */
-export const PREFILL_NOTES_EVENT = 'appointment:prefill-notes';
+import { DateStrip } from './booking/DateStrip';
+import { TimeGrid } from './booking/TimeGrid';
+import { AlertCircle, Clock, Gift, Hourglass, Loader2, Phone, RefreshCw, ShieldCheck, CalendarPlus } from 'lucide-react';
 
 const BRANCH_IDS: BranchId[] = ['yashoda', 'kidwai'];
-/** Reason options are SERVICES_DATA ids plus "other"; the backend gets the English title (see reasonForBackend) */
-const OTHER_REASON = 'other';
-const DEFAULT_REASON = 'cataract-consultation';
-/** Backend limit for "reason" (selected reason + notes are sent together) */
-const REASON_MAX = 500;
 /** Same rule as the backend: letters (any script), spaces, dots, hyphens, apostrophes */
 const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u;
+/** Re-check availability when a date is picked and the last load is older than this */
+const STALE_MS = 15_000;
 
 /** Backend codes that mean "the date/slot you picked can't be booked": refresh and choose again */
 const SLOT_ERROR_CODES: ApiError['code'][] = ['WAITLIST_FULL', 'BLOCKED', 'CLOSED', 'CLOSED_DAY', 'OUT_OF_WINDOW', 'PAST_DATE'];
 const SLOT_FIELDS: ApiErrorField[] = ['date', 'slotTime', 'locationId'];
 /** Backend error field -> form field that shows the message */
-const FIELD_TO_INPUT: Partial<Record<ApiErrorField, string>> = {
-  name: 'patientName',
-  phone: 'phoneNumber',
-  age: 'age',
-  reason: 'additionalMessage',
-  notes: 'additionalMessage',
-};
-/** Form error key -> element to focus */
+const FIELD_TO_INPUT: Partial<Record<ApiErrorField, string>> = { name: 'patientName', phone: 'phoneNumber' };
+/** Form error key -> element to focus, in screen order */
 const ERROR_FOCUS_ID: Record<string, string> = {
+  slot: 'booking-dates',
   patientName: 'patientName',
-  age: 'age',
   phoneNumber: 'phoneNumber',
-  additionalMessage: 'additional-message',
   consent: 'consent',
 };
 
@@ -73,12 +40,9 @@ const emptyForm = (): AppointmentFormData => ({
   phoneNumber: '',
   preferredDate: '',
   preferredTime: '',
-  reasonForVisit: DEFAULT_REASON,
-  additionalMessage: '',
   consent: true,
   joinWaitlist: false,
   website: '',
-  age: '',
 });
 
 const isBranchId = (id: string): id is BranchId => id === 'yashoda' || id === 'kidwai';
@@ -94,48 +58,58 @@ const normalizePhoneInput = (phone: string) => {
 const validatePhone = (phone: string) => /^[6-9]\d{9}$/.test(normalizePhoneInput(phone));
 const cleanName = (name: string) => name.trim().replace(/\s+/g, ' ');
 
-/**
- * Reception reads reasons in English whatever language the patient uses, so the selected option
- * (a service id, or "other") is sent as its English title.
- */
-/**
- * Reception always gets the reason in English. English texts load on demand (Hindi is the default),
- * so the form preloads them when the page is idle and waits for them before submitting.
- */
-const reasonForBackend = (id: string) => {
-  const en = i18n.getFixedT('en');
-  const key = id === OTHER_REASON ? 'booking.fields.reason.other' : `services.items.${id}.title`;
-  return i18n.exists(key, { lng: 'en' }) ? en(key) : id;
-};
-
-/** The backend has a single "reason" field; the selected reason and any notes go into it together. */
-const composeReason = (d: AppointmentFormData) => {
-  const reason = reasonForBackend(d.reasonForVisit);
-  const notes = (d.additionalMessage ?? '').trim();
-  return notes ? `${reason}. Notes: ${notes}` : reason;
-};
-
 /** A message kept in state is rendered in the language shown at render time (the visitor may switch). */
 type Msg = (l: Pick<ReturnType<typeof useLang>, 't' | 'formatDate'>) => string;
 type SubmitError = { kind: 'plain' | 'call' | 'retry'; message: Msg };
 type SlotNotice = { message: Msg; offer?: { slot: AvailabilitySlot; date: string } };
 
-const labelClass = 'block text-xs font-semibold text-navy uppercase tracking-wider mb-1.5';
+const nameError = (v: string): Msg | null => {
+  const name = cleanName(v);
+  if (!name) return l => l.t('booking.validation.nameRequired');
+  if (name.length < 2 || name.length > 60) return l => l.t('booking.validation.nameLength');
+  if (!NAME_RE.test(name)) return l => l.t('booking.validation.nameChars');
+  return null;
+};
+const phoneError = (v: string): Msg | null => {
+  if (!v.trim()) return l => l.t('booking.validation.phoneRequired');
+  if (!validatePhone(v)) return l => l.t('booking.validation.phoneInvalid');
+  return null;
+};
 
+const SECTION_LABEL = 'block text-[15px] font-semibold text-navy mb-2.5';
+const FIELD_LABEL = 'block text-[15px] font-semibold text-navy mb-1.5';
+const inputClass = (hasError: boolean) =>
+  `w-full h-[52px] px-4 rounded-xl border bg-white text-[16px] text-navy placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-blue/20 transition-colors ${
+    hasError ? 'border-red-500' : 'border-[#E5EAF1] focus:border-blue'
+  }`;
+
+const FieldError: React.FC<{ id: string; text?: string }> = ({ id, text }) =>
+  text ? (
+    <p id={id} role="alert" className="mt-1.5 text-sm font-medium text-red-700 flex items-center gap-1.5">
+      <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+      <span>{text}</span>
+    </p>
+  ) : null;
+
+/**
+ * Home, part 2: one continuous booking form. Clinic, date (seven-day strip), starting time, then name and
+ * mobile number, with a simple progress bar: clinic 20%, date 50%, time 70%, booked 100% (only after the
+ * backend confirms). Availability is live from the backend; nothing is invented.
+ */
 export const AppointmentSection: React.FC = () => {
   const l10n = useLang();
   const { t, lang, formatDate } = l10n;
-  const doctor = useDoctor();
   const { branchId, setBranch, clinic } = useBranch();
   const locations = useLocations();
-  // Website-booking offer (Campaigns tab): badge by the submit button while it runs
   const offer = offerCampaign(useCampaigns());
   const offerActive = !!offer?.offerActive;
   const availability = useAvailability(branchId);
   const { refresh, lastFetchedAt } = availability;
+  const ids = { dates: 'booking-dates', dateLabel: useId(), timeLabel: useId(), clinicLabel: useId() };
 
   const sectionRef = useRef<HTMLElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const successRef = useRef<HTMLHeadingElement>(null);
   const focusNameNext = useRef(false);
 
   const [formData, setFormData] = useState<AppointmentFormData>(emptyForm);
@@ -150,80 +124,43 @@ export const AppointmentSection: React.FC = () => {
   const [slotNotice, setSlotNotice] = useState<SlotNotice | null>(null);
   const lastAttempt = useRef<{ payload: BookingPayload; snapshot: AppointmentFormData } | null>(null);
 
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [submittedData, setSubmittedData] = useState<AppointmentFormData | null>(null);
   const [result, setResult] = useState<BookingResult | null>(null);
+  const [submittedData, setSubmittedData] = useState<AppointmentFormData | null>(null);
+  const isSubmitted = !!result && !!submittedData;
 
-  // ---- Branch names from clinicData (in the visitor's language); hours and closed days from the backend ----
-  const locationFor = (id: string) => locations.data?.locations.find(l => l.id === id);
-  const branchName = (id: BranchId) => {
-    const c = clinicFor(id, lang);
-    return t('booking.branchName', { name: c.name, area: c.area });
+  // ---- Branch hours (backend, with the schedule fallback) -------------------------------------
+  const yashodaSchedule = useBranchSchedule('yashoda');
+  const kidwaiSchedule = useBranchSchedule('kidwai');
+  const branchSchedules = { yashoda: yashodaSchedule, kidwai: kidwaiSchedule } as const;
+  const hoursFor = (id: BranchId) => {
+    const loc = locations.data?.locations.find(l => l.id === id);
+    return loc?.startLabel && loc?.endLabel ? t('schedule.hours', { start: loc.startLabel, end: loc.endLabel }) : branchSchedules[id].hours;
   };
-  const hoursFor = (id: string) => {
-    const loc = locationFor(id);
-    return loc?.startLabel && loc?.endLabel ? t('schedule.hours', { start: loc.startLabel, end: loc.endLabel }) : null;
-  };
-  const currentHours = hoursFor(branchId);
-  const currentClosed = locationFor(branchId)?.closedDays;
-  const currentDays = currentClosed ? describeDays(currentClosed, t) : null;
-  const whatsappFor = (c: { whatsappNumber?: string }) => c.whatsappNumber || locations.data?.clinicWhatsApp || '';
   const callHref = `tel:${clinic.phones[0].raw}`;
   const callLabel = t('booking.callClinic', { number: clinic.phones[0].number });
 
-  // English texts (for the reason sent to reception) load in the background once the page is idle
-  useEffect(() => {
-    const timer = window.setTimeout(() => void loadLanguage('en').catch(() => {}), 4000);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  // ---- Symptom checklist pre-fill -------------------------------------------------------------
-  useEffect(() => {
-    const onPrefill = (e: Event) => {
-      const notes = (e as CustomEvent<string>).detail;
-      setIsSubmitted(false);
-      setResult(null);
-      setFormData(prev => ({ ...prev, additionalMessage: notes }));
-    };
-    window.addEventListener(PREFILL_NOTES_EVENT, onPrefill);
-    return () => window.removeEventListener(PREFILL_NOTES_EVENT, onPrefill);
-  }, []);
-
-  // ---- Switching branch clears the picked slot (slot times differ per branch) -----------------
+  // ---- Switching branch clears the picked time (times differ per branch) ----------------------
   useEffect(() => {
     setFormData(prev => (prev.preferredTime || prev.joinWaitlist ? { ...prev, preferredTime: '', joinWaitlist: false } : prev));
     setSlotNotice(null);
-    setErrors(prev => {
-      if (!prev.slot) return prev;
-      const next = { ...prev };
-      delete next.slot;
-      return next;
-    });
   }, [branchId]);
 
-  // ---- Keep the picked date/slot valid whenever fresh availability arrives --------------------
+  // ---- Keep the picked date and time valid whenever fresh availability arrives ----------------
+  // The date is never chosen for the patient; one that can no longer be booked is cleared.
   useEffect(() => {
     const data = availability.data;
-    if (!data || data.locationId !== branchId || data.days.length === 0) return;
+    if (!data || data.locationId !== branchId) return;
     const prev = formRef.current;
-
-    let date = prev.preferredDate;
-    if (!data.days.some(d => d.date === date)) date = firstBookableDay(data.days).date;
-    const slot = data.days.find(d => d.date === date)?.slots.find(s => s.time === prev.preferredTime);
+    if (!prev.preferredDate) return;
+    const day = data.days.find(d => d.date === prev.preferredDate);
+    const dateOk = !!day && bookableCount(day) > 0;
+    const slot = dateOk ? day.slots.find(s => s.time === prev.preferredTime) : undefined;
     const mode = slot ? slotMode(slot) : null;
-    const keepSlot = !!prev.preferredTime && date === prev.preferredDate && mode !== null && (mode === 'waitlist') === prev.joinWaitlist;
+    const keepSlot = !!prev.preferredTime && mode !== null && (mode === 'waitlist') === prev.joinWaitlist;
 
-    if (date === prev.preferredDate && (keepSlot || !prev.preferredTime)) return;
-    if (prev.preferredTime && !keepSlot) {
-      // A more specific message (set after a failed booking) wins over this generic one.
-      setSlotNotice(n => n ?? { message: l => l.t('booking.notice.slotGone') });
-    }
-    setFormData(p => ({
-      ...p,
-      preferredDate: date,
-      preferredTime: keepSlot ? p.preferredTime : '',
-      joinWaitlist: keepSlot ? p.joinWaitlist : false,
-    }));
+    if (dateOk && (keepSlot || !prev.preferredTime)) return;
+    if (prev.preferredTime) setSlotNotice(n => n ?? { message: l => l.t('booking.notice.slotGone') });
+    setFormData(p => ({ ...p, preferredDate: dateOk ? p.preferredDate : '', preferredTime: '', joinWaitlist: false }));
   }, [availability.data, branchId]);
 
   // ---- Refetch when the section scrolls into view (at most every 10 seconds) ------------------
@@ -233,9 +170,7 @@ export const AppointmentSection: React.FC = () => {
     let visible = false;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !visible && Date.now() - lastFetchedAt.current > 10_000) {
-          refresh({ silent: true });
-        }
+        if (entry.isIntersecting && !visible && Date.now() - lastFetchedAt.current > 10_000) refresh({ silent: true });
         visible = entry.isIntersecting;
       },
       { threshold: 0.15 }
@@ -244,69 +179,69 @@ export const AppointmentSection: React.FC = () => {
     return () => observer.disconnect();
   }, [refresh, lastFetchedAt]);
 
-  // ---- Focus the name field after "Book for another family member" ----------------------------
+  // ---- Focus: the name after "Book another appointment", the success heading after booking ----
   useEffect(() => {
-    if (!isSubmitted && focusNameNext.current) {
+    if (isSubmitted) {
+      successRef.current?.focus({ preventScroll: true });
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (focusNameNext.current) {
       focusNameNext.current = false;
       nameInputRef.current?.focus();
     }
   }, [isSubmitted]);
 
   // ---- Form helpers ---------------------------------------------------------------------------
-  const clearError = (key: string) =>
+  const setError = (key: string, msg: Msg | null) =>
     setErrors(prev => {
-      if (!prev[key]) return prev;
+      if (!msg && !prev[key]) return prev;
       const next = { ...prev };
-      delete next[key];
+      if (msg) next[key] = msg;
+      else delete next[key];
       return next;
     });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value, type } = e.target;
-    if (type === 'checkbox') {
-      const checked = (e.target as HTMLInputElement).checked;
-      setFormData(prev => ({ ...prev, [name]: checked }));
-    } else {
-      setFormData(prev => ({ ...prev, [name]: value }));
-    }
-    clearError(name);
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value, type, checked } = e.target;
+    setFormData(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+    setError(name, null);
+  };
+
+  /** Inline check when leaving a field (only once something was typed) */
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    if (!value.trim()) return;
+    if (name === 'patientName') setError(name, nameError(value));
+    if (name === 'phoneNumber') setError(name, phoneError(value));
+  };
+
+  const selectBranch = (id: BranchId) => {
+    setBranch(id);
+    setError('slot', null);
   };
 
   const selectDate = (date: string) => {
-    if (date === formRef.current.preferredDate) return;
-    setFormData(prev => ({ ...prev, preferredDate: date, preferredTime: '', joinWaitlist: false }));
-    setSlotNotice(null);
+    if (date !== formRef.current.preferredDate) {
+      setFormData(prev => ({ ...prev, preferredDate: date, preferredTime: '', joinWaitlist: false }));
+      setSlotNotice(null);
+    }
+    if (Date.now() - lastFetchedAt.current > STALE_MS) refresh({ silent: true });
   };
 
   const selectSlot = (slot: AvailabilitySlot) => {
     const mode = slotMode(slot);
     if (!mode) return;
     setFormData(prev => ({ ...prev, preferredTime: slot.time, joinWaitlist: mode === 'waitlist' }));
-    clearError('slot');
+    setError('slot', null);
     setSlotNotice(null);
   };
 
   const validate = (d: AppointmentFormData) => {
     const e: Record<string, Msg> = {};
-    const name = cleanName(d.patientName);
-    if (!name) e.patientName = l => l.t('booking.validation.nameRequired');
-    else if (name.length < 2 || name.length > 60) e.patientName = l => l.t('booking.validation.nameLength');
-    else if (!NAME_RE.test(name)) e.patientName = l => l.t('booking.validation.nameChars');
-
-    const age = (d.age ?? '').trim();
-    if (!age) e.age = l => l.t('booking.validation.ageRequired');
-    else if (!/^\d{1,3}$/.test(age) || Number(age) > 120) e.age = l => l.t('booking.validation.ageInvalid');
-
-    if (!d.phoneNumber.trim()) {
-      e.phoneNumber = l => l.t('booking.validation.phoneRequired');
-    } else if (!validatePhone(d.phoneNumber)) {
-      e.phoneNumber = l => l.t('booking.validation.phoneInvalid');
-    }
-
     if (!d.preferredDate || !d.preferredTime) e.slot = l => l.t('booking.validation.slotRequired');
-    if (composeReason(d).length > REASON_MAX) {
-      e.additionalMessage = l => l.t('booking.validation.notesTooLong', { max: REASON_MAX });
-    }
+    const n = nameError(d.patientName);
+    if (n) e.patientName = n;
+    const p = phoneError(d.phoneNumber);
+    if (p) e.phoneNumber = p;
     if (!d.consent) e.consent = l => l.t('booking.validation.consentRequired');
     return e;
   };
@@ -318,54 +253,39 @@ export const AppointmentSection: React.FC = () => {
     date: d.preferredDate,
     slotTime: d.preferredTime,
     joinWaitlist: d.joinWaitlist,
-    reason: composeReason(d),
     website: d.website,
-    ...(d.age && d.age.trim() ? { age: d.age.trim() } : {}),
   });
 
   const focusFirstError = (errs: Record<string, unknown>) => {
-    const key = ['patientName', 'age', 'phoneNumber', 'additionalMessage', 'consent'].find(k => errs[k]);
+    const key = Object.keys(ERROR_FOCUS_ID).find(k => errs[k]);
     if (key) document.getElementById(ERROR_FOCUS_ID[key])?.focus();
   };
 
   // ---- Booking ------------------------------------------------------------------------------
   const handleFailure = async (res: ApiError, payload: BookingPayload) => {
-    // Always refetch after a failed booking; a failed refetch keeps the current slots on screen.
+    // Always refetch after a failed booking; a failed refetch keeps the current times on screen.
     const fresh = await refresh({ silent: true });
-    // Text chosen by error code (never the backend's English message), in the language at render time
     const message: Msg = l => apiErrorMessage(res, l.t, { name: payload.name, date: l.formatDate(payload.date) });
 
-    if (res.code === 'NETWORK' || res.code === 'BUSY') {
-      setSubmitError({ kind: 'retry', message });
-      return;
-    }
+    if (res.code === 'NETWORK' || res.code === 'BUSY') return setSubmitError({ kind: 'retry', message });
     if (res.code === 'SLOT_FULL') {
       const slot = fresh?.days.find(d => d.date === payload.date)?.slots.find(s => s.time === payload.slotTime);
-      setSlotNotice(
+      return setSlotNotice(
         slot && slotMode(slot) === 'waitlist'
-          ? {
-              message: l => l.t('booking.notice.justBookedWaitlist', { time: slot.label }),
-              offer: { slot, date: payload.date },
-            }
+          ? { message: l => l.t('booking.notice.justBookedWaitlist', { time: slot.label }), offer: { slot, date: payload.date } }
           : { message: l => l.t('booking.notice.justBooked') }
       );
-      return;
     }
-    if (SLOT_ERROR_CODES.includes(res.code) || (res.field && SLOT_FIELDS.includes(res.field))) {
-      setSlotNotice({ message });
-      return;
-    }
+    if (SLOT_ERROR_CODES.includes(res.code) || (res.field && SLOT_FIELDS.includes(res.field))) return setSlotNotice({ message });
     if (res.code === 'PHONE_DAILY_LIMIT' || res.code === 'RATE_LIMIT' || res.code === 'NOT_CONFIGURED') {
-      setSubmitError({ kind: 'call', message });
-      return;
+      return setSubmitError({ kind: 'call', message });
     }
     const input = res.code === 'VALIDATION' && res.field ? FIELD_TO_INPUT[res.field] : undefined;
     if (input) {
-      setErrors(prev => ({ ...prev, [input]: message }));
-      focusFirstError({ [input]: message });
-      return;
+      setError(input, message);
+      return focusFirstError({ [input]: message });
     }
-    // DUPLICATE_PATIENT and anything else: show the message for its code, keep the form as it is.
+    // DUPLICATE_PATIENT and anything else: the message for its code; the form stays as it is.
     setSubmitError({ kind: 'plain', message });
   };
 
@@ -379,11 +299,10 @@ export const AppointmentSection: React.FC = () => {
     try {
       const res = await book(payload);
       if (res.ok) {
+        // Success is shown only for a confirmed backend response
         setResult(res);
         setSubmittedData(snapshot);
         setErrors({});
-        setFormData(prev => ({ ...prev, preferredTime: '', joinWaitlist: false }));
-        setIsSubmitted(true);
         refresh({ silent: true });
         return;
       }
@@ -394,647 +313,516 @@ export const AppointmentSection: React.FC = () => {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (submittingRef.current) return;
-    await loadLanguage('en').catch(() => {}); // English reason for reception (usually preloaded already)
-    const d = formRef.current;
+  const submitWith = (d: AppointmentFormData) => {
     const errs = validate(d);
     setErrors(errs);
-    if (Object.keys(errs).length > 0) {
-      focusFirstError(errs);
-      return;
-    }
+    if (Object.keys(errs).length > 0) return focusFirstError(errs);
     const payload = buildPayload(d);
     submitBooking(payload, { ...d, patientName: payload.name });
   };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!submittingRef.current) submitWith(formRef.current);
+  };
+
   /** One-click "Join waitlist" offered after a SLOT_FULL error */
   const joinOfferedWaitlist = () => {
-    const offer = slotNotice?.offer;
-    if (!offer) return;
-    const d = { ...formRef.current, preferredDate: offer.date, preferredTime: offer.slot.time, joinWaitlist: true };
+    const o = slotNotice?.offer;
+    if (!o) return;
+    const d = { ...formRef.current, preferredDate: o.date, preferredTime: o.slot.time, joinWaitlist: true };
     setFormData(d);
-    const errs = validate(d);
-    setErrors(errs);
-    if (Object.keys(errs).length > 0) {
-      focusFirstError(errs);
-      return;
-    }
-    const payload = buildPayload(d);
-    submitBooking(payload, { ...d, patientName: payload.name });
+    submitWith(d);
   };
 
   const retryLastAttempt = () => {
     if (lastAttempt.current) submitBooking(lastAttempt.current.payload, lastAttempt.current.snapshot);
   };
 
-  const resetAfterBooking = () => {
-    setIsSubmitted(false);
+  /** Back to the form: keeps clinic, date, phone and consent (a relative can book quickly); clears name and time. */
+  const bookAnother = () => {
+    setFormData(prev => ({ ...prev, patientName: '', preferredTime: '', joinWaitlist: false, website: '' }));
     setResult(null);
     setSubmittedData(null);
     setErrors({});
     setSubmitError(null);
     setSlotNotice(null);
-  };
-
-  /** Back to the form for a relative: keeps phone, branch, date and consent; clears the patient fields. */
-  const bookFamilyMember = () => {
-    setFormData(prev => ({
-      ...prev,
-      patientName: '',
-      age: '',
-      reasonForVisit: DEFAULT_REASON,
-      additionalMessage: '',
-      preferredTime: '',
-      joinWaitlist: false,
-      website: '',
-    }));
-    resetAfterBooking();
     focusNameNext.current = true;
     refresh();
   };
 
-  const handleReset = () => {
-    setFormData(emptyForm());
-    resetAfterBooking();
-    refresh();
-  };
-
-  // ---- Confirmation details -----------------------------------------------------------------
-  const bookedClinic = result && isBranchId(result.locationId) ? clinicFor(result.locationId, lang) : clinic;
-  const bookedClinicName = t('booking.branchName', { name: bookedClinic.name, area: bookedClinic.area });
-  const waNumber = whatsappFor(bookedClinic);
-  const waDisplay = bookedClinic.phones.find(p => p.raw.replace(/\D/g, '') === waNumber)?.number ?? `+${waNumber}`;
-  const isWaitlisted = result?.status === 'Waitlisted';
-  const statusText = isWaitlisted
-    ? t('confirmation.status.waitlisted', { pos: result?.waitlistPos ?? '' })
-    : t('confirmation.status.confirmed');
-  const bookedDate = result ? formatDate(result.date, { weekday: 'long', day: 'numeric', month: 'long' }) : '';
-  // Message to the clinic in the patient's language, with the clinic name in that language
-  const whatsAppLink =
-    result && submittedData
-      ? `https://wa.me/${waNumber}?text=${encodeURIComponent(
-          t('confirmation.whatsapp.message', {
-            bookingId: result.bookingId,
-            name: submittedData.patientName,
-            clinic: bookedClinicName,
-            date: bookedDate,
-            time: result.slotLabel,
-            status: statusText,
-          }) + (result.offer ? `\n${t('confirmation.whatsapp.offerLine')}` : '')
-        )}`
-      : '';
-
-  const inputClass = (hasError: boolean) =>
-    `w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm text-navy bg-warm-ivory/50 focus:bg-white transition-all ${
-      hasError ? 'border-red-500 focus:ring-red-400' : 'border-steel/30 focus:border-teal'
-    }`;
-
-  const slotNoticeNode = slotNotice && (
-    <div className="p-3 rounded-xl bg-teal-subtle border border-teal/30 text-sm text-navy space-y-2.5">
-      <p className="flex items-start gap-2">
-        <AlertCircle className="w-4 h-4 text-teal shrink-0 mt-0.5" aria-hidden="true" />
-        <span>{slotNotice.message(l10n)}</span>
-      </p>
-      {slotNotice.offer && (
-        <button
-          type="button"
-          onClick={joinOfferedWaitlist}
-          disabled={submitting}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal hover:bg-teal-hover text-white font-semibold text-xs text-left disabled:opacity-60"
-        >
-          <Hourglass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          {t('booking.notice.joinWaitlistFor', { time: slotNotice.offer.slot.label })}
-        </button>
-      )}
-    </div>
-  );
+  // ---- Derived --------------------------------------------------------------------------------
+  const day = availability.data?.locationId === branchId ? availability.data.days.find(d => d.date === formData.preferredDate) : undefined;
+  const chosenSlot = day?.slots.find(s => s.time === formData.preferredTime);
+  // Progress follows the real state: clinic 20, date 50, time 70, booked 100
+  const progress = isSubmitted ? 100 : formData.preferredTime ? 70 : formData.preferredDate ? 50 : 20;
 
   return (
-    <section
-      id="appointment"
-      ref={sectionRef}
-      className="py-16 sm:py-24 bg-gradient-to-b from-surface-light to-white relative overflow-hidden"
-      aria-labelledby="appointment-heading"
-    >
-      {/* Subtle organic light accent */}
-      <div
-        className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-teal/20 rounded-full blur-3xl pointer-events-none -z-0"
-        aria-hidden="true"
-      />
+    <section id="appointment" ref={sectionRef} aria-labelledby="appointment-heading" className="bg-white py-8 sm:py-10 lg:py-14 overflow-x-clip">
+      <div className="site-container max-w-[1120px]">
+        <div className="text-center lg:text-left">
+          <h2 id="appointment-heading" className="font-display text-[26px] sm:text-[30px] lg:text-[34px] font-semibold text-navy leading-tight">
+            {t('nav.requestAppointment')}
+          </h2>
+          <p className="mt-1.5 text-[15px] sm:text-[16px] text-muted">{t('booking.intro.text')}</p>
+        </div>
 
-      <div className="site-container relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          {/* Left Column: Context & Timings (5 cols) */}
-          <div className="lg:col-span-5 text-left">
-            <div className="inline-flex items-center gap-2 mb-3">
-              <span className="w-5 h-px bg-gold" aria-hidden="true"></span>
-              <span className="text-xs font-semibold tracking-wider uppercase text-teal">
-                {t('booking.intro.eyebrow')}
-              </span>
-            </div>
-
-            <h2
-              id="appointment-heading"
-              className={`font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-navy leading-tight mb-5 ${
-                lang === 'hi' ? '' : 'tracking-tight'
-              }`}
-            >
-              {t('booking.intro.title', { doctor: doctor.name })}
-            </h2>
-
-            <p className="text-ink text-base leading-relaxed mb-8">
-              {t('booking.intro.text')}
-            </p>
-
-            {/* Quick Contact & Timings Card */}
-            <div className="glass-dark p-6 rounded-2xl border border-warm-border space-y-4 mb-8">
-              <div className="flex items-start gap-3">
-                <Clock className="w-5 h-5 text-gold shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-sm font-semibold text-navy">{t('booking.hours.title', { clinic: branchName(branchId) })}</h3>
-                  <p className="text-xs text-ink mt-0.5">
-                    {currentDays && `${currentDays.short}: `}
-                    <span className="text-teal font-medium">
-                      {currentHours ?? (locations.error ? t('booking.hours.callClinic') : t('booking.hours.loading'))}
-                    </span>
-                    {currentDays?.closedText && <span className="block mt-0.5">{currentDays.closedText}</span>}
-                  </p>
-                  <p className="text-xs text-steel mt-1">
-                    {t('booking.hours.note')}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 pt-3 border-t border-warm-border">
-                <Phone className="w-5 h-5 text-teal shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-sm font-semibold text-navy">{t('booking.callCard.title')}</h3>
-                  <p className="text-xs text-ink mt-0.5">
-                    {t('booking.callCard.text')}
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                    {clinic.phones.map(p => (
-                      <a
-                        key={p.raw}
-                        href={`tel:${p.raw}`}
-                        className="px-2.5 py-1 rounded-md bg-white hover:bg-surface-light border border-warm-border text-navy font-medium transition-colors"
-                      >
-                        {p.number}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 text-xs text-ink">
-              <ShieldCheck className="w-4 h-4 text-gold" />
-              <span>{t('booking.privacy')}</span>
-            </div>
+        {/* Progress */}
+        <div className="mt-5 flex items-center gap-3">
+          <div
+            role="progressbar"
+            aria-label={t('booking.progress')}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress}
+            className="flex-1 h-2 rounded-full bg-[#EEF2F7] overflow-hidden"
+          >
+            <div className="h-full rounded-full bg-blue transition-[width] duration-500 ease-out" style={{ width: `${progress}%` }} />
           </div>
+          <span className="w-11 text-right text-[15px] font-semibold text-navy tabular-nums" aria-hidden="true">
+            {progress}%
+          </span>
+        </div>
 
-          {/* Right Column: Glass Form (7 cols) */}
-          <div className="lg:col-span-7">
-            <div className="relative rounded-2xl p-5 sm:p-8 glass-strong text-ink">
-              {!isSubmitted ? (
-                <form onSubmit={handleSubmit} noValidate>
-                  <fieldset disabled={submitting} className="space-y-5 min-w-0 border-0 p-0 m-0">
-                    <div className="border-b border-steel/15 pb-4 mb-2">
-                      <h3 className="font-display font-bold text-xl text-navy">{t('booking.form.title')}</h3>
-                      <p className="text-xs text-charcoal-muted mt-1">
-                        {t('booking.form.subtitle', { doctor: doctor.name })}
-                      </p>
+        <div className="mt-4 rounded-2xl border border-[#E5EAF1] bg-white p-4 sm:p-6 lg:p-8">
+          {!isSubmitted ? (
+            <form onSubmit={handleSubmit} noValidate>
+              <fieldset disabled={submitting} className="min-w-0 border-0 p-0 m-0 grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-7 lg:gap-10">
+                {/* Clinic, date, time */}
+                <div className="min-w-0 space-y-6">
+                  <div role="group" aria-labelledby={ids.clinicLabel}>
+                    <span id={ids.clinicLabel} className={SECTION_LABEL}>
+                      {t('booking.steps.clinic')}
+                    </span>
+                    <div className="grid grid-cols-2 gap-2">
+                      {BRANCH_IDS.map(id => {
+                        const selected = id === branchId;
+                        const c = clinicFor(id, lang);
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => selectBranch(id)}
+                            className={`min-h-[60px] px-3 py-2.5 rounded-xl border text-left transition-colors ${
+                              selected ? 'bg-blue border-blue text-white' : 'bg-white border-[#E5EAF1] text-navy hover:border-blue'
+                            }`}
+                          >
+                            <span className="block text-[15px] font-semibold leading-snug">{c.area}</span>
+                            <span className={`block text-[13px] mt-0.5 ${selected ? 'text-white/90' : 'text-muted'}`}>{hoursFor(id)}</span>
+                          </button>
+                        );
+                      })}
                     </div>
+                  </div>
 
-                    {/* Branch */}
-                    <div role="group" aria-labelledby="branch-label">
-                      <span id="branch-label" className={labelClass}>
-                        {t('booking.fields.branch')} <span className="text-red-500">*</span>
-                      </span>
-                      <div className="grid grid-cols-2 gap-2">
-                        {BRANCH_IDS.map(id => {
-                          const selected = id === branchId;
-                          const hours = hoursFor(id);
-                          return (
-                            <button
-                              key={id}
-                              type="button"
-                              aria-pressed={selected}
-                              onClick={() => setBranch(id)}
-                              className={`flex items-start gap-1.5 p-2.5 sm:p-3 rounded-xl border text-left transition-all ${
-                                selected
-                                  ? 'bg-teal border-teal text-white shadow-md'
-                                  : 'bg-warm-ivory/50 border-steel/30 text-navy hover:border-teal hover:bg-white'
-                              }`}
-                            >
-                              <MapPin className={`w-4 h-4 shrink-0 mt-0.5 ${selected ? 'text-white' : 'text-teal'}`} aria-hidden="true" />
-                              <span className="min-w-0">
-                                <span className="block text-sm font-semibold leading-snug">{branchName(id)}</span>
-                                {hours && (
-                                  <span className={`block text-[11px] mt-0.5 ${selected ? 'text-white/85' : 'text-steel'}`}>
-                                    {hours}
-                                  </span>
-                                )}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Date chips + slot grid */}
-                    <SlotPicker
-                      data={availability.data}
+                  <div id={ids.dates} tabIndex={-1} className="focus:outline-none">
+                    <span id={ids.dateLabel} className={SECTION_LABEL}>
+                      {t('booking.slots.dateLabel')}
+                    </span>
+                    <DateStrip
+                      data={availability.data?.locationId === branchId ? availability.data : null}
                       status={availability.status}
                       loadError={availability.error}
                       onRetry={() => refresh()}
                       selectedDate={formData.preferredDate}
-                      selectedTime={formData.preferredTime}
-                      joinWaitlist={formData.joinWaitlist}
-                      onSelectDate={selectDate}
-                      onSelectSlot={selectSlot}
-                      fieldError={errorText('slot')}
-                      notice={slotNoticeNode}
+                      onSelect={selectDate}
                       callHref={callHref}
                       callLabel={callLabel}
+                      labelId={ids.dateLabel}
                     />
+                  </div>
 
-                    {/* Patient Name */}
-                    <div>
-                      <label htmlFor="patientName" className={labelClass}>
-                        {t('booking.fields.name.label')} <span className="text-red-500">*</span>
-                      </label>
-                      <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-steel">
-                          <User className="w-4 h-4" />
-                        </div>
-                        <input
-                          ref={nameInputRef}
-                          type="text"
-                          id="patientName"
-                          name="patientName"
-                          autoComplete="name"
-                          value={formData.patientName}
-                          onChange={handleChange}
-                          placeholder={t('booking.fields.name.placeholder')}
-                          className={inputClass(!!errors.patientName)}
-                          aria-invalid={!!errors.patientName}
-                          aria-describedby={errors.patientName ? 'patientName-error' : undefined}
-                        />
-                      </div>
-                      {errors.patientName && (
-                        <p id="patientName-error" role="alert" className="mt-1 text-xs text-red-600 flex items-center gap-1">
-                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>{errorText('patientName')}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Patient Age */}
-                    <div>
-                      <label htmlFor="age" className={labelClass}>
-                        {t('booking.fields.age.label')} <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        id="age"
-                        name="age"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                        maxLength={3}
-                        autoComplete="off"
-                        value={formData.age ?? ''}
-                        onChange={handleChange}
-                        placeholder={t('booking.fields.age.placeholder')}
-                        className={`${inputClass(!!errors.age)} !pl-4 max-w-[8rem]`}
-                        aria-invalid={!!errors.age}
-                        aria-describedby={errors.age ? 'age-error' : undefined}
-                      />
-                      {errors.age && (
-                        <p id="age-error" role="alert" className="mt-1 text-xs text-red-600 flex items-center gap-1">
-                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>{errorText('age')}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Phone Number */}
-                    <div>
-                      <label htmlFor="phoneNumber" className={labelClass}>
-                        {t('booking.fields.phone.label')} <span className="text-red-500">*</span>
-                      </label>
-                      <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-steel">
-                          <Phone className="w-4 h-4" />
-                        </div>
-                        <input
-                          type="tel"
-                          id="phoneNumber"
-                          name="phoneNumber"
-                          autoComplete="tel-national"
-                          inputMode="tel"
-                          value={formData.phoneNumber}
-                          onChange={handleChange}
-                          placeholder={t('booking.fields.phone.placeholder')}
-                          className={inputClass(!!errors.phoneNumber)}
-                          aria-invalid={!!errors.phoneNumber}
-                          aria-describedby={errors.phoneNumber ? 'phoneNumber-error' : undefined}
-                        />
-                      </div>
-                      {errors.phoneNumber && (
-                        <p id="phoneNumber-error" role="alert" className="mt-1 text-xs text-red-600 flex items-center gap-1">
-                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>{errorText('phoneNumber')}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Reason for Visit */}
-                    <div>
-                      <label htmlFor="reason-select" className={labelClass}>
-                        {t('booking.fields.reason.label')}
-                      </label>
-                      <select
-                        id="reason-select"
-                        name="reasonForVisit"
-                        value={formData.reasonForVisit}
-                        onChange={handleChange}
-                        className="w-full px-4 py-2.5 rounded-xl border border-steel/30 text-sm text-navy bg-warm-ivory/50 focus:bg-white focus:border-teal transition-all"
-                      >
-                        {SERVICES_DATA.map(s => (
-                          <option key={s.id} value={s.id}>
-                            {t(`services.items.${s.id}.title`)}
-                          </option>
-                        ))}
-                        <option value={OTHER_REASON}>{t('booking.fields.reason.other')}</option>
-                      </select>
-                    </div>
-
-                    {/* Additional Message / Symptoms */}
-                    <div>
-                      <label htmlFor="additional-message" className={labelClass}>
-                        {t('booking.fields.notes.label')}
-                      </label>
-                      <textarea
-                        id="additional-message"
-                        name="additionalMessage"
-                        rows={2}
-                        value={formData.additionalMessage}
-                        onChange={handleChange}
-                        placeholder={t('booking.fields.notes.placeholder')}
-                        className={`w-full px-4 py-2.5 rounded-xl border text-sm text-navy bg-warm-ivory/50 focus:bg-white transition-all resize-none ${
-                          errors.additionalMessage ? 'border-red-500' : 'border-steel/30 focus:border-teal'
-                        }`}
-                        aria-invalid={!!errors.additionalMessage}
-                        aria-describedby={errors.additionalMessage ? 'additional-message-error' : undefined}
-                      />
-                      {errors.additionalMessage && (
-                        <p id="additional-message-error" role="alert" className="mt-1 text-xs text-red-600 flex items-center gap-1">
-                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>{errorText('additionalMessage')}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Honeypot: hidden from people and assistive tech; bots tend to fill it */}
-                    <div aria-hidden="true" className="absolute -left-[10000px] top-auto w-px h-px overflow-hidden">
-                      <label htmlFor="website">Website</label>
-                      <input
-                        type="text"
-                        id="website"
-                        name="website"
-                        tabIndex={-1}
-                        autoComplete="off"
-                        value={formData.website}
-                        onChange={handleChange}
-                      />
-                    </div>
-
-                    {/* Consent Checkbox */}
-                    <div>
-                      <label className="flex items-start gap-2.5 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          id="consent"
-                          name="consent"
-                          checked={formData.consent}
-                          onChange={handleChange}
-                          className="mt-0.5 rounded border-steel/40 text-teal focus:ring-teal w-4 h-4"
-                          aria-invalid={!!errors.consent}
-                          aria-describedby={errors.consent ? 'consent-error' : undefined}
-                        />
-                        <span className="text-xs text-charcoal-muted leading-snug">
-                          {t('booking.fields.consent', { clinic: clinic.name })}
-                        </span>
-                      </label>
-                      {errors.consent && (
-                        <p id="consent-error" role="alert" className="mt-1 text-xs text-red-600 flex items-center gap-1">
-                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>{errorText('consent')}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Booking errors: always mounted so screen readers announce them */}
-                    <div aria-live="assertive" className="empty:hidden">
-                      {submitError && (
-                        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 space-y-3">
+                  <div>
+                    <span id={ids.timeLabel} className={SECTION_LABEL}>
+                      {t('booking.slots.timeLabel')}
+                    </span>
+                    <TimeGrid
+                      day={day}
+                      selectedTime={formData.preferredTime}
+                      joinWaitlist={formData.joinWaitlist}
+                      onSelect={selectSlot}
+                      callHref={callHref}
+                      labelId={ids.timeLabel}
+                    />
+                    <FieldError id="slot-error" text={errorText('slot')} />
+                    {/* Always mounted so screen readers announce changes */}
+                    <div aria-live="polite" className="empty:hidden mt-3">
+                      {slotNotice && (
+                        <div className="p-3 rounded-xl bg-[#F5F8FC] border border-[#E5EAF1] text-sm text-navy space-y-2.5">
                           <p className="flex items-start gap-2">
-                            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-                            <span>{submitError.message(l10n)}</span>
+                            <AlertCircle className="w-4 h-4 text-blue shrink-0 mt-0.5" aria-hidden="true" />
+                            <span>{slotNotice.message(l10n)}</span>
                           </p>
-                          {submitError.kind === 'retry' && (
+                          {slotNotice.offer && (
                             <button
                               type="button"
-                              onClick={retryLastAttempt}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-red-200 text-red-700 font-semibold text-xs hover:bg-red-100"
+                              onClick={joinOfferedWaitlist}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue hover:bg-blue-2 text-white font-semibold text-sm"
                             >
-                              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-                              {t('booking.retry')}
+                              <Hourglass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              {t('booking.notice.joinWaitlistFor', { time: slotNotice.offer.slot.label })}
                             </button>
                           )}
-                          {submitError.kind === 'call' && (
-                            <a
-                              href={callHref}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-steel/30 text-navy font-semibold text-xs hover:border-teal"
-                            >
-                              <Phone className="w-3.5 h-3.5 text-teal" aria-hidden="true" />
-                              {callLabel}
-                            </a>
-                          )}
                         </div>
                       )}
-                    </div>
-
-                    {/* Submit Button */}
-                    <div className="pt-2">
-                      {offerActive && (
-                        <p className="mb-2 flex justify-center">
-                          <span className="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold text-center">
-                            <Gift className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                            {t('booking.offer.badge')}
-                            {offer?.endDate && (
-                              <span className="font-normal">
-                                · {t('booking.offer.until', { date: formatDate(offer.endDate, { day: 'numeric', month: 'long' }) })}
-                              </span>
-                            )}
-                          </span>
-                        </p>
-                      )}
-                      <button
-                        type="submit"
-                        aria-busy={submitting}
-                        className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl liquid-btn bg-teal hover:bg-teal-hover text-white font-semibold text-sm sm:text-base transition-all shadow-md hover:shadow-lg active:scale-[0.99] disabled:opacity-70 disabled:cursor-wait"
-                      >
-                        {submitting ? (
-                          <>
-                            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                            <span>{t('booking.submit.busy')}</span>
-                          </>
-                        ) : (
-                          <>
-                            {formData.joinWaitlist ? <Hourglass className="w-4 h-4" /> : <Send className="w-4 h-4" />}
-                            <span>{formData.joinWaitlist ? t('booking.submit.waitlist') : t('booking.submit.confirm')}</span>
-                          </>
-                        )}
-                      </button>
-                      <p className="text-xs text-steel text-center mt-2">
-                        {t('booking.submit.note')}
-                      </p>
-                    </div>
-                  </fieldset>
-                </form>
-              ) : (
-                result &&
-                submittedData && (
-                  <div className="text-center py-4 space-y-6 animate-in fade-in duration-300">
-                    <div
-                      className={`w-14 h-14 rounded-full flex items-center justify-center mx-auto ${
-                        isWaitlisted ? 'bg-navy/10 text-navy' : 'bg-teal-subtle text-teal'
-                      }`}
-                    >
-                      {isWaitlisted ? <Hourglass className="w-7 h-7" /> : <CheckCircle className="w-8 h-8" />}
-                    </div>
-
-                    <div aria-live="polite">
-                      <h3 className="font-display font-bold text-2xl text-navy">
-                        {isWaitlisted
-                          ? t('confirmation.titleWaitlisted', { pos: result.waitlistPos ?? '' })
-                          : t('confirmation.titleConfirmed')}
-                      </h3>
-                      <p className="text-sm text-charcoal-muted mt-2 max-w-md mx-auto leading-relaxed">
-                        {/* Trans escapes {{values}} before reading the <b> tags, so the name is never parsed as markup */}
-                        {isWaitlisted ? (
-                          <Trans
-                            t={t}
-                            i18nKey="confirmation.textWaitlisted"
-                            values={{
-                              name: submittedData.patientName,
-                              pos: result.waitlistPos ?? '',
-                              time: result.slotLabel,
-                              date: bookedDate,
-                            }}
-                            components={{ b: <strong className="text-navy" /> }}
-                          />
-                        ) : (
-                          <Trans
-                            t={t}
-                            i18nKey="confirmation.textConfirmed"
-                            values={{ name: submittedData.patientName }}
-                            components={{ b: <strong className="text-navy" /> }}
-                          />
-                        )}
-                      </p>
-                    </div>
-
-                    {/* Website offer: tell them clearly the check-up is free */}
-                    {result.offer && (
-                      <div role="status" className="p-4 rounded-xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900">
-                        <p className="flex items-center justify-center gap-2 font-display font-bold text-lg">
-                          <Gift className="w-5 h-5 text-emerald-600" aria-hidden="true" />
-                          <span>{t('confirmation.offer.title')}</span>
-                        </p>
-                        <p className="text-sm font-semibold mt-0.5">{t('confirmation.offer.text')}</p>
-                      </div>
-                    )}
-
-                    {/* Booking Summary Box */}
-                    <div className="p-4 rounded-xl bg-white/60 border border-white text-left text-xs space-y-2">
-                      {[
-                        { key: 'id', label: t('confirmation.summary.bookingId'), value: result.bookingId },
-                        { key: 'patient', label: t('confirmation.summary.patient'), value: submittedData.patientName },
-                        { key: 'clinic', label: t('confirmation.summary.clinic'), value: bookedClinicName },
-                        { key: 'date', label: t('confirmation.summary.date'), value: bookedDate },
-                        { key: 'time', label: t('confirmation.summary.time'), value: result.slotLabel },
-                        { key: 'status', label: t('confirmation.summary.status'), value: statusText },
-                      ].map(({ key, label, value }) => (
-                        <div key={key} className="flex justify-between gap-3">
-                          <span className="text-steel shrink-0">{label}</span>
-                          <span
-                            className={`font-semibold text-navy text-right ${
-                              key === 'id' ? 'font-mono text-sm tracking-wide select-all' : ''
-                            }`}
-                          >
-                            {value}
-                          </span>
-                        </div>
-                      ))}
-                      {!isWaitlisted && (
-                        <p className="pt-2 border-t border-warm-border text-charcoal">{t('confirmation.arriveEarly')}</p>
-                      )}
-                    </div>
-
-                    <div className="space-y-3">
-                      {/* WhatsApp: real booking details to that branch's number */}
-                      {waNumber && (
-                        <a
-                          href={whatsAppLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-semibold text-sm transition-all shadow-md active:scale-[0.99] group"
-                        >
-                          <WhatsAppIcon variant="brand" className="w-5 h-5 shrink-0 shadow-sm" />
-                          <span className="text-center">{t('confirmation.sendWhatsApp', { number: waDisplay })}</span>
-                        </a>
-                      )}
-
-                      <a
-                        href={`tel:${bookedClinic.phones[0].raw}`}
-                        className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white border border-steel/30 hover:border-teal text-navy font-medium text-xs transition-all"
-                      >
-                        <Phone className="w-3.5 h-3.5 text-teal" />
-                        <span className="text-center">{t('confirmation.callDirect', { number: bookedClinic.phones[0].number })}</span>
-                      </a>
-
-                      <button
-                        type="button"
-                        onClick={bookFamilyMember}
-                        className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-teal-subtle border border-teal/30 hover:bg-white text-teal-dark font-semibold text-xs transition-all"
-                      >
-                        <Users className="w-3.5 h-3.5" />
-                        <span className="text-center">{t('confirmation.bookFamily')}</span>
-                      </button>
-                    </div>
-
-                    <div className="pt-2">
-                      <button
-                        type="button"
-                        onClick={handleReset}
-                        className="inline-flex items-center gap-1.5 text-xs text-steel hover:text-navy underline underline-offset-2"
-                      >
-                        <RotateCcw className="w-3 h-3" />
-                        <span>{t('confirmation.newBooking')}</span>
-                      </button>
                     </div>
                   </div>
-                )
-              )}
-            </div>
-          </div>
+                </div>
+
+                {/* Patient details and confirm */}
+                <div className="min-w-0 space-y-5 lg:border-l lg:border-[#E5EAF1] lg:pl-10">
+                  {/* The chosen time stays in view while the details are filled in */}
+                  <div
+                    aria-live="polite"
+                    className={`flex items-center gap-3 p-3.5 rounded-2xl border transition-colors duration-300 ${
+                      chosenSlot ? 'bg-[#EAF3FF] border-[#C5DAF7]' : 'bg-[#F5F8FC] border-[#E5EAF1]'
+                    }`}
+                  >
+                    <span
+                      className={`grid place-items-center w-11 h-11 shrink-0 rounded-full transition-colors duration-300 ${
+                        chosenSlot ? 'bg-white text-blue shadow-[0_2px_8px_rgba(8,102,233,0.15)]' : 'bg-white text-[#A3AEBF]'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      <Clock className="w-5 h-5" />
+                    </span>
+                    {chosenSlot ? (
+                      // key: re-runs the short fade whenever another slot or date is chosen
+                      <span key={`${formData.preferredDate} ${formData.preferredTime}`} className="selected-time-in min-w-0">
+                        <span className="block text-[13px] font-medium text-[#52647D]">{t('booking.selectedTime')}</span>
+                        <span className="block mt-0.5 text-navy">
+                          <strong className="text-[19px] font-bold">{chosenSlot.label}</strong>
+                          <span className="text-[15px] font-medium">
+                            {' · '}
+                            {formatDate(formData.preferredDate, { weekday: 'long', day: 'numeric', month: 'long' })}
+                          </span>
+                        </span>
+                        {formData.joinWaitlist && (
+                          <span className="block mt-1 text-[14px] text-muted">
+                            {t('booking.slots.waitlistHint', { pos: chosenSlot.waitlistCount + 1 })}
+                          </span>
+                        )}
+                      </span>
+                    ) : (
+                      <span className="text-[15px] text-muted">{t('booking.noTimeYet')}</span>
+                    )}
+                  </div>
+
+                  <div>
+                    <label htmlFor="patientName" className={FIELD_LABEL}>
+                      {t('booking.fields.name.label')}
+                    </label>
+                    <input
+                      ref={nameInputRef}
+                      type="text"
+                      id="patientName"
+                      name="patientName"
+                      autoComplete="name"
+                      value={formData.patientName}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      placeholder={t('booking.fields.name.placeholder')}
+                      className={inputClass(!!errors.patientName)}
+                      aria-invalid={!!errors.patientName}
+                      aria-describedby={errors.patientName ? 'patientName-error' : undefined}
+                    />
+                    <FieldError id="patientName-error" text={errorText('patientName')} />
+                  </div>
+
+                  <div>
+                    <label htmlFor="phoneNumber" className={FIELD_LABEL}>
+                      {t('booking.fields.phone.label')}
+                    </label>
+                    <input
+                      type="tel"
+                      id="phoneNumber"
+                      name="phoneNumber"
+                      autoComplete="tel-national"
+                      inputMode="tel"
+                      value={formData.phoneNumber}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      placeholder={t('booking.fields.phone.placeholder')}
+                      className={inputClass(!!errors.phoneNumber)}
+                      aria-invalid={!!errors.phoneNumber}
+                      aria-describedby={errors.phoneNumber ? 'phoneNumber-error' : undefined}
+                    />
+                    <FieldError id="phoneNumber-error" text={errorText('phoneNumber')} />
+                  </div>
+
+                  {/* Honeypot: hidden from people and assistive tech; bots tend to fill it */}
+                  <div aria-hidden="true" className="absolute -left-[10000px] top-auto w-px h-px overflow-hidden">
+                    <label htmlFor="website">Website</label>
+                    <input type="text" id="website" name="website" tabIndex={-1} autoComplete="off" value={formData.website} onChange={handleChange} />
+                  </div>
+
+                  <div>
+                    <label className="flex items-start gap-2.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        id="consent"
+                        name="consent"
+                        checked={formData.consent}
+                        onChange={handleChange}
+                        className="mt-1 rounded border-[#C5D2E3] text-blue focus:ring-blue w-4 h-4"
+                        aria-invalid={!!errors.consent}
+                        aria-describedby={errors.consent ? 'consent-error' : undefined}
+                      />
+                      <span className="text-[14px] text-muted leading-snug">{t('booking.fields.consent', { clinic: clinic.name })}</span>
+                    </label>
+                    <FieldError id="consent-error" text={errorText('consent')} />
+                  </div>
+
+                  {/* Booking errors: always mounted so screen readers announce them */}
+                  <div aria-live="assertive" className="empty:hidden">
+                    {submitError && (
+                      <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 space-y-3">
+                        <p className="flex items-start gap-2">
+                          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                          <span>{submitError.message(l10n)}</span>
+                        </p>
+                        {submitError.kind === 'retry' && (
+                          <button
+                            type="button"
+                            onClick={retryLastAttempt}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-red-200 text-red-700 font-semibold text-xs hover:bg-red-100"
+                          >
+                            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                            {t('booking.retry')}
+                          </button>
+                        )}
+                        {submitError.kind === 'call' && (
+                          <a
+                            href={callHref}
+                            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-[#E5EAF1] text-navy font-semibold text-xs hover:border-blue"
+                          >
+                            <Phone className="w-3.5 h-3.5 text-blue" aria-hidden="true" />
+                            {callLabel}
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <button
+                      type="submit"
+                      aria-busy={submitting}
+                      className="btn-book-glow w-full h-14 flex items-center justify-center gap-2 px-6 rounded-xl bg-[#0866E9] hover:bg-[#0758C7] text-white font-semibold text-[17px] disabled:opacity-70 disabled:cursor-wait"
+                    >
+                      {submitting ? (
+                        <>
+                          <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                          <span>{t('booking.submit.busy')}</span>
+                        </>
+                      ) : (
+                        <span>{formData.joinWaitlist ? t('booking.submit.waitlist') : t('booking.submit.confirm')}</span>
+                      )}
+                    </button>
+                    {offerActive && (
+                      <p className="mt-3 flex items-center justify-center gap-1.5 text-[14px] text-navy text-center">
+                        <Gift className="w-4 h-4 text-blue shrink-0" aria-hidden="true" />
+                        <span>
+                          {t('booking.offer.badge')}
+                          {offer?.endDate && (
+                            <span className="text-muted">
+                              {' '}
+                              · {t('booking.offer.until', { date: formatDate(offer.endDate, { day: 'numeric', month: 'long' }) })}
+                            </span>
+                          )}
+                        </span>
+                      </p>
+                    )}
+                    <p className="mt-2 flex items-center justify-center gap-1.5 text-[13px] text-muted text-center">
+                      <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{t('booking.privacy')}</span>
+                    </p>
+                  </div>
+                </div>
+              </fieldset>
+            </form>
+          ) : (
+            result &&
+            submittedData && (
+              <BookingSuccess
+                result={result}
+                patientName={submittedData.patientName}
+                headingRef={successRef}
+                onBookAnother={bookAnother}
+              />
+            )
+          )}
         </div>
       </div>
     </section>
   );
 };
+
+/** Success: only after the backend has confirmed the booking (or waitlist place) */
+const BookingSuccess: React.FC<{
+  result: BookingResult;
+  patientName: string;
+  headingRef: React.RefObject<HTMLHeadingElement>;
+  onBookAnother: () => void;
+}> = ({ result, patientName, headingRef, onBookAnother }) => {
+  const { t, lang, formatDate } = useLang();
+  const booked = isBranchId(result.locationId) ? clinicFor(result.locationId, lang) : null;
+  const clinicName = booked ? t('booking.branchName', { name: booked.name, area: booked.area }) : result.locationName;
+  const waitlisted = result.status === 'Waitlisted';
+  const status = waitlisted ? t('confirmation.status.waitlisted', { pos: result.waitlistPos ?? '' }) : t('confirmation.status.confirmed');
+  const date = formatDate(result.date, { weekday: 'long', day: 'numeric', month: 'long' });
+  const whatsAppLink = whatsappUrl(
+    t('confirmation.whatsapp.message', {
+      bookingId: result.bookingId,
+      name: patientName,
+      clinic: clinicName,
+      date,
+      time: result.slotLabel,
+      status,
+    }) + (result.offer ? `\n${t('confirmation.whatsapp.offerLine')}` : '')
+  );
+
+  const rows = [
+    { key: 'clinic', label: t('confirmation.summary.clinic'), value: clinicName },
+    { key: 'date', label: t('confirmation.summary.date'), value: date },
+    { key: 'time', label: t('confirmation.summary.time'), value: result.slotLabel },
+    ...(waitlisted ? [{ key: 'status', label: t('confirmation.summary.status'), value: status }] : []),
+  ];
+
+  return (
+    <div className="relative max-w-xl mx-auto text-center py-2 sm:py-4">
+      {!waitlisted && <Confetti />}
+      {!waitlisted && <SideConfetti />}
+      <p className="text-[44px] leading-none" aria-hidden="true">
+        {waitlisted ? '⏳' : '🎉'}
+      </p>
+      <h3 ref={headingRef} tabIndex={-1} className="mt-3 font-display text-[26px] sm:text-[30px] font-semibold text-navy focus:outline-none">
+        {waitlisted ? t('confirmation.titleWaitlisted', { pos: result.waitlistPos ?? '' }) : t('confirmation.titleConfirmed')}
+      </h3>
+      <p className="mt-2 text-[15px] text-muted">
+        <Trans
+          t={t}
+          i18nKey={waitlisted ? 'confirmation.textWaitlisted' : 'confirmation.textConfirmed'}
+          values={{ name: patientName, pos: result.waitlistPos ?? '', time: result.slotLabel, date }}
+          components={{ b: <strong className="text-navy font-semibold" /> }}
+        />
+      </p>
+
+      <div className="mt-6 p-4 rounded-2xl bg-[#F5F8FC]">
+        <p className="text-[13px] font-medium uppercase tracking-wider text-muted">{t('confirmation.summary.bookingId')}</p>
+        <p className="mt-1 font-mono text-[26px] sm:text-[30px] font-semibold tracking-wide text-navy select-all">{result.bookingId}</p>
+      </div>
+
+      <dl className="mt-4 text-left text-[15px] divide-y divide-[#E5EAF1] border-y border-[#E5EAF1]">
+        {rows.map(r => (
+          <div key={r.key} className="flex justify-between gap-4 py-2.5">
+            <dt className="text-muted shrink-0">{r.label}</dt>
+            <dd className="font-medium text-navy text-right">{r.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {result.offer && (
+        <p role="status" className="mt-4 flex items-center justify-center gap-2 text-[15px] font-medium text-navy">
+          <Gift className="w-4 h-4 text-blue" aria-hidden="true" />
+          {t('confirmation.offer.title')}
+        </p>
+      )}
+
+      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <a
+          href={whatsAppLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 h-[52px] px-4 rounded-xl bg-white border border-[#E5EAF1] hover:border-whatsapp text-navy font-semibold text-[15px] transition-colors"
+        >
+          <WhatsAppIcon variant="brand" className="w-5 h-5 shrink-0" />
+          {t('confirmation.sendWhatsAppShort')}
+        </a>
+        <button
+          type="button"
+          onClick={onBookAnother}
+          className="inline-flex items-center justify-center gap-2 h-[52px] px-4 rounded-xl bg-blue hover:bg-blue-2 text-white font-semibold text-[15px] transition-colors"
+        >
+          <CalendarPlus className="w-5 h-5 shrink-0" aria-hidden="true" />
+          {t('confirmation.bookAnother')}
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/** A short, quiet burst (about 1.5 s, once); nothing for reduced motion (index.css) */
+const CONFETTI = Array.from({ length: 18 }, (_, i) => ({
+  left: 6 + ((i * 37) % 88),
+  delay: (i % 6) * 70,
+  drift: ((i * 53) % 60) - 30,
+  color: ['#0866E9', '#7FB0F5', '#FFD23F', '#102B60'][i % 4],
+  rotate: (i * 47) % 360,
+}));
+
+/**
+ * Two small pops on the card's left and right edges (once, about 1.3 s): particles start at the edge and
+ * move outward, away from the text and Booking ID. Blue, light blue, white and a little gold.
+ * Nothing for reduced motion (index.css).
+ */
+const SIDE_COLORS = ['#0866E9', '#7FB0F5', '#FFFFFF', '#BFDBFE', '#0866E9', '#FFD23F'];
+const SIDE_CONFETTI = (['left', 'right'] as const).flatMap(side =>
+  Array.from({ length: 9 }, (_, i) => ({
+    side,
+    top: 8 + ((i * 29) % 56), // % of the card height: from the icon down to the details
+    dx: (side === 'left' ? -1 : 1) * (22 + ((i * 17) % 34)),
+    dy: ((i * 23) % 44) - 26,
+    size: 4 + (i % 3) * 1.5,
+    round: i % 3 === 1,
+    color: SIDE_COLORS[(i + (side === 'right' ? 3 : 0)) % SIDE_COLORS.length],
+    delay: 120 + (i % 5) * 60,
+    rot: (i * 61) % 300,
+  }))
+);
+
+const SideConfetti: React.FC = () => (
+  <div className="booking-side-confetti pointer-events-none absolute inset-0" aria-hidden="true">
+    {SIDE_CONFETTI.map((p, i) => (
+      <span
+        key={i}
+        className="absolute shadow-[0_0_0_1px_rgba(8,102,233,0.18)]"
+        style={
+          {
+            top: `${p.top}%`,
+            [p.side]: '-2px',
+            width: `${p.size}px`,
+            height: `${p.round ? p.size : p.size * 1.6}px`,
+            borderRadius: p.round ? '9999px' : '1.5px',
+            background: p.color,
+            animationDelay: `${p.delay}ms`,
+            '--dx': `${p.dx}px`,
+            '--dy': `${p.dy}px`,
+            '--rot': `${p.rot}deg`,
+          } as React.CSSProperties
+        }
+      />
+    ))}
+  </div>
+);
+
+const Confetti: React.FC = () => (
+  <div className="booking-confetti pointer-events-none absolute inset-x-0 -top-2 h-40 overflow-hidden" aria-hidden="true">
+    {CONFETTI.map((p, i) => (
+      <span
+        key={i}
+        className="absolute top-0 w-1.5 h-3 rounded-sm"
+        style={
+          {
+            left: `${p.left}%`,
+            background: p.color,
+            animationDelay: `${p.delay}ms`,
+            '--drift': `${p.drift}px`,
+            '--rot': `${p.rotate}deg`,
+          } as React.CSSProperties
+        }
+      />
+    ))}
+  </div>
+);

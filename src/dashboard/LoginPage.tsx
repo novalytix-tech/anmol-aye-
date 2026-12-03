@@ -42,12 +42,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ notice, onLogin }) => {
         <div className="mb-5">
           <DoctorBrand variant="plain" />
         </div>
-        <h1 className="font-display font-extrabold text-2xl text-navy">Reception login</h1>
-        <p className="text-sm text-charcoal-muted mt-1">Anmol Eye Clinic, Yashoda Nagar · Hemlata Clinic, Kidwai Nagar</p>
+        <h1 className="font-display font-extrabold text-2xl text-ink">Reception login</h1>
+        <p className="text-sm text-body mt-1">Anmol Eye Clinic, Yashoda Nagar · Hemlata Clinic, Kidwai Nagar</p>
 
         {notice && (
-          <p role="status" className="mt-4 p-3 rounded-lg bg-teal-subtle border border-teal/30 text-sm text-navy flex items-start gap-2">
-            <Info className="w-4 h-4 text-teal shrink-0 mt-0.5" aria-hidden="true" />
+          <p role="status" className="mt-4 p-3 rounded-lg bg-blue-soft border border-blue/30 text-sm text-ink flex items-start gap-2">
+            <Info className="w-4 h-4 text-blue shrink-0 mt-0.5" aria-hidden="true" />
             {notice}
           </p>
         )}
@@ -56,7 +56,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ notice, onLogin }) => {
           {/* Fixed username so password managers can save and fill the reception password */}
           <input type="text" name="username" autoComplete="username" value="reception" readOnly hidden />
           <div>
-            <label htmlFor="password" className="block text-xs font-semibold text-charcoal-muted uppercase tracking-wide mb-1">
+            <label htmlFor="password" className="block text-xs font-semibold text-body uppercase tracking-wide mb-1">
               Password
             </label>
             <div className="relative">
@@ -69,8 +69,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ notice, onLogin }) => {
                 onChange={e => setPassword(e.target.value)}
                 aria-invalid={!!error}
                 aria-describedby={error ? 'password-error' : undefined}
-                className={`w-full pl-3 pr-11 py-2.5 rounded-lg border bg-white text-navy focus:outline-none focus:ring-2 focus:ring-teal/30 ${
-                  error ? 'border-red-500' : 'border-steel-border focus:border-teal'
+                className={`w-full pl-3 pr-11 py-2.5 rounded-lg border bg-white text-ink focus:outline-none focus:ring-2 focus:ring-blue/30 ${
+                  error ? 'border-red-500' : 'border-line focus:border-blue'
                 }`}
               />
               <button
@@ -78,7 +78,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ notice, onLogin }) => {
                 onClick={() => setShow(s => !s)}
                 aria-label={show ? 'Hide password' : 'Show password'}
                 aria-pressed={show}
-                className="absolute right-1 top-1/2 -translate-y-1/2 p-2 rounded-md text-steel hover:text-navy"
+                className="absolute right-1 top-1/2 -translate-y-1/2 p-2 rounded-md text-muted hover:text-ink"
               >
                 {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>

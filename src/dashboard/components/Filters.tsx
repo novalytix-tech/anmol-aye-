@@ -34,7 +34,7 @@ const STATUS_OPTIONS: [StatusFilter, string][] = [
 ];
 
 const selectClass =
-  'w-full px-2.5 py-2 rounded-lg border border-steel-border bg-white text-sm text-navy focus:outline-none focus:ring-2 focus:ring-teal/30 focus:border-teal';
+  'w-full px-2.5 py-2 rounded-lg border border-line bg-white text-sm text-ink focus:outline-none focus:ring-2 focus:ring-blue/30 focus:border-blue';
 
 export const Filters: React.FC<FiltersProps> = props => {
   const { today, date, maxDate } = props;
@@ -43,7 +43,7 @@ export const Filters: React.FC<FiltersProps> = props => {
     d,
   ]);
   return (
-    <div className="bg-white rounded-xl border border-warm-border shadow-subtle p-3 space-y-3 print:hidden">
+    <div className="bg-white rounded-xl border border-line shadow-subtle p-3 space-y-3 print:hidden">
       <div className="flex flex-wrap items-end gap-2">
         <div role="group" aria-label="Date" className="flex flex-wrap gap-1.5">
           {quick.map(([label, d]) => (
@@ -53,7 +53,7 @@ export const Filters: React.FC<FiltersProps> = props => {
               aria-pressed={date === d}
               onClick={() => props.onDate(d)}
               className={`px-3 py-2 rounded-lg border text-sm font-semibold transition-colors ${
-                date === d ? 'bg-teal border-teal text-white' : 'bg-white border-steel-border text-navy hover:border-teal'
+                date === d ? 'bg-blue border-blue text-white' : 'bg-white border-line text-ink hover:border-blue'
               }`}
             >
               {label}
@@ -71,12 +71,12 @@ export const Filters: React.FC<FiltersProps> = props => {
           />
         </label>
         {props.viewOnly && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-steel-subtle border border-steel-border text-xs font-semibold text-charcoal-muted">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-page border border-line text-xs font-semibold text-body">
             <Eye className="w-3.5 h-3.5" aria-hidden="true" /> Past date, view only
           </span>
         )}
         <div className="flex items-center gap-2 ml-auto">
-          <span className="text-xs text-steel" aria-live="polite">
+          <span className="text-xs text-muted" aria-live="polite">
             {props.lastUpdated ? `Updated ${clockTime(props.lastUpdated)}` : ''}
           </span>
           <button type="button" onClick={props.onRefresh} disabled={props.refreshing} className="btn-secondary" aria-label="Refresh bookings">
@@ -99,7 +99,7 @@ export const Filters: React.FC<FiltersProps> = props => {
         </label>
         <label className="relative">
           <span className="sr-only">Search by name, phone or Booking ID</span>
-          <Search className="w-4 h-4 text-steel absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <Search className="w-4 h-4 text-muted absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
           <input
             type="search"
             value={props.query}

@@ -86,7 +86,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({ preset, defaultLocatio
       aria-pressed={source === value}
       onClick={() => setSource(value)}
       className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border text-sm font-semibold ${
-        source === value ? 'bg-teal border-teal text-white' : 'bg-white border-steel-border text-navy hover:border-teal'
+        source === value ? 'bg-blue border-blue text-white' : 'bg-white border-line text-ink hover:border-blue'
       }`}
     >
       <Icon className="w-4 h-4" aria-hidden="true" />
@@ -169,7 +169,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({ preset, defaultLocatio
         {errors.patient && <ErrorBox>{errors.patient}</ErrorBox>}
 
         <div className="grid grid-cols-[6rem_1fr] gap-3">
-          <Field id="wi-age" label="Age" required error={errors.fields.age}>
+          <Field id="wi-age" label="Age" error={errors.fields.age}>
             {(d, inv) => (
               <input id="wi-age" inputMode="numeric" value={age} onChange={e => setAge(e.target.value)} aria-describedby={d} aria-invalid={inv} className={inputClass(errors.fields.age)} />
             )}

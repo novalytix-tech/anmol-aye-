@@ -85,10 +85,11 @@ export const SlotChooser: React.FC<SlotChooserProps> = ({
   const closedDay = schedule?.summary.closed ? schedule.summary.closedDay ?? 'this day' : null;
   const rows = listData ? (schedule?.summary.closed ? [] : schedule?.rows ?? []) : null;
 
-  // Walk-in and reschedule hide ended slots on today.
+  // Walk-in and reschedule hide ended slots on today. Old-grid times (offGrid) are never offered: the backend
+  // only takes the current SlotMinutes grid.
   const options: Option[] = useMemo(() => {
     return (rows ?? [])
-      .filter(row => mode === 'block' || !row.ended)
+      .filter(row => !row.offGrid && (mode === 'block' || !row.ended))
       .map(row => {
         const occupant = row.occupants[0];
         if (row.block) return { row, selectable: false, tag: 'Blocked' };
@@ -114,11 +115,11 @@ export const SlotChooser: React.FC<SlotChooserProps> = ({
   return (
     <div role="group" aria-labelledby={labelId} aria-describedby={error ? errorId : undefined} aria-busy={rows === null && !loadError}>
       <span id={labelId} className={labelClass}>
-        {label} <span className="text-red-500">*</span>
+        {label} <span className="text-blue">*</span>
       </span>
 
       {!/^\d{4}-\d{2}-\d{2}$/.test(date) ? (
-        <p className="text-sm text-steel">Choose a date first.</p>
+        <p className="text-sm text-muted">Choose a date first.</p>
       ) : loadError ? (
         <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 flex flex-wrap items-center gap-2">
           <AlertCircle className="w-4 h-4" aria-hidden="true" />
@@ -130,18 +131,18 @@ export const SlotChooser: React.FC<SlotChooserProps> = ({
       ) : rows === null ? (
         <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5" aria-hidden="true">
           {Array.from({ length: 8 }, (_, i) => (
-            <div key={i} className="h-11 rounded-lg bg-steel/15 animate-pulse" />
+            <div key={i} className="h-11 rounded-lg bg-muted/15 animate-pulse" />
           ))}
         </div>
       ) : closedDay ? (
-        <p className="text-sm text-steel">The clinic is closed on {closedDay}s. Choose another date.</p>
+        <p className="text-sm text-muted">The clinic is closed on {closedDay}s. Choose another date.</p>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-steel">No slots are set up for this branch.</p>
+        <p className="text-sm text-muted">No slots are set up for this branch.</p>
       ) : options.length === 0 ? (
-        <p className="text-sm text-steel">Today&apos;s slots are already over. Try another date or branch.</p>
+        <p className="text-sm text-muted">Today&apos;s slots are already over. Try another date or branch.</p>
       ) : (
         <>
-          {!anySelectable && <p className="mb-2 text-sm text-steel">No free slots on this date. Try another date or branch.</p>}
+          {!anySelectable && <p className="mb-2 text-sm text-muted">No free slots on this date. Try another date or branch.</p>}
           <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
             {options.map(o => {
               const selected = !!value && o.selectable && value.time === o.row.time && value.waitlist === o.waitlist;
@@ -154,7 +155,7 @@ export const SlotChooser: React.FC<SlotChooserProps> = ({
                     aria-pressed={false}
                     aria-label={`${o.row.label}, unavailable: ${o.tag.toLowerCase()}`}
                     onClick={e => e.preventDefault()}
-                    className="h-11 rounded-lg border border-steel/15 bg-steel/10 text-steel-light cursor-not-allowed leading-tight"
+                    className="h-11 rounded-lg border border-line bg-muted/10 text-muted cursor-not-allowed leading-tight"
                   >
                     <span className="block text-xs font-medium">{o.row.label}</span>
                     <span className="block text-[10px]">{o.tag}</span>
@@ -171,11 +172,11 @@ export const SlotChooser: React.FC<SlotChooserProps> = ({
                   className={`h-11 rounded-lg border leading-tight transition-colors ${
                     selected
                       ? o.waitlist
-                        ? 'bg-amber-600 border-amber-600 text-white'
-                        : 'bg-teal border-teal text-white'
+                        ? 'bg-navy border-navy text-white'
+                        : 'bg-blue border-blue text-white'
                       : o.waitlist
-                      ? 'border-dashed border-amber-400 bg-amber-50 text-amber-900 hover:bg-amber-100'
-                      : 'border-steel-border bg-white text-navy hover:border-teal'
+                      ? 'border-dashed border-yellow-dark bg-yellow-bg text-navy hover:bg-yellow/40'
+                      : 'border-line bg-white text-ink hover:border-blue'
                   }`}
                 >
                   <span className="block text-xs font-semibold">{o.row.label}</span>

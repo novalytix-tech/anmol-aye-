@@ -2,20 +2,19 @@ import React, { useId, useRef } from 'react';
 import type { BranchId } from '../../data/clinicData';
 import { clinicFor, useBranch } from '../../context/BranchContext';
 import { useLang } from '../../lib/i18n';
+import { PinIcon } from './WireIcons';
 
 const OPTIONS: BranchId[] = ['yashoda', 'kidwai'];
 
 interface BranchSelectorProps {
-  /** compact: "Clinic:" + small segmented control (navbar). full: full-width with "Choose clinic" heading (menu). */
-  variant?: 'compact' | 'full';
+  variant?: 'hero' | 'full';
   className?: string;
 }
 
 /**
- * Which clinic the page shows. A radio group (arrow keys, Home/End) styled as a segmented control.
- * Changing it updates every branch-dependent detail through BranchContext.
+ * Clinic branch toggle (radio group with arrow-key navigation).
  */
-export const BranchSelector: React.FC<BranchSelectorProps> = ({ variant = 'compact', className = '' }) => {
+export const BranchSelector: React.FC<BranchSelectorProps> = ({ variant = 'hero', className = '' }) => {
   const { branchId, setBranch } = useBranch();
   const { t, lang } = useLang();
   const labelId = useId();
@@ -46,12 +45,12 @@ export const BranchSelector: React.FC<BranchSelectorProps> = ({ variant = 'compa
   const full = variant === 'full';
 
   return (
-    <div className={full ? className : `items-center gap-2 ${className}`}>
+    <div className={className}>
       <span
         id={labelId}
-        className={full ? 'block text-xs font-semibold uppercase tracking-wider text-steel mb-2' : 'text-xs font-semibold text-steel'}
+        className={full ? 'block text-[13px] font-bold uppercase tracking-wider text-[#263B5B] mb-2' : 'sr-only'}
       >
-        {full ? t('branch.chooseClinic') : t('branch.clinicLabel')}
+        {t('branch.chooseClinic')}
       </span>
       <div
         role="radiogroup"
@@ -59,8 +58,8 @@ export const BranchSelector: React.FC<BranchSelectorProps> = ({ variant = 'compa
         onKeyDown={onKeyDown}
         className={
           full
-            ? 'grid grid-cols-2 gap-1 p-1 rounded-xl bg-steel/10 border border-steel/15'
-            : 'inline-flex p-0.5 rounded-lg bg-white/80 border border-steel/25 shadow-subtle'
+            ? 'grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#F5F9FF] border border-[#D7E4F5]'
+            : 'grid grid-cols-2 lg:inline-grid lg:min-w-[360px] w-full lg:w-auto gap-1 p-1 rounded-full bg-white border border-[#D7E4F5] shadow-[0_4px_14px_rgba(16,43,96,0.07)]'
         }
       >
         {OPTIONS.map((id, i) => {
@@ -78,13 +77,33 @@ export const BranchSelector: React.FC<BranchSelectorProps> = ({ variant = 'compa
               tabIndex={checked ? 0 : -1}
               title={`${b.name}, ${b.area}`}
               onClick={() => setBranch(id)}
-              className={`rounded-md font-semibold whitespace-nowrap transition-colors ${
-                full ? 'px-3 py-2.5 text-sm text-left rounded-lg' : 'px-2.5 py-1.5 text-xs'
-              } ${checked ? 'bg-teal text-white shadow-sm' : 'text-navy hover:bg-white'}`}
+              className={
+                full
+                  ? `px-3 py-2.5 text-sm text-left rounded-xl font-semibold border transition-all duration-200 ${
+                      checked
+                        ? 'bg-[#0866E9] border-[#0866E9] text-white shadow-sm'
+                        : 'bg-white border-[#D7E4F5] text-[#102B60] hover:border-[#0866E9] hover:bg-[#EAF3FF]'
+                    }`
+                  : `w-full px-3 sm:px-4 lg:px-5 min-h-[44px] rounded-full inline-flex items-center justify-center gap-1.5 text-[14px] sm:text-[15.5px] font-semibold whitespace-nowrap border transition-all duration-200 ${
+                      checked
+                        ? 'bg-[#0866E9] border-[#0866E9] text-white shadow-[0_3px_10px_rgba(8,102,233,0.28)]'
+                        : 'bg-white border-transparent text-[#102B60] hover:bg-[#F5F9FF] hover:text-[#0866E9]'
+                    }`
+              }
             >
-              <span className="block">{b.area}</span>
-              {full && (
-                <span className={`block text-[11px] font-medium mt-0.5 ${checked ? 'text-white/85' : 'text-steel'}`}>{b.name}</span>
+              {full ? (
+                <>
+                  <span className="block">{b.area}</span>
+                  <span className={`block text-[12px] font-medium mt-0.5 ${checked ? 'text-white' : 'text-[#52647D]'}`}>{b.name}</span>
+                </>
+              ) : (
+                <>
+                  <PinIcon
+                    size={16}
+                    className={`shrink-0 transition-colors ${checked ? 'text-white' : 'text-[#647D9E]'}`}
+                  />
+                  <span>{b.area}</span>
+                </>
               )}
             </button>
           );
