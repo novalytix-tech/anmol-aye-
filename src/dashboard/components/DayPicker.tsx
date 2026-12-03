@@ -1,6 +1,7 @@
 import React from 'react';
 import { useDashboard } from '../admin';
-import { addDays, closedWeekdays, dayLabel, isClosedDate, MAX_DAYS_AHEAD, nextOpenDate, openWindow, weekdayName } from '../dates';
+import { addDays, closedWeekdays, isClosedDate, MAX_DAYS_AHEAD, nextOpenDate, openWindow } from '../dates';
+import { useRT } from '../i18n';
 import type { ClinicLocation } from '../../types';
 import { inputClass } from './FormFields';
 
@@ -37,6 +38,7 @@ interface DayPickerProps {
  */
 export const DayPicker: React.FC<DayPickerProps> = ({ id, value, onChange, locationId, mode, error, describedBy }) => {
   const { today, locations, daysAhead } = useDashboard();
+  const { t, fmtDate, weekday } = useRT();
   const closed = closedFor(locations, locationId);
   const window = mode === 'booking' ? openWindow(today, closed, daysAhead) : null;
   // Booking mode lists two weeks so the next few unavailable days are visible too.
@@ -55,12 +57,12 @@ export const DayPicker: React.FC<DayPickerProps> = ({ id, value, onChange, locat
       {days.map((d, i) => {
         const isClosed = isClosedDate(d, closed);
         const outside = !isClosed && !!window && !window.includes(d);
-        const prefix = i === 0 ? 'Today · ' : i === 1 ? 'Tomorrow · ' : '';
-        const why = isClosed ? ` (closed on ${weekdayName(d)}s)` : outside ? ' (not open for booking yet)' : '';
+        const prefix = i === 0 ? `${t('dayPicker.today')} · ` : i === 1 ? `${t('dayPicker.tomorrow')} · ` : '';
+        const why = isClosed ? ` (${t('dayPicker.closedOn', { day: weekday(d) })})` : outside ? ` (${t('dayPicker.notOpen')})` : '';
         return (
           <option key={d} value={d} disabled={isClosed || outside}>
             {prefix}
-            {dayLabel(d)}
+            {fmtDate(d)}
             {why}
           </option>
         );

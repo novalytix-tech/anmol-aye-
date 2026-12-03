@@ -1,0 +1,343 @@
+{
+  "app": {
+    "title": "Reception | Dr. Deepa Tewari",
+    "loading": "Reception dashboard khul raha hai…",
+    "sessionExpired": "Aapka session khatam ho gaya hai. Kripya dobara log in karein.",
+    "loggedOut": "Aap log out ho gaye hain."
+  },
+  "lang": {
+    "label": "Bhasha"
+  },
+  "login": {
+    "title": "Reception login",
+    "subtitle": "Anmol Eye Clinic, Yashoda Nagar · Hemlata Clinic, Kidwai Nagar",
+    "password": "Password",
+    "passwordPlaceholder": "Reception ka password likhein",
+    "show": "Password dikhayein",
+    "hide": "Password chhupayein",
+    "submit": "Log in karein",
+    "checking": "Check ho raha hai…",
+    "empty": "Kripya reception ka password likhein.",
+    "wrong": "Password sahi nahi hai. Kripya phir se koshish karein."
+  },
+  "header": {
+    "doctor": "Dr. Deepa Tewari",
+    "reception": "Reception",
+    "website": "Clinic ki website kholein",
+    "add": "Booking jodein",
+    "addShort": "Jodein",
+    "block": "Slot / din band karein",
+    "print": "Print",
+    "printAria": "Din ki list print karein",
+    "logout": "Log out",
+    "menu": "Aur options",
+    "closeMenu": "Menu band karein",
+    "pastViewOnly": "Beeti date, sirf dekhne ke liye",
+    "closedOn": "{{day}} ko clinic band rehta hai"
+  },
+  "branch": {
+    "label": "Clinic",
+    "active": "active bookings: {{count}}"
+  },
+  "filters": {
+    "date": "Date",
+    "today": "Aaj",
+    "tomorrow": "Kal",
+    "pickDate": "Date chunein (beeti dates sirf dekhne ke liye)",
+    "viewOnly": "Beeti date, sirf dekhne ke liye",
+    "updated": "{{time}} par update",
+    "refresh": "Refresh",
+    "refreshAria": "Bookings refresh karein",
+    "status": "Status",
+    "search": "Naam, phone ya Booking ID se khojein",
+    "searchPlaceholder": "Naam, phone ya Booking ID khojein",
+    "active": "Sabhi (cancelled chhodkar)",
+    "all": "Sab kuch"
+  },
+  "status": {
+    "Confirmed": "Confirmed",
+    "Waitlisted": "Waitlist",
+    "Cancelled": "Cancelled",
+    "Arrived": "Aa gaye",
+    "Completed": "Poora hua",
+    "NoShow": "Nahi aaye"
+  },
+  "summary": {
+    "aria": "{{clinic}} ka summary",
+    "total": "Kul",
+    "confirmed": "Confirmed",
+    "waitlisted": "Waitlist",
+    "arrived": "Aa gaye",
+    "completed": "Poora hua",
+    "noShow": "Nahi aaye",
+    "free": "Khaali",
+    "blocked": "Band"
+  },
+  "page": {
+    "loading": "Bookings load ho rahi hain…",
+    "retry": "Phir se koshish karein",
+    "otherMatches": "{{area}} mein mili bookings: {{count}}",
+    "show": "Dikhayein",
+    "promoted": "<b>{{name}}</b> waitlist se <b>{{time}}</b> ke liye confirm ho gaye ({{date}}, {{clinic}}).",
+    "notify": "WhatsApp par batayein",
+    "dismissPromoted": "{{name}} wali soochna hatayein"
+  },
+  "schedule": {
+    "caption": "{{clinic}} ka schedule",
+    "filtered": "Sirf milti-julti bookings dikh rahi hain",
+    "wholeDayBlocked": "Poora din band",
+    "unblock": "Kholein",
+    "unblockSlot": "{{time}} kholein",
+    "unblockDay": "{{clinic}} ka poora din kholein",
+    "closed": "Band ({{day}})",
+    "closedText": "Is din koi booking nahi ho sakti.",
+    "closedExisting": "Pehle se ki gayi bookings neeche di gayi hain.",
+    "noMatches": "Filter se milti koi booking nahi hai.",
+    "noSlots": "Is clinic ke liye koi slot set nahi hai.",
+    "blocked": "Band",
+    "timeOver": "Samay nikal gaya",
+    "free": "Khaali",
+    "addHere": "Yahan jodein",
+    "addAt": "{{time}} par booking jodein",
+    "showEarlier": "Pehle ke slots dikhayein ({{count}})",
+    "hideEarlier": "Pehle ke slots chhupayein ({{count}})",
+    "waitlistPos": "Waitlist #{{pos}}",
+    "waitlistPosAria": "Waitlist mein number {{pos}}",
+    "note": "Note:",
+    "more": "Aur",
+    "less": "Kam",
+    "age": "{{age}} saal",
+    "time": "Samay",
+    "patient": "Patient",
+    "phone": "Phone",
+    "reason": "Kaaran",
+    "status": "Status",
+    "actions": "Actions",
+    "callAria": "{{name}} ko call karein"
+  },
+  "print": {
+    "wholeDayBlocked": "Poora din band",
+    "noBookings": "Koi booking nahi.",
+    "time": "Samay",
+    "name": "Naam",
+    "phone": "Phone",
+    "age": "Umar",
+    "reason": "Kaaran",
+    "status": "Status"
+  },
+  "source": {
+    "Online": "Online",
+    "WalkIn": "Walk-in",
+    "Reception": "Phone"
+  },
+  "badges": {
+    "oldTime": "Purana samay",
+    "oldTimeTip": "Slot ki length badalne se pehle ki booking. Yeh samay ab nahi milta; zaroorat ho to 'Badlein' se ise current slot par le jaayein.",
+    "offerFree": "Free consultation",
+    "offerTip": "Offer ke dauraan website se booking: consultation fees na lein"
+  },
+  "actions": {
+    "markArrived": "Aa gaye",
+    "markArrivedAria": "{{name}} ko 'aa gaye' mark karein",
+    "complete": "Poora karein",
+    "completeAria": "{{name}} ko poora hua mark karein",
+    "undo": "Wapas lein",
+    "undoAria": "{{name}} ka '{{status}}' wapas lein: phir se confirm karein",
+    "confirm": "Confirm karein",
+    "confirmAria": "{{name}} ki waitlist booking confirm karein",
+    "noShow": "Nahi aaye",
+    "edit": "Edit karein",
+    "move": "Badlein",
+    "cancel": "Cancel karein",
+    "more": "{{name}} ke aur options",
+    "saving": "Save ho raha hai",
+    "whatsapp": "{{name}} ko WhatsApp",
+    "whatsappMenu": "{{name}} ko WhatsApp message"
+  },
+  "card": {
+    "call": "Call",
+    "details": "Details",
+    "hideDetails": "Details chhupayein",
+    "markCompleted": "Poora hua",
+    "notes": "Notes",
+    "source": "Booking kaise hui",
+    "clinic": "Clinic"
+  },
+  "tabs": {
+    "label": "Reception sections",
+    "dashboard": "Dashboard",
+    "appointments": "Appointments",
+    "arrivals": "Aa gaye",
+    "more": "Aur",
+    "arrivedCount": "aa gaye: {{count}}"
+  },
+  "templates": {
+    "confirmation": "Confirmation",
+    "reminder": "Reminder",
+    "rescheduled": "Samay badla",
+    "cancelled": "Cancelled",
+    "promoted": "Waitlist se confirm"
+  },
+  "messages": {
+    "waitlisted": "Namaste {{name}}, {{clinic}} mein {{date}} ko {{time}} ke liye waitlist mein aapka number #{{pos}} hai.\nBooking ID: {{id}}\nYeh slot khaali hone par hum aapse sampark karenge.",
+    "confirmation": "Namaste {{name}}, {{clinic}} mein aapka appointment confirm ho gaya hai.\nBooking ID: {{id}}\nDate: {{date}}\nSamay: {{time}}\nKripya 10 minute pehle pahunchein.",
+    "reminder": "Namaste {{name}}. Yaad dila dein: {{clinic}} mein aapka appointment {{date}} ko {{time}} baje hai.\nBooking ID: {{id}}\nKripya 10 minute pehle pahunchein.",
+    "rescheduled": "Namaste {{name}}, {{clinic}} mein aapke appointment ka samay badal diya gaya hai.\nNayi date: {{date}}\nNaya samay: {{time}}\nBooking ID: {{id}}\nKripya 10 minute pehle pahunchein.",
+    "cancelled": "Namaste {{name}}, khed hai ki {{clinic}} mein {{date}} ko {{time}} ka aapka appointment (Booking ID {{id}}) cancel kar diya gaya hai.\nKripya {{phone}} par call karein, hum aapko doosra samay zaroor denge.",
+    "promoted": "Khushkhabri, {{name}}! {{clinic}} mein ek slot khaali hua hai aur aapka appointment ab confirm hai.\nDate: {{date}}\nSamay: {{time}}\nBooking ID: {{id}}\nKripya 10 minute pehle pahunchein."
+  },
+  "toast": {
+    "cancelled": "{{name}} ki booking cancel kar di gayi.",
+    "sendCancellation": "Cancellation WhatsApp par bhejein",
+    "backToConfirmed": "{{name}} ki booking phir se confirm kar di gayi.",
+    "marked": "{{name}}: {{status}}.",
+    "confirmedFor": "{{name}} ki booking {{time}} ke liye confirm ho gayi.",
+    "sendConfirmation": "Confirmation WhatsApp par bhejein",
+    "slotUnblocked": "Slot khol diya gaya.",
+    "dayUnblocked": "Din khol diya gaya.",
+    "promotedCount": "Waitlist se confirm hui bookings: {{count}}.",
+    "detailsUpdated": "{{name}} ki jaankari update ho gayi.",
+    "moved": "{{name}} ki booking {{date}}, {{time}} par badal di gayi.",
+    "sendNewTime": "Naya samay WhatsApp par bhejein",
+    "waitlisted": "{{name}} ko {{date}}, {{time}} ki waitlist mein joda gaya (#{{pos}}).",
+    "booked": "{{name}} ki booking {{date}}, {{time}} ke liye ho gayi. ID {{id}}.",
+    "blocked": "Band kiya gaya: {{where}}.",
+    "wholeDay": "poora din",
+    "dismiss": "Soochna hatayein"
+  },
+  "cancel": {
+    "title": "Yeh booking cancel karein?",
+    "confirm": "Booking cancel karein",
+    "keep": "Booking rehne dein",
+    "message": "<b>{{name}}</b> ka {{date}} ko {{time}} ka appointment ({{id}}) cancel karein?",
+    "waitlistNote": "Agar is slot ki waitlist mein koi hai, to pehle patient ki booking apne aap confirm ho jayegi."
+  },
+  "modal": {
+    "close": "Band karein"
+  },
+  "form": {
+    "patientName": "Patient ka naam",
+    "namePlaceholder": "Patient ka poora naam",
+    "mobile": "Mobile number",
+    "mobilePlaceholder": "10-digit mobile number",
+    "age": "Umar",
+    "agePlaceholder": "jaise 45",
+    "reason": "Aane ka kaaran",
+    "reasonPlaceholder": "jaise dhundhla dikhna, normal check-up",
+    "notes": "Reception note",
+    "notesPlaceholder": "jaise dono aankhein -1.75",
+    "notesHint": "Sirf reception ko dikhta hai",
+    "branch": "Clinic",
+    "date": "Date",
+    "save": "Badlav save karein",
+    "count": "{{count}}/500"
+  },
+  "edit": {
+    "title": "{{name}} ki jaankari badlein"
+  },
+  "reschedule": {
+    "title": "{{name}} ka samay badlein",
+    "now": "Abhi: {{clinic}}, {{date}}, {{time}}",
+    "moveTo": "{{time}} par badlein",
+    "move": "Booking badlein",
+    "newTime": "Naya samay (khaali slots)",
+    "chooseFree": "Koi khaali slot chunein."
+  },
+  "walkin": {
+    "title": "Booking jodein",
+    "type": "Booking ka type",
+    "walkIn": "Walk-in",
+    "phone": "Phone se booking",
+    "addWaitlist": "Waitlist mein jodein",
+    "book": "Slot book karein",
+    "chooseSlot": "Koi time slot chunein."
+  },
+  "block": {
+    "title": "Slot / din band karein",
+    "what": "Kya band karna hai",
+    "oneSlot": "Ek slot",
+    "wholeDay": "Poora din",
+    "blockWholeDay": "Poora din band karein",
+    "blockTime": "{{time}} band karein",
+    "blockSlot": "Slot band karein",
+    "slotToBlock": "Band karne wala slot",
+    "reason": "Kaaran (reception ko dikhega)",
+    "reasonPlaceholder": "jaise doctor surgery mein hain, chhutti",
+    "note": "Pehle se book patients ki booking cancel nahi hogi. Agle step mein woh dikhenge, taaki aap unse sampark kar sakein ya samay badal sakein.",
+    "chooseSlot": "Band karne ke liye slot chunein, ya \"Poora din\" chunein."
+  },
+  "affected": {
+    "title": "Pehle se book patients: {{count}}",
+    "intro": "Aapne <b>{{what}}</b> band kiya hai. Yeh bookings abhi bhi active hain. Har patient ko message bhejein, phir unka samay badlein ya booking cancel karein.",
+    "cancelledMsg": "Cancellation message",
+    "cancelledMsgAria": "{{name}} ko cancellation ka WhatsApp message",
+    "reschedule": "Samay badlein",
+    "rescheduleAria": "{{name}} ka samay badlein",
+    "cancelBooking": "Booking cancel karein",
+    "cancelAria": "{{name}} ki booking cancel karein",
+    "done": "Ho gaya",
+    "rescheduled": "Samay badla",
+    "cancelled": "Cancelled"
+  },
+  "slots": {
+    "label": "Time slot",
+    "chooseDate": "Pehle date chunein.",
+    "closed": "Is din ({{day}}) clinic band rehta hai. Koi doosri date chunein.",
+    "noSlots": "Is clinic ke liye koi slot set nahi hai.",
+    "over": "Aaj ke slots ka samay nikal chuka hai. Koi doosri date ya clinic chunein.",
+    "noFree": "Is date par koi khaali slot nahi hai. Koi doosri date ya clinic chunein.",
+    "retry": "Phir se koshish karein",
+    "blocked": "Band",
+    "booked": "Booked",
+    "current": "Current",
+    "full": "Bhara",
+    "waitlist": "Waitlist {{n}}/{{cap}}",
+    "unavailableAria": "{{time}}, available nahi: {{reason}}",
+    "freeAria": "{{time}}, khaali",
+    "waitlistAria": "{{time}}, booked hai, waitlist mein jodein ({{n}} waiting)",
+    "tagAria": "{{time}}, {{tag}}"
+  },
+  "dayPicker": {
+    "today": "Aaj",
+    "tomorrow": "Kal",
+    "closedOn": "{{day}} ko band",
+    "notOpen": "abhi booking shuru nahi hui"
+  },
+  "errors": {
+    "generic": "Kuch gadbad ho gayi. Kripya phir se koshish karein.",
+    "fields": {
+      "name": "Kripya patient ka naam likhein (2 se 60 akshar).",
+      "phone": "Kripya sahi 10-digit Indian mobile number likhein.",
+      "age": "Kripya umar 0 se 120 ke beech poore ankon mein likhein.",
+      "reason": "Kaaran bahut lamba hai. Kripya ise chhota karein.",
+      "notes": "Note bahut lamba hai. Kripya ise chhota karein.",
+      "date": "Kripya sahi date chunein.",
+      "slotTime": "Kripya is clinic ka sahi time slot chunein.",
+      "locationId": "Kripya sahi clinic chunein."
+    },
+    "codes": {
+      "VALIDATION": "Kripya jaankari check karein aur phir se koshish karein.",
+      "DUPLICATE_PATIENT": "Is mobile number se is patient ki is din ki booking pehle se hai.",
+      "PHONE_DAILY_LIMIT": "Is mobile number se is din ki maximum bookings pehle hi ho chuki hain.",
+      "SLOT_FULL": "Yeh slot abhi-abhi book ho gaya. Kripya koi doosra samay chunein.",
+      "WAITLIST_FULL": "Is slot ki waitlist bhar chuki hai. Kripya koi doosra samay chunein.",
+      "BLOCKED": "Yeh slot band hai. Kripya koi doosra samay chunein.",
+      "CLOSED": "Is samay ke liye booking band hai.",
+      "CLOSED_DAY": "Is din clinic band rehta hai.",
+      "OUT_OF_WINDOW": "Is date ki booking abhi shuru nahi hui hai.",
+      "OUTSIDE_WINDOW": "Sirf agle khule dino ki booking ho sakti hai.",
+      "SLOT_ENDED": "Is slot ka samay nikal chuka hai. Kripya baad ka samay chunein.",
+      "PAST_DATE": "Yeh date beet chuki hai.",
+      "RATE_LIMIT": "Bahut baar koshish hui. Kripya ek minute rukkar phir koshish karein.",
+      "REJECTED": "Yeh request accept nahi ho saki.",
+      "NOT_FOUND": "Yeh booking nahi mili. Kripya list refresh karein.",
+      "AUTH": "Aapka session khatam ho gaya hai. Kripya dobara log in karein.",
+      "BAD_PASSWORD": "Password sahi nahi hai. Kripya phir se koshish karein.",
+      "NOT_CONFIGURED": "Reception ka password abhi set nahi kiya gaya hai.",
+      "BUSY": "System busy hai. Kripya thodi der mein phir koshish karein.",
+      "BAD_REQUEST": "Request sahi nahi thi. Kripya page refresh karke phir koshish karein.",
+      "SERVER": "Server mein problem aayi. Kripya phir se koshish karein.",
+      "NETWORK": "Connect nahi ho saka. Kripya internet check karein aur phir koshish karein."
+    }
+  }
+}

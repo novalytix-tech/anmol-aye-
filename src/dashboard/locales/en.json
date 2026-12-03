@@ -1,0 +1,343 @@
+{
+  "app": {
+    "title": "Reception | Dr. Deepa Tewari",
+    "loading": "Loading reception dashboard…",
+    "sessionExpired": "Your session has expired. Please log in again.",
+    "loggedOut": "You have been logged out."
+  },
+  "lang": {
+    "label": "Language"
+  },
+  "login": {
+    "title": "Reception login",
+    "subtitle": "Anmol Eye Clinic, Yashoda Nagar · Hemlata Clinic, Kidwai Nagar",
+    "password": "Password",
+    "passwordPlaceholder": "Enter the reception password",
+    "show": "Show password",
+    "hide": "Hide password",
+    "submit": "Log in",
+    "checking": "Checking…",
+    "empty": "Please enter the reception password.",
+    "wrong": "That password is not correct. Please try again."
+  },
+  "header": {
+    "doctor": "Dr. Deepa Tewari",
+    "reception": "Reception",
+    "website": "Open the clinic website",
+    "add": "Add booking",
+    "addShort": "Add",
+    "block": "Block slot / day",
+    "print": "Print",
+    "printAria": "Print the day list",
+    "logout": "Log out",
+    "menu": "More actions",
+    "closeMenu": "Close menu",
+    "pastViewOnly": "Past date, view only",
+    "closedOn": "Clinic closed on {{day}}"
+  },
+  "branch": {
+    "label": "Clinic",
+    "active": "active bookings: {{count}}"
+  },
+  "filters": {
+    "date": "Date",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "pickDate": "Pick a date (past dates are view only)",
+    "viewOnly": "Past date, view only",
+    "updated": "Updated {{time}}",
+    "refresh": "Refresh",
+    "refreshAria": "Refresh bookings",
+    "status": "Status",
+    "search": "Search by name, phone or Booking ID",
+    "searchPlaceholder": "Search name, phone or Booking ID",
+    "active": "All (hide cancelled)",
+    "all": "Everything"
+  },
+  "status": {
+    "Confirmed": "Confirmed",
+    "Waitlisted": "Waitlisted",
+    "Cancelled": "Cancelled",
+    "Arrived": "Arrived",
+    "Completed": "Completed",
+    "NoShow": "No-show"
+  },
+  "summary": {
+    "aria": "Summary for {{clinic}}",
+    "total": "Total",
+    "confirmed": "Confirmed",
+    "waitlisted": "Waitlisted",
+    "arrived": "Arrived",
+    "completed": "Completed",
+    "noShow": "No-show",
+    "free": "Free",
+    "blocked": "Blocked"
+  },
+  "page": {
+    "loading": "Loading bookings…",
+    "retry": "Retry",
+    "otherMatches": "Matches in {{area}}: {{count}}",
+    "show": "Show",
+    "promoted": "<b>{{name}}</b> moved from the waitlist to confirmed for <b>{{time}}</b> ({{date}}, {{clinic}}).",
+    "notify": "Notify on WhatsApp",
+    "dismissPromoted": "Dismiss the notice about {{name}}"
+  },
+  "schedule": {
+    "caption": "Schedule for {{clinic}}",
+    "filtered": "Showing matching bookings only",
+    "wholeDayBlocked": "Whole day blocked",
+    "unblock": "Unblock",
+    "unblockSlot": "Unblock {{time}}",
+    "unblockDay": "Unblock the whole day at {{clinic}}",
+    "closed": "Closed ({{day}})",
+    "closedText": "No bookings can be made on this day.",
+    "closedExisting": "Bookings already made are listed below.",
+    "noMatches": "No bookings match the filters.",
+    "noSlots": "No slots are set up for this clinic.",
+    "blocked": "Blocked",
+    "timeOver": "Time over",
+    "free": "Free",
+    "addHere": "Add here",
+    "addAt": "Add booking at {{time}}",
+    "showEarlier": "Show earlier slots ({{count}})",
+    "hideEarlier": "Hide earlier slots ({{count}})",
+    "waitlistPos": "Waitlist #{{pos}}",
+    "waitlistPosAria": "Waitlist position {{pos}}",
+    "note": "Note:",
+    "more": "More",
+    "less": "Less",
+    "age": "{{age}} yrs",
+    "time": "Time",
+    "patient": "Patient",
+    "phone": "Phone",
+    "reason": "Reason",
+    "status": "Status",
+    "actions": "Actions",
+    "callAria": "Call {{name}}"
+  },
+  "print": {
+    "wholeDayBlocked": "Whole day blocked",
+    "noBookings": "No bookings.",
+    "time": "Time",
+    "name": "Name",
+    "phone": "Phone",
+    "age": "Age",
+    "reason": "Reason",
+    "status": "Status"
+  },
+  "source": {
+    "Online": "Online",
+    "WalkIn": "Walk-in",
+    "Reception": "Phone"
+  },
+  "badges": {
+    "oldTime": "Old time",
+    "oldTimeTip": "Booked before the slot length changed. This time is no longer offered; use Move to put it on a current slot if needed.",
+    "offerFree": "Free consultation",
+    "offerTip": "Website booking during the offer: do not charge the consultation fee"
+  },
+  "actions": {
+    "markArrived": "Mark arrived",
+    "markArrivedAria": "Mark {{name}} as arrived",
+    "complete": "Complete",
+    "completeAria": "Mark {{name}} as completed",
+    "undo": "Undo",
+    "undoAria": "Undo {{status}} for {{name}}: set back to Confirmed",
+    "confirm": "Confirm",
+    "confirmAria": "Confirm the waitlisted booking for {{name}}",
+    "noShow": "No-show",
+    "edit": "Edit",
+    "move": "Move",
+    "cancel": "Cancel",
+    "more": "More actions for {{name}}",
+    "saving": "Saving",
+    "whatsapp": "WhatsApp {{name}}",
+    "whatsappMenu": "WhatsApp message to {{name}}"
+  },
+  "card": {
+    "call": "Call",
+    "details": "Details",
+    "hideDetails": "Hide details",
+    "markCompleted": "Mark completed",
+    "notes": "Notes",
+    "source": "Booked via",
+    "clinic": "Clinic"
+  },
+  "tabs": {
+    "label": "Reception sections",
+    "dashboard": "Dashboard",
+    "appointments": "Appointments",
+    "arrivals": "Arrivals",
+    "more": "More",
+    "arrivedCount": "arrived: {{count}}"
+  },
+  "templates": {
+    "confirmation": "Confirmation",
+    "reminder": "Reminder",
+    "rescheduled": "Rescheduled",
+    "cancelled": "Cancelled",
+    "promoted": "Moved from waitlist"
+  },
+  "messages": {
+    "waitlisted": "Hello {{name}}, you are #{{pos}} on the waitlist at {{clinic}} for {{date}} at {{time}}.\nBooking ID: {{id}}\nWe will contact you if this slot opens up.",
+    "confirmation": "Hello {{name}}, your appointment at {{clinic}} is confirmed.\nBooking ID: {{id}}\nDate: {{date}}\nTime: {{time}}\nPlease arrive 10 minutes early.",
+    "reminder": "Hello {{name}}. Reminder: your appointment at {{clinic}} is on {{date}} at {{time}}.\nBooking ID: {{id}}\nPlease arrive 10 minutes early.",
+    "rescheduled": "Hello {{name}}, your appointment at {{clinic}} has been rescheduled.\nNew date: {{date}}\nNew time: {{time}}\nBooking ID: {{id}}\nPlease arrive 10 minutes early.",
+    "cancelled": "Hello {{name}}, we are sorry to inform you that your appointment at {{clinic}} on {{date}} at {{time}} (Booking ID {{id}}) has been cancelled.\nPlease call us on {{phone}} and we will gladly find you another time.",
+    "promoted": "Good news, {{name}}! A slot has opened up at {{clinic}}. Your appointment is now confirmed.\nDate: {{date}}\nTime: {{time}}\nBooking ID: {{id}}\nPlease arrive 10 minutes early."
+  },
+  "toast": {
+    "cancelled": "Booking for {{name}} cancelled.",
+    "sendCancellation": "Send cancellation on WhatsApp",
+    "backToConfirmed": "{{name}} set back to Confirmed.",
+    "marked": "{{name}}: {{status}}.",
+    "confirmedFor": "{{name}} confirmed for {{time}}.",
+    "sendConfirmation": "Send confirmation on WhatsApp",
+    "slotUnblocked": "Slot unblocked.",
+    "dayUnblocked": "Day unblocked.",
+    "promotedCount": "Waitlisted patients confirmed: {{count}}.",
+    "detailsUpdated": "Details updated for {{name}}.",
+    "moved": "{{name}} moved to {{date}}, {{time}}.",
+    "sendNewTime": "Send the new time on WhatsApp",
+    "waitlisted": "{{name}} added to the waitlist (#{{pos}}) for {{time}}, {{date}}.",
+    "booked": "{{name}} booked for {{time}}, {{date}}. ID {{id}}.",
+    "blocked": "Blocked: {{where}}.",
+    "wholeDay": "whole day",
+    "dismiss": "Dismiss notification"
+  },
+  "cancel": {
+    "title": "Cancel this booking?",
+    "confirm": "Cancel booking",
+    "keep": "Keep booking",
+    "message": "Cancel <b>{{name}}</b>'s appointment on {{date}} at {{time}} ({{id}})?",
+    "waitlistNote": "If someone is on the waitlist for this slot, the first in line is confirmed automatically."
+  },
+  "modal": {
+    "close": "Close"
+  },
+  "form": {
+    "patientName": "Patient name",
+    "namePlaceholder": "Patient's full name",
+    "mobile": "Mobile number",
+    "mobilePlaceholder": "10-digit mobile number",
+    "age": "Age",
+    "agePlaceholder": "e.g. 45",
+    "reason": "Reason for visit",
+    "reasonPlaceholder": "e.g. Blurred vision, routine check-up",
+    "notes": "Reception notes",
+    "notesPlaceholder": "e.g. -1.75 both eyes",
+    "notesHint": "Only visible to reception",
+    "branch": "Clinic",
+    "date": "Date",
+    "save": "Save changes",
+    "count": "{{count}}/500"
+  },
+  "edit": {
+    "title": "Edit {{name}}"
+  },
+  "reschedule": {
+    "title": "Reschedule {{name}}",
+    "now": "Now: {{clinic}}, {{date}} at {{time}}",
+    "moveTo": "Move to {{time}}",
+    "move": "Move booking",
+    "newTime": "New time (free slots)",
+    "chooseFree": "Choose a free slot."
+  },
+  "walkin": {
+    "title": "Add booking",
+    "type": "Booking type",
+    "walkIn": "Walk-in",
+    "phone": "Phone booking",
+    "addWaitlist": "Add to waitlist",
+    "book": "Book slot",
+    "chooseSlot": "Choose a time slot."
+  },
+  "block": {
+    "title": "Block slot / day",
+    "what": "What to block",
+    "oneSlot": "One slot",
+    "wholeDay": "Whole day",
+    "blockWholeDay": "Block whole day",
+    "blockTime": "Block {{time}}",
+    "blockSlot": "Block slot",
+    "slotToBlock": "Slot to block",
+    "reason": "Reason (shown to reception)",
+    "reasonPlaceholder": "e.g. Doctor in surgery, holiday",
+    "note": "Patients already booked are not cancelled. You will see them next, so you can contact or move them.",
+    "chooseSlot": "Choose the slot to block, or switch to \"Whole day\"."
+  },
+  "affected": {
+    "title": "Patients already booked: {{count}}",
+    "intro": "You blocked <b>{{what}}</b>. These bookings are still active. Message each patient, then move or cancel their booking.",
+    "cancelledMsg": "Cancellation message",
+    "cancelledMsgAria": "WhatsApp cancellation message to {{name}}",
+    "reschedule": "Reschedule",
+    "rescheduleAria": "Reschedule {{name}}",
+    "cancelBooking": "Cancel booking",
+    "cancelAria": "Cancel the booking for {{name}}",
+    "done": "Done",
+    "rescheduled": "Rescheduled",
+    "cancelled": "Cancelled"
+  },
+  "slots": {
+    "label": "Time slot",
+    "chooseDate": "Choose a date first.",
+    "closed": "The clinic is closed on this day ({{day}}). Choose another date.",
+    "noSlots": "No slots are set up for this clinic.",
+    "over": "Today's slots are already over. Try another date or clinic.",
+    "noFree": "No free slots on this date. Try another date or clinic.",
+    "retry": "Retry",
+    "blocked": "Blocked",
+    "booked": "Booked",
+    "current": "Current",
+    "full": "Full",
+    "waitlist": "Waitlist {{n}}/{{cap}}",
+    "unavailableAria": "{{time}}, unavailable: {{reason}}",
+    "freeAria": "{{time}}, free",
+    "waitlistAria": "{{time}}, booked, add to the waitlist ({{n}} waiting)",
+    "tagAria": "{{time}}, {{tag}}"
+  },
+  "dayPicker": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "closedOn": "closed on {{day}}",
+    "notOpen": "not open for booking yet"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "fields": {
+      "name": "Please enter the patient's name (2 to 60 letters).",
+      "phone": "Please enter a valid 10-digit Indian mobile number.",
+      "age": "Please enter the age as a whole number from 0 to 120.",
+      "reason": "The reason is too long. Please shorten it.",
+      "notes": "The note is too long. Please shorten it.",
+      "date": "Please choose a valid date.",
+      "slotTime": "Please choose a valid time slot for this clinic.",
+      "locationId": "Please choose a valid clinic."
+    },
+    "codes": {
+      "VALIDATION": "Please check the details and try again.",
+      "DUPLICATE_PATIENT": "This patient already has a booking with this mobile number on this day.",
+      "PHONE_DAILY_LIMIT": "This mobile number already has the maximum number of bookings for this day.",
+      "SLOT_FULL": "This slot has just been taken. Please choose another time.",
+      "WAITLIST_FULL": "The waitlist for this slot is full. Please choose another time.",
+      "BLOCKED": "This slot is blocked. Please choose another time.",
+      "CLOSED": "Bookings are closed for this time.",
+      "CLOSED_DAY": "The clinic is closed on this day.",
+      "OUT_OF_WINDOW": "This date is not open for booking yet.",
+      "OUTSIDE_WINDOW": "Only the next open days can be booked.",
+      "SLOT_ENDED": "This slot has already ended. Please choose a later time.",
+      "PAST_DATE": "This date has already passed.",
+      "RATE_LIMIT": "Too many attempts. Please wait a minute and try again.",
+      "REJECTED": "This request could not be accepted.",
+      "NOT_FOUND": "This booking was not found. Please refresh the list.",
+      "AUTH": "Your session has expired. Please log in again.",
+      "BAD_PASSWORD": "That password is not correct. Please try again.",
+      "NOT_CONFIGURED": "The reception password has not been set up yet.",
+      "BUSY": "The system is busy. Please try again in a moment.",
+      "BAD_REQUEST": "The request was not valid. Please refresh the page and try again.",
+      "SERVER": "The server had a problem. Please try again.",
+      "NETWORK": "Could not connect. Please check the internet connection and try again."
+    }
+  }
+}

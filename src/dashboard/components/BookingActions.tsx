@@ -1,18 +1,20 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { CalendarClock, Loader2, MoreHorizontal, Pencil, Undo2, UserX, XCircle } from 'lucide-react';
 import { useActions } from '../actions';
+import { useRT, type RT } from '../i18n';
 import type { AdminBooking, SettableStatus } from '../../types';
-import { STATUS_LABEL } from './StatusBadge';
 import { WhatsAppMenu } from './WhatsAppMenu';
 
-interface PrimaryAction {
+export interface PrimaryAction {
+  /** The status step this button takes (styles the phone card's button) */
+  kind: 'arrive' | 'complete' | 'undo' | 'confirm';
   label: string;
   ariaLabel: string;
   icon?: 'undo';
   onClick: () => void;
 }
 
-interface MenuItem {
+export interface MenuItem {
   id: string;
   label: string;
   icon: typeof Pencil;
@@ -21,6 +23,7 @@ interface MenuItem {
 }
 
 function getPrimaryAction(
+  rt: RT,
   b: AdminBooking,
   slotFree: boolean,
   readOnly: boolean,
@@ -28,32 +31,37 @@ function getPrimaryAction(
   confirmWaitlisted: (b: AdminBooking) => void
 ): PrimaryAction | null {
   if (readOnly) return null;
+  const { t } = rt;
   switch (b.status) {
     case 'Confirmed':
       return {
-        label: 'Mark arrived',
-        ariaLabel: `Mark ${b.name} as Arrived`,
+        kind: 'arrive',
+        label: t('actions.markArrived'),
+        ariaLabel: t('actions.markArrivedAria', { name: b.name }),
         onClick: () => changeStatus(b, 'Arrived'),
       };
     case 'Arrived':
       return {
-        label: 'Complete',
-        ariaLabel: `Mark ${b.name} as Completed`,
+        kind: 'complete',
+        label: t('actions.complete'),
+        ariaLabel: t('actions.completeAria', { name: b.name }),
         onClick: () => changeStatus(b, 'Completed'),
       };
     case 'Completed':
     case 'NoShow':
       return {
-        label: 'Undo',
-        ariaLabel: `Undo ${STATUS_LABEL[b.status]} for ${b.name}: set back to Confirmed`,
+        kind: 'undo',
+        label: t('actions.undo'),
+        ariaLabel: t('actions.undoAria', { status: rt.status(b.status), name: b.name }),
         icon: 'undo',
         onClick: () => changeStatus(b, 'Confirmed'),
       };
     case 'Waitlisted':
       return slotFree
         ? {
-            label: 'Confirm',
-            ariaLabel: `Confirm waitlisted booking for ${b.name}`,
+            kind: 'confirm',
+            label: t('actions.confirm'),
+            ariaLabel: t('actions.confirmAria', { name: b.name }),
             onClick: () => confirmWaitlisted(b),
           }
         : null;
@@ -63,7 +71,13 @@ function getPrimaryAction(
 }
 
 /** Overflow "⋯" menu positioned fixed so a scrolling table never clips it. */
-const MoreActionsMenu: React.FC<{ bookingName: string; items: MenuItem[]; disabled: boolean }> = ({ bookingName, items, disabled }) => {
+export const MoreActionsMenu: React.FC<{ bookingName: string; items: MenuItem[]; disabled: boolean; className?: string }> = ({
+  bookingName,
+  items,
+  disabled,
+  className = 'btn-chip px-2',
+}) => {
+  const { t } = useRT();
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -73,7 +87,7 @@ const MoreActionsMenu: React.FC<{ bookingName: string; items: MenuItem[]; disabl
   const toggle = () => {
     if (!open && buttonRef.current) {
       const r = buttonRef.current.getBoundingClientRect();
-      const width = 176;
+      const width = 200;
       const hasDangerDivider = items.some(i => i.danger) && items.some(i => !i.danger);
       const height = items.length * 36 + 12 + (hasDangerDivider ? 9 : 0);
       const below = r.bottom + 4 + height < window.innerHeight;
@@ -149,8 +163,9 @@ const MoreActionsMenu: React.FC<{ bookingName: string; items: MenuItem[]; disabl
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label={`More actions for ${bookingName}`}
-        className="btn-chip px-2"
+        aria-label={t('actions.more', { name: bookingName })}
+        title={t('actions.more', { name: bookingName })}
+        className={className}
       >
         <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
       </button>
@@ -159,8 +174,8 @@ const MoreActionsMenu: React.FC<{ bookingName: string; items: MenuItem[]; disabl
           ref={menuRef}
           id={menuId}
           role="menu"
-          aria-label={`More actions for ${bookingName}`}
-          style={{ position: 'fixed', top: pos.top, left: pos.left, width: 176 }}
+          aria-label={t('actions.more', { name: bookingName })}
+          style={{ position: 'fixed', top: pos.top, left: pos.left, width: 200 }}
           className="z-50 py-1.5 rounded-xl bg-white border border-line shadow-elevated"
         >
           {normalItems.map(item => {
@@ -214,36 +229,48 @@ interface BookingActionsProps {
   align?: 'start' | 'end';
 }
 
-/** Primary next-step button + WhatsApp menu + "⋯" overflow menu. */
-export const BookingActions: React.FC<BookingActionsProps> = ({ booking: b, slotFree = false, align = 'start' }) => {
+/**
+ * The actions valid for a booking's current status: the next-step button (arrived -> completed, undo,
+ * confirm a waitlisted patient) and the "⋯" menu items. Shared by the desktop row and the phone card.
+ */
+export function useBookingActions(b: AdminBooking, slotFree: boolean) {
+  const rt = useRT();
+  const { t } = rt;
   const { changeStatus, confirmWaitlisted, askCancel, openEdit, openReschedule, busy, readOnly } = useActions();
   const isBusy = !!busy[b.bookingId];
 
-  const primary = getPrimaryAction(b, slotFree, readOnly, changeStatus, confirmWaitlisted);
+  const primary = getPrimaryAction(rt, b, slotFree, readOnly, changeStatus, confirmWaitlisted);
 
   const menuItems: MenuItem[] = [];
   if (!readOnly && (b.status === 'Confirmed' || b.status === 'Arrived')) {
-    menuItems.push({ id: 'noshow', label: 'No-show', icon: UserX, onClick: () => changeStatus(b, 'NoShow') });
+    menuItems.push({ id: 'noshow', label: t('actions.noShow'), icon: UserX, onClick: () => changeStatus(b, 'NoShow') });
   }
   if (b.status !== 'Cancelled') {
-    menuItems.push({ id: 'edit', label: 'Edit', icon: Pencil, onClick: () => openEdit(b) });
+    menuItems.push({ id: 'edit', label: t('actions.edit'), icon: Pencil, onClick: () => openEdit(b) });
   }
   if (!readOnly && (b.status === 'Confirmed' || b.status === 'Waitlisted')) {
-    menuItems.push({ id: 'move', label: 'Move', icon: CalendarClock, onClick: () => openReschedule(b) });
+    menuItems.push({ id: 'move', label: t('actions.move'), icon: CalendarClock, onClick: () => openReschedule(b) });
   }
   if (!readOnly && b.status === 'Arrived') {
-    menuItems.push({ id: 'undo', label: 'Undo', icon: Undo2, onClick: () => changeStatus(b, 'Confirmed') });
+    menuItems.push({ id: 'undo', label: t('actions.undo'), icon: Undo2, onClick: () => changeStatus(b, 'Confirmed') });
   }
   if (!readOnly && (b.status === 'Confirmed' || b.status === 'Waitlisted' || b.status === 'Arrived')) {
-    menuItems.push({ id: 'cancel', label: 'Cancel', icon: XCircle, danger: true, onClick: () => askCancel(b) });
+    menuItems.push({ id: 'cancel', label: t('actions.cancel'), icon: XCircle, danger: true, onClick: () => askCancel(b) });
   }
+  return { primary, menuItems, isBusy };
+}
+
+/** Primary next-step button + WhatsApp menu + "⋯" overflow menu. */
+export const BookingActions: React.FC<BookingActionsProps> = ({ booking: b, slotFree = false, align = 'start' }) => {
+  const { t } = useRT();
+  const { primary, menuItems, isBusy } = useBookingActions(b, slotFree);
 
   return (
     <div
       className={`flex items-center gap-1.5 ${align === 'end' ? 'justify-end flex-nowrap [&>*]:shrink-0' : 'flex-wrap'}`}
       aria-busy={isBusy}
     >
-      {isBusy && <Loader2 className="w-4 h-4 animate-spin text-blue shrink-0" aria-label="Saving" />}
+      {isBusy && <Loader2 className="w-4 h-4 animate-spin text-blue shrink-0" aria-label={t('actions.saving')} />}
       {primary && (
         <button
           type="button"
@@ -264,6 +291,7 @@ export const BookingActions: React.FC<BookingActionsProps> = ({ booking: b, slot
 
 /** Long reasons (up to 500 characters) are cut to one or two lines with a More/Less toggle. */
 export const ReasonText: React.FC<{ text: string; limit?: number }> = ({ text, limit = 70 }) => {
+  const { t } = useRT();
   const [open, setOpen] = useState(false);
   if (!text) return <span className="text-muted">—</span>;
   if (text.length <= limit) return <span className="break-words">{text}</span>;
@@ -276,10 +304,14 @@ export const ReasonText: React.FC<{ text: string; limit?: number }> = ({ text, l
         aria-expanded={open}
         className="text-blue font-semibold text-xs underline underline-offset-2 print:hidden"
       >
-        {open ? 'Less' : 'More'}
+        {open ? t('schedule.less') : t('schedule.more')}
       </button>
     </span>
   );
 };
 
-export const SOURCE_LABEL: Record<string, string> = { Online: 'Online', WalkIn: 'Walk-in', Reception: 'Phone' };
+/** "Online" / "Walk-in" / "Phone" in the chosen language (unknown sources as stored) */
+export const useSourceLabel = () => {
+  const { t } = useRT();
+  return (source: string) => (['Online', 'WalkIn', 'Reception'].includes(source) ? t(`source.${source}`) : source);
+};

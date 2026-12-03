@@ -1,6 +1,7 @@
 import React from 'react';
 import type { AdminBooking } from '../../types';
-import { BookingActions, ReasonText, SOURCE_LABEL } from './BookingActions';
+import { BookingActions, ReasonText, useSourceLabel } from './BookingActions';
+import { useRT } from '../i18n';
 import { OfferBadge, OldTimeBadge, StatusBadge } from './StatusBadge';
 
 interface BookingRowProps {
@@ -15,6 +16,8 @@ interface BookingRowProps {
 
 /** One booking as a desktop table row (1024px+). Waitlist entries are indented under their slot. */
 export const BookingRow: React.FC<BookingRowProps> = ({ booking: b, timeLabel, slotFree = false, oldTime = false }) => {
+  const { t } = useRT();
+  const sourceLabel = useSourceLabel();
   const waitlisted = b.status === 'Waitlisted';
   const faded = b.status === 'Cancelled';
   return (
@@ -27,29 +30,29 @@ export const BookingRow: React.FC<BookingRowProps> = ({ booking: b, timeLabel, s
           </span>
         )}
         {waitlisted && (
-          <span className={`block text-xs text-navy ${timeLabel ? 'mt-0.5' : 'pl-3'}`} aria-label={`Waitlist position ${b.waitlistPos}`}>
-            ↳ Waitlist #{b.waitlistPos}
+          <span className={`block text-xs text-navy ${timeLabel ? 'mt-0.5' : 'pl-3'}`} aria-label={t('schedule.waitlistPosAria', { pos: b.waitlistPos })}>
+            ↳ {t('schedule.waitlistPos', { pos: b.waitlistPos })}
           </span>
         )}
       </td>
       <td className={`py-2.5 px-2 text-sm min-w-0 break-words ${waitlisted ? 'pl-5' : ''}`}>
         <div className="font-semibold text-ink">
           {b.name}
-          {b.age !== null && <span className="font-normal text-muted"> · {b.age}y</span>}
+          {b.age !== null && <span className="font-normal text-muted"> · {t('schedule.age', { age: b.age })}</span>}
         </div>
         <div className="text-xs text-muted mt-0.5">
           <span className="font-mono tracking-wide text-body select-all">{b.bookingId}</span>
           <span className="mx-1">·</span>
-          {SOURCE_LABEL[b.source] ?? b.source}
+          {sourceLabel(b.source)}
         </div>
         {b.notes && (
           <div className="text-xs text-body italic mt-0.5">
-            Note: <ReasonText text={b.notes} limit={60} />
+            {t('schedule.note')} <ReasonText text={b.notes} limit={60} />
           </div>
         )}
       </td>
       <td className="py-2.5 px-2 text-sm whitespace-nowrap">
-        <a href={`tel:+91${b.phone}`} className="text-ink hover:text-blue underline-offset-2 hover:underline">
+        <a href={`tel:+91${b.phone}`} aria-label={t('schedule.callAria', { name: b.name })} className="text-ink hover:text-blue underline-offset-2 hover:underline">
           {b.phone}
         </a>
       </td>

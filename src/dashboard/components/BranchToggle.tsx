@@ -1,10 +1,8 @@
 import React, { useId, useRef } from 'react';
-import { BRANCHES, BranchId } from '../../data/clinicData';
+import type { BranchId } from '../../data/clinicData';
+import { useRT } from '../i18n';
 
-const OPTIONS: { id: BranchId; label: string; title: string }[] = [
-  { id: 'yashoda', label: 'Yashoda Nagar', title: `${BRANCHES.yashoda.name}, ${BRANCHES.yashoda.area}` },
-  { id: 'kidwai', label: 'Kidwai Nagar', title: `${BRANCHES.kidwai.name}, ${BRANCHES.kidwai.area}` },
-];
+const OPTIONS: { id: BranchId }[] = [{ id: 'yashoda' }, { id: 'kidwai' }];
 
 const STORAGE_KEY = 'aec-reception-branch';
 const istHour = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hourCycle: 'h23' });
@@ -46,6 +44,7 @@ interface BranchToggleProps {
  * site's branch switcher, with a count badge so bookings at the other clinic are never missed.
  */
 export const BranchToggle: React.FC<BranchToggleProps> = ({ value, onChange, counts = {}, fullWidth, className = '' }) => {
+  const { t, clinicName, clinicArea } = useRT();
   const labelId = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -74,7 +73,7 @@ export const BranchToggle: React.FC<BranchToggleProps> = ({ value, onChange, cou
   return (
     <div className={className}>
       <span id={labelId} className="sr-only">
-        Clinic
+        {t('branch.label')}
       </span>
       <div
         role="radiogroup"
@@ -95,13 +94,13 @@ export const BranchToggle: React.FC<BranchToggleProps> = ({ value, onChange, cou
               role="radio"
               aria-checked={checked}
               tabIndex={checked ? 0 : -1}
-              title={o.title}
+              title={clinicName(o.id)}
               onClick={() => onChange(o.id)}
-              className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue/40 ${
+              className={`inline-flex items-center justify-center gap-1.5 px-3 min-h-[36px] rounded-md text-[13px] sm:text-sm font-semibold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue/40 ${
                 checked ? 'bg-blue text-white shadow-sm' : 'text-ink hover:bg-page'
               }`}
             >
-              {o.label}
+              {clinicArea(o.id)}
               {n > 0 && (
                 <>
                   <span
@@ -112,7 +111,7 @@ export const BranchToggle: React.FC<BranchToggleProps> = ({ value, onChange, cou
                   >
                     {n}
                   </span>
-                  <span className="sr-only">, {n} active booking{n === 1 ? '' : 's'}</span>
+                  <span className="sr-only">, {t('branch.active', { count: n })}</span>
                 </>
               )}
             </button>
