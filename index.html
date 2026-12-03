@@ -20,11 +20,30 @@
     <meta property="og:title" content="Anmol Eye Clinic | Dr. Deepa Tewari" />
     <meta property="og:description" content="Dr. Deepa Tewari (MBBS, DNB), Eye Surgeon & Phaco Specialist at Anmol Eye Clinic, Yashoda Nagar and Hemlata Clinic, Kidwai Nagar, Kanpur." />
     
-    <!-- Hero background: only the file for this screen width -->
-    <link rel="preload" as="image" type="image/webp" href="/hero/hero-bg-mobile.webp" media="(max-width: 1023px)" fetchpriority="high" />
-    <link rel="preload" as="image" type="image/webp" href="/hero/hero-bg-desktop.webp" media="(min-width: 1024px)" fetchpriority="high" />
-    <!-- Doctor's hero portrait (DOCTOR.photo in src/data/clinicData.ts), shown at every width -->
-    <link rel="preload" as="image" type="image/webp" href="/doctor/dr-deepa-tewari.webp" fetchpriority="high" />
+    <!-- Hero image preloads, added by script so link-preview crawlers (which do not run JavaScript) find
+         no image in this page: without og:image some of them pick a preloaded image, so the hero's
+         large eye graphic could appear as the shared link's picture. Browsers still start the downloads
+         at once. Keep this script above the font stylesheet, so it does not wait for that CSS.
+         Hero background: only the file for this screen width. Doctor's portrait (DOCTOR.photo in
+         src/data/clinicData.ts): every width. -->
+    <script>
+      (function () {
+        [
+          ['/hero/hero-bg-mobile.webp', '(max-width: 1023px)'],
+          ['/hero/hero-bg-desktop.webp', '(min-width: 1024px)'],
+          ['/doctor/dr-deepa-tewari.webp', '']
+        ].forEach(function (item) {
+          var link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = 'image';
+          link.type = 'image/webp';
+          link.href = item[0];
+          if (item[1]) link.media = item[1];
+          link.setAttribute('fetchpriority', 'high');
+          document.head.appendChild(link);
+        });
+      })();
+    </script>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
