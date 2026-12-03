@@ -5,14 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview"
+    "check:locales": "node scripts/check-locales.mjs",
+    "build": "node scripts/check-locales.mjs && tsc && vite build",
+    "preview": "vite preview",
+    "medical-review": "node scripts/medical-review.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
+    "i18next": "^27.2.10",
     "lucide-react": "^1.16.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-i18next": "^18.0.3",
     "tailwind-merge": "^2.5.4"
   },
   "devDependencies": {
@@ -26,4 +30,3 @@
     "vite": "^5.4.11"
   }
 }
-

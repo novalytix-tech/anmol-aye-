@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ClinicPhoto } from '../../data/clinicData';
 import { ClinicPhotoImg } from './ClinicPhotoImg';
+import { useLang } from '../../lib/i18n';
 
 interface PhotoCarouselProps {
   photos: ClinicPhoto[];
@@ -17,6 +18,7 @@ interface PhotoCarouselProps {
  */
 export const PhotoCarousel: React.FC<PhotoCarouselProps> = ({ photos, label, sizes, className = '' }) => {
   const trackRef = useRef<HTMLDivElement>(null);
+  const { t } = useLang();
   const [index, setIndex] = useState(0);
 
   const goTo = (i: number) => {
@@ -47,7 +49,7 @@ export const PhotoCarousel: React.FC<PhotoCarouselProps> = ({ photos, label, siz
     'hidden md:flex absolute top-1/2 -translate-y-1/2 w-10 h-10 items-center justify-center rounded-full bg-white/90 text-navy shadow-elevated border border-white hover:bg-white hover:text-teal transition-colors';
 
   return (
-    <div className={`relative rounded-xl overflow-hidden bg-surface ${className}`} role="region" aria-roledescription="carousel" aria-label={`Photos: ${label}`}>
+    <div className={`relative rounded-xl overflow-hidden bg-surface ${className}`} role="region" aria-roledescription="carousel" aria-label={t('carousel.photos', { label })}>
       <div
         ref={trackRef}
         onScroll={onScroll}
@@ -61,7 +63,7 @@ export const PhotoCarousel: React.FC<PhotoCarouselProps> = ({ photos, label, siz
             className="relative h-full w-full shrink-0 overflow-hidden"
             role="group"
             aria-roledescription="slide"
-            aria-label={`${i + 1} of ${photos.length}`}
+            aria-label={t('carousel.slide', { n: i + 1, total: photos.length })}
           >
             <ClinicPhotoImg photo={photo} sizes={sizes} eager={i === 0} />
           </div>
@@ -70,10 +72,10 @@ export const PhotoCarousel: React.FC<PhotoCarouselProps> = ({ photos, label, siz
 
       {photos.length > 1 && (
         <>
-          <button type="button" onClick={() => goTo(index - 1)} className={`${arrow} left-3`} aria-label="Previous photo">
+          <button type="button" onClick={() => goTo(index - 1)} className={`${arrow} left-3`} aria-label={t('carousel.previous')}>
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <button type="button" onClick={() => goTo(index + 1)} className={`${arrow} right-3`} aria-label="Next photo">
+          <button type="button" onClick={() => goTo(index + 1)} className={`${arrow} right-3`} aria-label={t('carousel.next')}>
             <ChevronRight className="w-5 h-5" />
           </button>
           <div className="absolute bottom-3 inset-x-0 flex justify-center gap-1.5 pointer-events-none">
@@ -82,7 +84,7 @@ export const PhotoCarousel: React.FC<PhotoCarouselProps> = ({ photos, label, siz
                 key={photo.src800}
                 type="button"
                 onClick={() => goTo(i)}
-                aria-label={`Show photo ${i + 1}`}
+                aria-label={t('carousel.show', { n: i + 1 })}
                 aria-current={i === index}
                 className="pointer-events-auto p-1.5 -m-1"
               >

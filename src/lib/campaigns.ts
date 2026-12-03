@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getCampaigns } from './api';
 import type { Campaign } from '../types';
+import { pickText, type Lang } from './i18n';
 
 /** One request per page load, shared by the banner, the pop-up and the booking form. */
 let request: Promise<Campaign[]> | null = null;
@@ -52,3 +53,13 @@ export const sessionFlag = {
     }
   },
 };
+
+/**
+ * A campaign's text in the visitor's language: the Sheet's Hi columns for Hindi, the En columns for
+ * English, and the optional Hinglish columns for Hinglish (English when those are blank).
+ */
+export const campaignText = (c: Campaign, lang: Lang) => ({
+  title: pickText({ hi: c.titleHi, en: c.titleEn, hinglish: c.titleHinglish }, lang),
+  body: pickText({ hi: c.bodyHi, en: c.bodyEn, hinglish: c.bodyHinglish }, lang),
+  cta: pickText({ hi: c.ctaLabelHi, en: c.ctaLabelEn, hinglish: c.ctaLabelHinglish }, lang),
+});

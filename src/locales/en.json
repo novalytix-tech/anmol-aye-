@@ -1,0 +1,703 @@
+{
+  "meta": {
+    "title": "{{doctor}} | Eye Surgeon | {{clinic}}, {{area}}, Kanpur"
+  },
+  "lang": {
+    "label": "Language",
+    "choose": "Choose language",
+    "current": "Language: {{name}}"
+  },
+  "common": {
+    "kanpur": "Kanpur",
+    "call": "Call",
+    "callNumber": "Call {{number}}",
+    "whatsapp": "WhatsApp",
+    "close": "Close",
+    "loading": "Loading…"
+  },
+  "brand": {
+    "title": "Eye Surgeon",
+    "homeLink": "{{doctor}}, Eye Surgeon: home"
+  },
+  "nav": {
+    "links": {
+      "home": "Home",
+      "about": "About Doctor",
+      "aboutShort": "About",
+      "services": "Eye Care Services",
+      "servicesShort": "Services",
+      "guide": "Patient Guide",
+      "guideShort": "Guide",
+      "checklist": "Symptom Checklist",
+      "checklistShort": "Checklist",
+      "location": "Location & Timings",
+      "locationShort": "Location",
+      "faq": "FAQs",
+      "faqShort": "FAQs"
+    },
+    "mainNav": "Main navigation",
+    "mobileNav": "Menu links",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "bookAppointment": "Book Appointment",
+    "requestAppointment": "Book an Appointment",
+    "chatWhatsApp": "Chat on WhatsApp",
+    "callClinic": "Call clinic: {{number}}",
+    "changeClinic": "Clinic: {{name}}, {{area}}. Change clinic",
+    "whatsappInquiry": "Hello {{clinic}}, I would like to ask about an eye appointment with {{doctor}}."
+  },
+  "branch": {
+    "chooseClinic": "Choose clinic",
+    "clinicLabel": "Clinic:",
+    "showing": "Showing {{name}}, {{area}}"
+  },
+  "staff": {
+    "login": "Staff Login",
+    "dashboard": "Dashboard"
+  },
+  "schedule": {
+    "dayShort": {
+      "Monday": "Mon",
+      "Tuesday": "Tue",
+      "Wednesday": "Wed",
+      "Thursday": "Thu",
+      "Friday": "Fri",
+      "Saturday": "Sat",
+      "Sunday": "Sun"
+    },
+    "dayLong": {
+      "Monday": "Monday",
+      "Tuesday": "Tuesday",
+      "Wednesday": "Wednesday",
+      "Thursday": "Thursday",
+      "Friday": "Friday",
+      "Saturday": "Saturday",
+      "Sunday": "Sunday"
+    },
+    "everyDay": "Every day",
+    "everyDayLong": "every day",
+    "closedForNow": "Closed for now",
+    "range": "{{from}}–{{to}}",
+    "rangeLong": "{{from}} to {{to}}",
+    "pair": "{{a}}, {{b}}",
+    "andLong": "{{a}} and {{b}}",
+    "closedOne": "{{day}} closed",
+    "closedTwo": "{{a}} & {{b}} closed",
+    "closedMany": "Closed {{days}}",
+    "hours": "{{start}} – {{end}}",
+    "summary": "{{days}} · {{hours}}",
+    "today": "Today {{hours}}",
+    "closedToday": "Closed today",
+    "status": {
+      "openUntil": "Open now · until {{time}}",
+      "opensToday": "Opens today at {{time}}",
+      "closedNow": "Closed now · opens {{when}} at {{time}}",
+      "closedTodayOpens": "Closed today · opens {{when}} at {{time}}",
+      "closed": "Closed",
+      "tomorrow": "tomorrow"
+    }
+  },
+  "offer": {
+    "label": "Offer",
+    "bookNow": "Book now",
+    "from": "From {{date}}",
+    "dismiss": "Dismiss offer"
+  },
+  "popup": {
+    "close": "Close",
+    "later": "Later",
+    "book": "Book a check-up"
+  },
+  "carousel": {
+    "photos": "Photos: {{label}}",
+    "slide": "{{n}} of {{total}}",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "show": "Show photo {{n}}"
+  },
+  "image": {
+    "fallback": "Eye care · clinic image"
+  },
+  "photos": {
+    "yashoda-1": "Anmol Eye Clinic, Yashoda Nagar: board of Dr. Deepa Tewari, Eye Surgeon, MBBS, DNB, Phaco Specialist",
+    "yashoda-2": "Anmol Eye Clinic, Yashoda Nagar: clinic front with Dr. Deepa Tewari's board",
+    "yashoda-3": "Anmol Eye Clinic, Yashoda Nagar: entrance and waiting area",
+    "yashoda-4": "Anmol Eye Clinic, Yashoda Nagar: roadside sign for Dr. Deepa Tewari",
+    "kidwai-1": "Hemlata Clinic, Kidwai Nagar: Dr. Deepa Tewari's board, Refractive & Cataract Surgeon",
+    "kidwai-2": "Hemlata Clinic, Kidwai Nagar: entrance with Dr. Deepa Tewari's board",
+    "kidwai-3": "Hemlata Clinic, Kidwai Nagar: building front on Chauraha Road"
+  },
+  "booking": {
+    "branchName": "{{name}}, {{area}}",
+    "callClinic": "Call clinic: {{number}}",
+    "retry": "Retry",
+    "privacy": "We respect patient privacy. Your information is never shared or stored insecurely.",
+    "intro": {
+      "eyebrow": "Direct Appointment Request",
+      "title": "Plan Your Consultation with {{doctor}}.",
+      "text": "Choose your clinic, a date and an open time slot to book your consultation. Slots are shown live, and you get a Booking ID as soon as you submit."
+    },
+    "hours": {
+      "title": "Consultation Hours · {{clinic}}",
+      "callClinic": "please call the clinic",
+      "loading": "loading…",
+      "note": "* Doctor timings subject to clinic confirmation on consultation day."
+    },
+    "callCard": {
+      "title": "Prefer to Call Directly?",
+      "text": "Speak with our clinic reception directly for immediate slot queries."
+    },
+    "form": {
+      "title": "Book Your Consultation Slot",
+      "subtitle": "Complete this form to book your appointment with {{doctor}}."
+    },
+    "fields": {
+      "branch": "Clinic Branch",
+      "name": {
+        "label": "Patient Full Name",
+        "placeholder": "e.g. Ramesh Chandra Sharma"
+      },
+      "age": {
+        "label": "Patient age (years)",
+        "placeholder": "e.g. 58"
+      },
+      "phone": {
+        "label": "Phone Number (for confirmation)",
+        "placeholder": "e.g. 9876543210 or +91 94540 77294"
+      },
+      "reason": {
+        "label": "Reason for Consultation",
+        "other": "Other Eye Consultation"
+      },
+      "notes": {
+        "label": "Symptoms / Notes (Optional)",
+        "placeholder": "Mention any specific visual difficulties (e.g. night glare, blurred distance, prior eye surgery)..."
+      },
+      "consent": "I consent to {{clinic}} contacting me via phone call or WhatsApp regarding this appointment."
+    },
+    "validation": {
+      "nameRequired": "Please enter the patient's name.",
+      "nameLength": "Please enter the patient's name (2 to 60 characters).",
+      "nameChars": "Please use only letters, spaces, dots, hyphens or apostrophes in the name.",
+      "ageRequired": "Please enter the patient's age.",
+      "ageInvalid": "Please enter the age as a whole number from 0 to 120.",
+      "phoneRequired": "Please enter your phone number.",
+      "phoneInvalid": "Please enter a valid 10-digit Indian phone number (starting with 6, 7, 8, or 9).",
+      "slotRequired": "Please choose a date and an available time slot.",
+      "notesTooLong": "Please shorten your notes (maximum {{max}} characters including the reason).",
+      "consentRequired": "Your consent is required to contact you regarding this appointment."
+    },
+    "slots": {
+      "dateLabel": "Preferred Date",
+      "timeLabel": "Time Slot",
+      "today": "Today",
+      "openCount": "{{count}} open",
+      "waitlistOnly": "Waitlist only",
+      "noSlots": "No slots",
+      "loadError": "We could not load the available times.",
+      "noneLeft": "No online slots are left on {{date}}. Please choose another day, or <call>call the clinic</call>.",
+      "joinWaitlist": "Join waitlist",
+      "tag": {
+        "past": "Closed",
+        "blocked": "Unavailable",
+        "full": "Full"
+      },
+      "aria": {
+        "past": "{{time}}, unavailable: online booking for this time has closed",
+        "blocked": "{{time}}, unavailable: the clinic is not taking appointments at this time",
+        "full": "{{time}}, unavailable: fully booked and the waitlist is full",
+        "unavailable": "{{time}}, not available",
+        "waitlist": "{{time}}, fully booked. Join waitlist, {{count}} already waiting",
+        "available": "{{time}}, available"
+      }
+    },
+    "notice": {
+      "slotGone": "The time you picked is no longer available. Please choose another slot.",
+      "justBookedWaitlist": "{{time}} was just booked by someone else. You can join its waitlist, or pick another time.",
+      "justBooked": "That time was just booked by someone else. Please pick another slot.",
+      "joinWaitlistFor": "Join waitlist for {{time}}"
+    },
+    "offer": {
+      "badge": "Free check-up",
+      "until": "website bookings until {{date}}"
+    },
+    "submit": {
+      "busy": "Booking your slot…",
+      "waitlist": "Join Waitlist",
+      "confirm": "Confirm Appointment",
+      "note": "Your slot is reserved as soon as you submit. You will get a Booking ID on the next screen."
+    }
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again, or call the clinic.",
+    "codes": {
+      "VALIDATION": "Please check the details you entered and try again.",
+      "DUPLICATE_PATIENT": "{{name}} already has a booking on {{date}} with this mobile number. Please call the clinic if you need to change it.",
+      "PHONE_DAILY_LIMIT": "This mobile number already has the most appointments allowed on {{date}}. To book for more family members, please call the clinic.",
+      "SLOT_FULL": "Sorry, this slot is already booked. You can join the waitlist or choose another time.",
+      "WAITLIST_FULL": "Sorry, this slot and its waitlist are full. Please choose another time.",
+      "BLOCKED": "The clinic is not taking appointments at this time. Please choose another slot.",
+      "CLOSED": "Online booking for this time has closed. Please choose a later slot, or call the clinic.",
+      "CLOSED_DAY": "The clinic is closed on this day. Please choose another date.",
+      "OUT_OF_WINDOW": "Appointments can only be booked for the next few open days. Please choose one of the dates shown.",
+      "OUTSIDE_WINDOW": "Bookings can only be made for the next few open days. Please choose one of the dates shown.",
+      "SLOT_ENDED": "This time slot is already over. Please choose a later slot.",
+      "PAST_DATE": "That date has already passed. Please choose today or a later date.",
+      "RATE_LIMIT": "Too many booking attempts for this mobile number. Please try again in an hour, or call the clinic.",
+      "REJECTED": "We could not process this request. Please call the clinic.",
+      "NOT_FOUND": "Booking not found. Please check the Booking ID.",
+      "AUTH": "Please log in to continue.",
+      "BAD_PASSWORD": "Incorrect password.",
+      "NOT_CONFIGURED": "Online booking is not available right now. Please call the clinic to book.",
+      "BUSY": "The booking system is busy. Please try again in a moment.",
+      "BAD_REQUEST": "Something went wrong with this request. Please try again, or call the clinic.",
+      "SERVER": "Something went wrong on our side. Please try again, or call the clinic.",
+      "NETWORK": "We couldn't reach the booking system. Please check your internet connection and try again."
+    },
+    "withoutDetails": {
+      "DUPLICATE_PATIENT": "This patient already has a booking on this day with this mobile number. Please call the clinic if you need to change it.",
+      "PHONE_DAILY_LIMIT": "This mobile number already has the most appointments allowed on this day. To book for more family members, please call the clinic."
+    },
+    "fields": {
+      "name": "Please enter the patient's name (2 to 60 characters), using only letters, spaces, dots, hyphens or apostrophes.",
+      "phone": "Please enter a valid 10-digit Indian mobile number.",
+      "age": "Please enter the age as a whole number from 0 to 120.",
+      "reason": "The reason for the visit is too long. Please shorten your notes.",
+      "notes": "Your notes are too long. Please shorten them.",
+      "date": "Please choose a valid date.",
+      "slotTime": "This is not an appointment time at this clinic. Please choose a time from the list.",
+      "locationId": "Please choose a valid clinic."
+    }
+  },
+  "confirmation": {
+    "titleConfirmed": "Your Appointment is Confirmed",
+    "titleWaitlisted": "You're on the Waitlist (#{{pos}})",
+    "textConfirmed": "Thank you, <b>{{name}}</b>. Please arrive 10 minutes early.",
+    "textWaitlisted": "Thank you, <b>{{name}}</b>. You are <b>#{{pos}}</b> on the waitlist for {{time}} on {{date}}. The clinic will contact you if this slot opens up.",
+    "status": {
+      "confirmed": "Confirmed",
+      "waitlisted": "Waitlisted #{{pos}}"
+    },
+    "offer": {
+      "title": "Your check-up is free",
+      "text": "Website booking offer"
+    },
+    "summary": {
+      "bookingId": "Booking ID:",
+      "patient": "Patient:",
+      "clinic": "Clinic:",
+      "date": "Date:",
+      "time": "Time:",
+      "status": "Status:"
+    },
+    "arriveEarly": "Please arrive 10 minutes early.",
+    "sendWhatsApp": "Send Details to Clinic WhatsApp ({{number}})",
+    "callDirect": "Or Call Clinic Directly: {{number}}",
+    "bookFamily": "Book for another family member",
+    "newBooking": "Start a new booking",
+    "whatsapp": {
+      "message": "Hello, I have booked an appointment.\nBooking ID: {{bookingId}}\nName: {{name}}\nClinic: {{clinic}}\nDate: {{date}}\nTime: {{time}}\nStatus: {{status}}",
+      "offerLine": "Offer: Free check-up (website booking)"
+    }
+  },
+  "services": {
+    "eyebrow": "Clinical Ophthalmology & Consultations",
+    "title": "Eye Care for Different Stages of Life.",
+    "description": "From routine vision check-ups to specialized cataract grading and phacoemulsification counseling, {{clinic}} offers patient-focused eye care in {{area}}, Kanpur.",
+    "feature": {
+      "badge": "Specialty Focus · {{doctor}}",
+      "title": "Cataract Consultation & Phacoemulsification Guidance",
+      "body": "Cataracts develop naturally as the eye's natural lens becomes cloudy over time, causing glare, dim colors, and blurred vision. We provide comprehensive slit-lamp evaluation, cataract density grading, and clear counseling regarding modern micro-incision phacoemulsification surgery and intraocular lens (IOL) choices.",
+      "grading": {
+        "title": "Clinical Lens Grading",
+        "desc": "Precise biomicroscopy to determine lens opacity level and visual interference."
+      },
+      "counseling": {
+        "title": "Surgical Counseling",
+        "desc": "Detailed explanation of phacoemulsification, monofocal and toric lens options."
+      },
+      "cta": "Request Cataract Consultation",
+      "ctaNote": "* Clinical assessment & pre-operative guidance",
+      "imageLabel": "Optical Diagnostics",
+      "imageDesc": "Precision biomicroscope for eye assessment"
+    },
+    "diagnostic": {
+      "title": "Comprehensive Diagnostic & Care Services",
+      "subtitle": "Clinical evaluations in {{area}}"
+    },
+    "specialty": {
+      "title": "Specialized Care & Targeted Evaluations",
+      "subtitle": "Retina, Dry Eye, Squint & Senior Care"
+    },
+    "note": "* All surgical procedures or interventions are discussed following a complete in-person clinical examination. We prioritize clinical indications and transparent patient education.",
+    "images": {
+      "hero": {
+        "alt": "Young patient looking through a phoropter during a vision test",
+        "caption": "Gentle, thorough vision testing for every age"
+      },
+      "doctor": {
+        "alt": "Ophthalmologist examining a patient's eye at a slit-lamp microscope",
+        "caption": "Detailed slit-lamp examination of the eye"
+      },
+      "cataractFeature": {
+        "alt": "Close-up of a human iris and pupil",
+        "caption": "High-precision optical assessment for cataract & phacoemulsification"
+      },
+      "refraction": {
+        "alt": "Patient wearing an optical trial frame during refraction testing",
+        "caption": "Refraction & vision assessment"
+      },
+      "retina": {
+        "alt": "Patient looking into an ophthalmic diagnostic instrument",
+        "caption": "Retinal & posterior segment evaluation"
+      },
+      "geriatric": {
+        "alt": "Compassionate healthcare professional assisting an elderly patient with visual care",
+        "caption": "Patient-paced geriatric vision care"
+      },
+      "consultationRoom": {
+        "alt": "Doctor and patient discussing treatment options in a calm medical office",
+        "caption": "Dedicated patient consultation"
+      }
+    },
+    "items": {
+      "cataract-consultation": {
+        "title": "Cataract Consultation and Care",
+        "shortDesc": "Detailed clinical evaluation of lens opacity, vision impact grading, and personalized surgical guidance.",
+        "detailedDesc": "A complete diagnostic evaluation for patients experiencing cloudy vision, glare at night, or fading color contrast. We assess lens density, evaluate intraocular pressure, and discuss appropriate timing and options for clear lens restoration.",
+        "tag": "Core Specialty",
+        "keyBenefits": [
+          "Slit-lamp biomicroscopic lens grading",
+          "Assessment of daily visual interference",
+          "Clear guidance on non-surgical vs. surgical timing"
+        ]
+      },
+      "phacoemulsification-consultation": {
+        "title": "Phacoemulsification / Cataract Surgery Consultation",
+        "shortDesc": "In-depth pre-operative consultation and counseling for modern micro-incision cataract surgery.",
+        "detailedDesc": "Phacoemulsification is the modern standard for cataract removal using gentle ultrasound energy through a microscopic incision. This consultation evaluates your corneal health, axial length, and intraocular lens (IOL) options suited to your lifestyle needs.",
+        "tag": "Surgical Guidance",
+        "keyBenefits": [
+          "Evaluation for micro-incision sutureless technique",
+          "Discussion of Monofocal, Toric & Multifocal IOL options",
+          "Post-operative care and recovery expectations"
+        ]
+      },
+      "comprehensive-eye-exams": {
+        "title": "Comprehensive Eye Examinations",
+        "shortDesc": "Systematic screening of visual acuity, refractive state, anterior segment, and intraocular health.",
+        "detailedDesc": "Routine eye examinations are essential for detecting silent eye conditions early. A thorough check-up includes visual acuity testing, pupil response, anterior segment inspection, and pressure measurement to protect your long-term sight.",
+        "keyBenefits": [
+          "Detailed visual acuity charting",
+          "Anterior segment slit-lamp assessment",
+          "Baseline intraocular pressure measurement"
+        ]
+      },
+      "refractive-error-assessment": {
+        "title": "Refractive Error Assessment",
+        "shortDesc": "Precise evaluation for myopia, hyperopia, astigmatism, and presbyopia for eyeglasses and visual comfort.",
+        "detailedDesc": "Careful objective and subjective refraction to determine your exact optical prescription. We evaluate reading comfort for computer users, book readers, and students to alleviate headaches, eye strain, and blurred distance or near vision.",
+        "keyBenefits": [
+          "Objective and subjective refraction testing",
+          "Prescriptions tailored for computer & reading fatigue",
+          "Pediatric and adult refractive assessments"
+        ]
+      },
+      "dry-eye-evaluation": {
+        "title": "Dry Eye Evaluation and Care",
+        "shortDesc": "Diagnostic assessment of tear film stability, meibomian gland function, and ocular surface comfort.",
+        "detailedDesc": "Kanpur's climate, dust, pollution, and increased screen time can worsen gritty, burning, and red eyes. We assess your tear film breakup time and recommend targeted lubrication routines, lifestyle changes, and eyelid hygiene.",
+        "keyBenefits": [
+          "Tear film breakup and surface staining evaluation",
+          "Identification of evaporative vs. aqueous deficiency",
+          "Practical relief routines for digital screen workers"
+        ]
+      },
+      "eye-infection-consultation": {
+        "title": "Eye Infection Consultation",
+        "shortDesc": "Prompt diagnosis and management for conjunctivitis, styes, blepharitis, and bacterial or viral irritations.",
+        "detailedDesc": "Eye infections can cause pain, discharge, crusting, and swelling. We provide clinical diagnosis to differentiate between viral, allergic, and bacterial origins, prescribing appropriate medicated drops while avoiding harmful steroid overuse.",
+        "keyBenefits": [
+          "Accurate differentiation of conjunctivitis types",
+          "Safe prescription guidance without steroid risks",
+          "Preventive advice for family members at home"
+        ]
+      },
+      "retina-examination": {
+        "title": "Retina Examination",
+        "shortDesc": "Ophthalmoscopic evaluation of the fundus, optic nerve head, and retinal vascular health.",
+        "detailedDesc": "Direct and indirect ophthalmoscopy to inspect the back of the eye. Vital for diabetic and hypertensive patients, as well as individuals experiencing sudden floaters or flashes, ensuring early detection of retinal changes.",
+        "keyBenefits": [
+          "Screening for diabetic & hypertensive retinopathy",
+          "Optic disc evaluation for glaucoma suspicion",
+          "Dilated fundus assessment when clinically indicated"
+        ]
+      },
+      "contact-lens-assessment": {
+        "title": "Contact Lens Assessment",
+        "shortDesc": "Evaluation of corneal curvature, tear adequacy, and hygiene education for safe contact lens wear.",
+        "detailedDesc": "Proper contact lens fitting prevents corneal abrasions and serious microbial keratitis. We verify corneal shape, discuss suitable soft or daily disposable options, and educate patients on proper lens hygiene.",
+        "keyBenefits": [
+          "Corneal curvature and fit verification",
+          "Assessment of tear film tolerance for lens wear",
+          "Sterile insertion, removal, and cleaning instruction"
+        ]
+      },
+      "squint-evaluation": {
+        "title": "Squint Evaluation",
+        "shortDesc": "Clinical assessment of eye alignment, binocular vision, and eye muscle coordination.",
+        "detailedDesc": "Squint (strabismus) occurs when the eyes do not align in the same direction. We assess eye movements, check for amblyopia (lazy eye), and counsel families on corrective glasses, exercises, or surgical consultation.",
+        "keyBenefits": [
+          "Eye movement and cover-uncover testing",
+          "Early screening for childhood lazy eye (amblyopia)",
+          "Binocular coordination and alignment advice"
+        ]
+      },
+      "geriatric-eye-care": {
+        "title": "Geriatric Eye Care",
+        "shortDesc": "Compassionate, patient-paced eye care for elderly patients addressing age-related visual changes.",
+        "detailedDesc": "Older adults often experience several conditions at once, such as cataracts, glaucoma suspect changes, dry eyes, and reduced contrast sensitivity. We offer patient-paced, attentive examinations with warmth and respect.",
+        "tag": "Elderly Focus",
+        "keyBenefits": [
+          "Patient, unhurried examination pace",
+          "Screening for combined age-related visual factors",
+          "Clear guidance for patient and family caregivers"
+        ]
+      }
+    }
+  },
+  "guide": {
+    "eyebrow": "Practical Patient Guidance",
+    "title": "Your Eye Health Deserves Attention.",
+    "description": "A well-prepared eye consultation helps {{doctor}} understand your visual lifestyle and medical history to provide tailored care.",
+    "emergency": {
+      "title": "When to Seek Urgent Emergency Care",
+      "body": "If you experience <b>sudden painless vision loss</b>, acute severe eye pain with nausea, sudden appearance of bright light flashes, or a dense shower of new floaters, please go directly to an emergency eye hospital. These symptoms indicate urgent conditions that require immediate emergency care rather than scheduled outpatient visits."
+    },
+    "seek": {
+      "title": "Signs You Need an Eye Exam",
+      "intro": "Subtle vision changes often happen gradually. Schedule a check-up if you notice:",
+      "items": [
+        {
+          "title": "Gradual Blurring of Vision",
+          "desc": "Difficulty reading road signs, newsprint, or television text even with existing glasses."
+        },
+        {
+          "title": "Glare and Halos at Night",
+          "desc": "Uncomfortable scattering of light from oncoming vehicle headlights, a common early cataract indicator."
+        },
+        {
+          "title": "Frequent Prescription Changes",
+          "desc": "Needing new glasses repeatedly within a short span without sustained clarity."
+        },
+        {
+          "title": "Persistent Eye Strain or Headaches",
+          "desc": "Fatigue after computer work, screen time, or close-up tasks, indicating uncorrected refractive error or dry eyes."
+        },
+        {
+          "title": "Redness, Irritation, or Gritty Sensation",
+          "desc": "Scratchiness, foreign body sensation, or chronic morning discharge requiring clinical inspection."
+        }
+      ],
+      "footer": "Regular annual check-ups are advised for patients over 40."
+    },
+    "bring": {
+      "title": "What to Bring to the Clinic",
+      "intro": "Carrying your previous eye and medical records helps us do a complete evaluation:",
+      "items": [
+        "Current eyeglasses and reading glasses",
+        "Old eye prescriptions or hospital discharge summaries",
+        "List of medicines you take (for blood pressure, diabetes, thyroid, etc.)",
+        "Current eye drops or ointments you are applying"
+      ],
+      "footer": "If your pupils are dilated during the exam, bring dark sunglasses for comfort afterwards."
+    },
+    "ask": {
+      "title": "Questions for Your Doctor",
+      "intro": "We encourage questions. Here are useful topics to discuss during your consultation:",
+      "items": [
+        "Is my change in vision caused by a changing glasses power or an internal eye condition?",
+        "Do I have any early signs of cataract, glaucoma, or retinal changes?",
+        "Are there specific lifestyle or screen-time adjustments that can relieve my eye fatigue?",
+        "If I have early cataracts, at what stage should I consider surgery?",
+        "How often should I return for follow-up eye examinations based on my age and medical history?"
+      ],
+      "footer": "Our clinic strives to answer all your questions thoroughly without rushing."
+    }
+  },
+  "checklist": {
+    "badge": "Interactive Pre-Visit Tool",
+    "title": "Consultation Readiness & Symptom Checklist",
+    "intro": "Select any symptoms you or your family member are experiencing. You can make a summary to bring to your consultation with {{doctor}}.",
+    "symptoms": {
+      "cloudy": {
+        "label": "Cloudy or Hazy Vision",
+        "description": "Objects look like you are looking through frosted glass or a smoky window"
+      },
+      "glare": {
+        "label": "Glare / Halos around Lights",
+        "description": "Headlights and street lamps have dazzling starbursts or halos at night"
+      },
+      "reading": {
+        "label": "Difficulty with Small Print",
+        "description": "Holding phone or books at arm's length to focus, or needing brighter light"
+      },
+      "strain": {
+        "label": "Headaches After Screen Work",
+        "description": "Tension, tired forehead, or eye fatigue after long computer or phone use"
+      },
+      "dryness": {
+        "label": "Gritty, Burning or Watery Eyes",
+        "description": "Feeling like sand is in the eye, excessive tearing, or burning sensation"
+      },
+      "frequent-change": {
+        "label": "Recent Change in Glasses Number",
+        "description": "New spectacles feel inaccurate within a short time of prescription"
+      }
+    },
+    "selected": "Selected symptoms: {{n}}",
+    "empty": "Click on symptoms above to prepare your consultation notes.",
+    "copy": "Copy Summary",
+    "copied": "Copied to Clipboard!",
+    "copyFailed": "Copy failed, select text manually",
+    "include": "Include in Appointment",
+    "disclaimer": "This checklist is an educational preparation aid and is not a diagnosis. Full evaluation takes place in person at the clinic.",
+    "notes": {
+      "copy": "Consultation symptoms summary for {{doctor}}:\n- {{list}}\n(Prepared on the {{clinic}} website)",
+      "prefill": "Patient symptoms noted for consultation: {{list}}."
+    }
+  },
+  "hero": {
+    "eyebrow": "Eye care in Kanpur",
+    "headline": "Eye Surgeon · Phaco (Cataract) & Refractive Specialist",
+    "chipsLabel": "Experience and facilities",
+    "chips": {
+      "formerSurgeon": "Former eye surgeon: {{hospital}}, {{place}}",
+      "hospitalPlace": "{{hospital}}, {{place}}",
+      "cghs": "CGHS & all TPA (mediclaim) accepted",
+      "phaco": "World-class phaco machine"
+    },
+    "photoAlt": "{{doctor}}, Eye Surgeon"
+  },
+  "trust": {
+    "label": "Clinic highlights",
+    "consult": {
+      "title": "Ophthalmology Consultation",
+      "subtitle": "{{doctor}} ({{credentials}})"
+    },
+    "cataract": {
+      "title": "Cataract & Phaco Care",
+      "subtitle": "Clinical grading & counselling"
+    },
+    "vision": {
+      "title": "Comprehensive Vision Check",
+      "subtitle": "Refraction & eye pressure check"
+    }
+  },
+  "doctor": {
+    "eyebrow": "About the doctor",
+    "description": "Eye Surgeon ({{credentials}}), specialising in phaco (cataract) surgery and refractive care. She sees patients at both clinics in Kanpur.",
+    "qualifications": "Qualifications",
+    "specialities": {
+      "phaco": {
+        "title": "Phaco (cataract) surgery",
+        "detail": "Cataract surgery with a world-class phaco machine."
+      },
+      "refractive": {
+        "title": "Refractive care",
+        "detail": "Computerised eye testing for glasses and contact lenses."
+      }
+    },
+    "formerAt": "Former eye surgeon at",
+    "servicesTitle": "Services",
+    "services": {
+      "phaco": "Phaco cataract surgery",
+      "testing": "Computerised eye testing for glasses and contact lenses",
+      "glaucoma": "Glaucoma treatment and surgery",
+      "retina": "Retina examination",
+      "squint": "Squint treatment",
+      "nasoor": "Treatment and surgery for nasoor (tear-duct infection), nakhuna (pterygium) and parwal (in-turned eyelashes)"
+    },
+    "insurance": "CGHS and all TPA (mediclaim) are accepted."
+  },
+  "location": {
+    "eyebrow": "Location & timings",
+    "title": "Visit {{doctor}}",
+    "description": "She sees patients at two clinics in Kanpur. Use the Clinic switch at the top to change between them.",
+    "getDirections": "Get directions",
+    "verificationNotice": "Timings can occasionally change for surgeries or emergencies. Please call before visiting.",
+    "callOrWhatsApp": "Call or WhatsApp",
+    "secondNumber": "Second number",
+    "whatsappButton": "WhatsApp {{number}}",
+    "route": "Route",
+    "landmark": "Landmark",
+    "mapTitle": "Map: {{place}}",
+    "whatsappMessage": "Hello, I would like to book an eye appointment with {{doctor}} at {{clinic}}, {{area}}, {{city}}.",
+    "branches": {
+      "yashoda": {
+        "route": "Reach Yashoda Nagar main intersection, then go towards the Shankaracharya Nagar lane near Central Bank.",
+        "landmark": "Look for Shukla Bakery on the approach road (R-26). Ask locally for {{doctor}}'s clinic."
+      },
+      "kidwai": {
+        "route": "Reach Kidwai Nagar Chauraha and take Chauraha Road towards Marble Market.",
+        "landmark": "Look for Kotak Mahindra Bank. The clinic is at Site No. 1, right beside it."
+      }
+    }
+  },
+  "faq": {
+    "eyebrow": "Frequently Asked Questions",
+    "title": "Common Questions About Your Visit",
+    "description": "Straightforward answers about appointments, the clinic location in {{area}}, and preparing for your eye check-up.",
+    "moreTitle": "Have an unlisted question?",
+    "moreText": "Call our clinic desk directly for personalised help.",
+    "items": {
+      "faq-appointment": {
+        "question": "How can I request an appointment at {{name}}?",
+        "answer": "You can request an appointment using the online booking form on this website, or by calling {{doctor}}'s clinic at {{phone}}. You can also send a WhatsApp message to check same-day or upcoming availability."
+      },
+      "faq-bring": {
+        "question": "What should I bring to my eye consultation?",
+        "answer": "Please bring any glasses or contact lenses you currently use, previous eye prescriptions, relevant medical records (especially if you have diabetes, high blood pressure, or take long-term medicines), and a list of any eye drops you are currently using."
+      },
+      "faq-when-to-examine": {
+        "question": "When should I get my eyes examined?",
+        "answer": "Adults should generally have an eye exam every 1 to 2 years, or sooner if they have blurred vision, headaches, eye strain, or difficulty driving at night. People over 40, diabetics, or those with a family history of glaucoma or cataract should be checked every year."
+      },
+      "faq-cataracts": {
+        "question": "Can I consult the clinic about cataracts?",
+        "answer": "Yes, cataract consultation and phaco (phacoemulsification) assessment are key areas of focus for {{doctor}}. During your consultation, we examine lens clarity, discuss how much the cataract is affecting your daily activities, and explain modern surgical options and intraocular lenses (IOL)."
+      },
+      "faq-location": {
+        "question": "How do I find the clinic in {{area}}?",
+        "answer": "{{name}} is located at {{address}}. You can use the Google Maps link on this page for turn-by-turn directions."
+      },
+      "faq-timings": {
+        "question": "How can I confirm the clinic's consultation timings?",
+        "answer": "{{name}} in {{area}} is open {{days}}, {{hours}}. Because timings can occasionally change due to surgeries or emergencies, we recommend calling {{phone}} before visiting to confirm the doctor is available that day."
+      }
+    }
+  },
+  "footer": {
+    "about": "Phaco (cataract) surgery, refractive care and complete eye check-ups by <b>{{doctor}} ({{credentials}})</b> at {{clinic}}, {{area}}, {{city}}.",
+    "badge": "Local Medical Practice · Uttar Pradesh",
+    "navigation": "Navigation",
+    "aboutDoctor": "About {{doctor}}",
+    "servicesTitle": "Clinical Services",
+    "viewAllServices": "+ View all {{count}} clinical services",
+    "addressHours": "Clinic Address & Hours",
+    "address": "{{address}}.",
+    "whatsapp": "WhatsApp: {{number}}",
+    "verify": "* Please confirm before visiting",
+    "copyright": "© {{year}} {{doctor}}. All rights reserved.",
+    "tagline": "{{doctor}} ({{credentials}}) · {{clinic1}}, {{area1}} · {{clinic2}}, {{area2}}"
+  },
+  "quick": {
+    "label": "Quick contact",
+    "callAria": "Call the clinic: {{number}}",
+    "call": "Call Clinic",
+    "bookAria": "Go to the appointment form",
+    "book": "Book",
+    "top": "Scroll to top of page"
+  }
+}

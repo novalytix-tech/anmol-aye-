@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { CalendarCheck, Eye, X } from 'lucide-react';
-import { sessionFlag, splitBody, useCampaigns } from '../../lib/campaigns';
+import { campaignText, sessionFlag, splitBody, useCampaigns } from '../../lib/campaigns';
+import { useLang } from '../../lib/i18n';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const DELAY_MS = 6000;
@@ -24,10 +25,12 @@ const busyWithBooking = () => {
 /**
  * Awareness pop-up from the Campaigns tab (type "popup"): at most once per session, after 6 s or
  * 40% scroll, never while the visitor is typing in (or looking at) the booking form, never on /dashboard.
- * Hindi first, English below. ImageURL, when set, replaces the symptom list.
+ * Text in the visitor's language (Sheet Hi / En / optional Hinglish columns). ImageURL, when set,
+ * replaces the symptom list.
  */
 export const CampaignPopup: React.FC = () => {
   const campaign = useCampaigns().find(c => c.type === 'popup') ?? null;
+  const { t, lang } = useLang();
   const [open, setOpen] = useState(false);
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -107,8 +110,8 @@ export const CampaignPopup: React.FC = () => {
 
   if (!campaign || !open) return null;
 
-  const hi = splitBody(campaign.bodyHi);
-  const en = splitBody(campaign.bodyEn);
+  const text = campaignText(campaign, lang);
+  const body = splitBody(text.body);
   const close = () => setOpen(false);
   const book = () => {
     setOpen(false);
@@ -132,7 +135,7 @@ export const CampaignPopup: React.FC = () => {
         <button
           type="button"
           onClick={close}
-          aria-label="Close"
+          aria-label={t('popup.close')}
           className="absolute top-3 right-3 p-2 rounded-full text-steel hover:text-navy hover:bg-surface"
         >
           <X className="w-5 h-5" />
@@ -142,52 +145,37 @@ export const CampaignPopup: React.FC = () => {
           <div className="w-10 h-10 rounded-xl bg-teal-subtle text-teal flex items-center justify-center mb-3" aria-hidden="true">
             <Eye className="w-5 h-5" />
           </div>
-          <h2 id={titleId} className="pr-8">
-            <span lang="hi" className="block font-display font-bold text-xl sm:text-2xl text-navy leading-snug">
-              {campaign.titleHi}
-            </span>
-            {campaign.titleEn && <span className="block mt-1 text-base font-semibold text-ink-muted">{campaign.titleEn}</span>}
+          <h2 id={titleId} className="pr-8 font-display font-bold text-xl sm:text-2xl text-navy leading-snug">
+            {text.title}
           </h2>
 
           {campaign.imageUrl ? (
-            <img src={campaign.imageUrl} alt={`${campaign.titleHi} / ${campaign.titleEn}`} className="mt-4 w-full rounded-xl border border-warm-border" />
+            <img src={campaign.imageUrl} alt={text.title} className="mt-4 w-full rounded-xl border border-warm-border" />
           ) : (
-            hi.items.length > 0 && (
+            body.items.length > 0 && (
               <ul className="mt-4 space-y-2.5">
-                {hi.items.map((item, i) => (
+                {body.items.map((item, i) => (
                   <li key={i} className="flex items-start gap-2.5">
                     <span className="mt-2 w-1.5 h-1.5 rounded-full bg-teal shrink-0" aria-hidden="true" />
-                    <span>
-                      <span lang="hi" className="block text-base text-navy leading-snug">
-                        {item}
-                      </span>
-                      {en.items[i] && <span className="block text-sm text-ink-muted leading-snug">{en.items[i]}</span>}
-                    </span>
+                    <span className="text-base text-navy leading-snug">{item}</span>
                   </li>
                 ))}
               </ul>
             )
           )}
 
-          {(hi.note || en.note) && (
-            <div className="mt-4 p-3 rounded-xl bg-surface-light border border-warm-border text-sm">
-              {hi.note && (
-                <p lang="hi" className="text-navy font-medium">
-                  {hi.note}
-                </p>
-              )}
-              {en.note && <p className="mt-1 text-ink-muted">{en.note}</p>}
-            </div>
+          {body.note && (
+            <p className="mt-4 p-3 rounded-xl bg-surface-light border border-warm-border text-sm text-navy font-medium">{body.note}</p>
           )}
         </div>
 
         <div className="sticky bottom-0 px-5 sm:px-7 py-4 bg-white border-t border-warm-border flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
           <button type="button" onClick={close} className="px-4 py-2.5 rounded-xl border border-steel-border text-navy font-semibold text-sm hover:bg-surface-light">
-            <span lang="hi">बाद में</span> / Later
+            {t('popup.later')}
           </button>
           <button type="button" onClick={book} className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teal hover:bg-teal-hover text-white font-semibold text-sm">
             <CalendarCheck className="w-4 h-4" aria-hidden="true" />
-            <span lang="hi">{campaign.ctaLabelHi || 'जांच बुक करें'}</span> / {campaign.ctaLabelEn || 'Book a check-up'}
+            {text.cta || t('popup.book')}
           </button>
         </div>
       </div>

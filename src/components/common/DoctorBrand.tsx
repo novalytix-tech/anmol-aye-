@@ -1,6 +1,7 @@
 import React from 'react';
 import { Eye } from 'lucide-react';
-import { DOCTOR } from '../../data/clinicData';
+import { doctorFor } from '../../context/BranchContext';
+import { useOptionalLang } from '../../lib/i18n';
 
 interface DoctorBrandProps {
   /** nav: header size; footer: on the dark footer; plain: drawer */
@@ -11,6 +12,9 @@ interface DoctorBrandProps {
 /** The site's brand: Dr. Deepa Tewari's name with a small eye mark and her credentials. */
 export const DoctorBrand: React.FC<DoctorBrandProps> = ({ variant = 'nav', className = '' }) => {
   const onDark = variant === 'footer';
+  // Also used on the English-only reception login, where i18n is not running
+  const { lang, t } = useOptionalLang();
+  const doctor = doctorFor(lang);
   return (
     <span className={`flex items-center gap-2 min-w-0 ${className}`}>
       <span
@@ -27,14 +31,14 @@ export const DoctorBrand: React.FC<DoctorBrandProps> = ({ variant = 'nav', class
             variant === 'nav' ? 'text-[16px] sm:text-[17px] lg:text-[19px]' : 'text-[18px]'
           } ${onDark ? 'text-white' : 'text-navy'}`}
         >
-          {DOCTOR.name}
+          {doctor.name}
         </span>
         <span
           className={`block mt-1 text-[11px] sm:text-[12px] font-medium whitespace-nowrap ${
             onDark ? 'text-white/70' : 'text-ink-muted'
           }`}
         >
-          {DOCTOR.title} · {DOCTOR.qualifications.join(', ')}
+          {t('brand.title', 'Eye Surgeon')} · {doctor.credentials}
         </span>
       </span>
     </span>

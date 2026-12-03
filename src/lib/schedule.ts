@@ -1,27 +1,32 @@
 import { useEffect, useState } from 'react';
 import { getLocations } from './api';
-import { BRANCHES, type BranchId } from '../data/clinicData';
-import type { LocationsData } from '../types';
+import type { BranchId } from '../data/clinicData';
+import type { TFunction } from 'i18next';
+import { useLang } from './i18n';
+import type { ApiResult, LocationsData } from '../types';
 
 /**
  * Opening days and hours per branch, from the booking backend's Settings tab (getLocations).
  * One request per page load, shared by every component. Until it answers (or if it fails) the
  * branch defaults below are shown, so text never jumps much.
  */
-let request: Promise<LocationsData | null> | null = null;
+let request: Promise<ApiResult<LocationsData>> | null = null;
 let cached: LocationsData | null = null;
 
-export const loadLocations = () => {
+/**
+ * Shared by the booking form (useLocations) and every schedule display, so a page load makes one
+ * getLocations call. A failed answer is not kept: the next caller (e.g. a remount) asks again.
+ */
+export const loadLocationsResult = () => {
   request ??= getLocations().then(res => {
-    if (!res.ok) {
-      request = null; // let a later mount try again
-      return null;
-    }
-    cached = res;
+    if (res.ok) cached = res;
+    else request = null;
     return res;
   });
   return request;
 };
+
+export const loadLocations = () => loadLocationsResult().then(res => (res.ok ? res : null));
 
 /** Booking rules and locations (null until loaded or when the backend is unreachable). */
 export function useLocationsData() {
@@ -37,7 +42,9 @@ export function useLocationsData() {
 }
 
 const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const short = (day: string) => day.slice(0, 3);
+
+/** Translator: i18next's t() (the strings live in src/locales, section "schedule") */
+type T = TFunction;
 
 /** Defaults matching the Settings tab created by setup() */
 const FALLBACK: Record<BranchId, { start: string; end: string; startLabel: string; endLabel: string; closed: string[] }> = {
@@ -45,14 +52,19 @@ const FALLBACK: Record<BranchId, { start: string; end: string; startLabel: strin
   kidwai: { start: '18:00', end: '20:00', startLabel: '6:00 PM', endLabel: '8:00 PM', closed: ['Sunday'] },
 };
 
-/** Groups the open days into runs: ["Monday".."Friday"] -> "Mon–Fri" / "Monday to Friday" */
-export function describeDays(closedDays: string[]) {
+/**
+ * Groups the open days into runs, in the visitor's language:
+ * ["Sunday"] closed -> short "Mon–Sat", long "Monday to Saturday", closedText "Sunday closed".
+ */
+export function describeDays(closedDays: string[], t: T) {
   const closed = new Set(closedDays.map(d => d.trim().toLowerCase()));
   const open = WEEK.filter(d => !closed.has(d.toLowerCase()));
   const closedList = WEEK.filter(d => closed.has(d.toLowerCase()));
+  const short = (day: string) => t(`schedule.dayShort.${day}`);
+  const long = (day: string) => t(`schedule.dayLong.${day}`);
 
-  if (open.length === 7) return { short: 'Every day', long: 'every day', closedText: '' };
-  if (open.length === 0) return { short: 'Closed', long: 'closed for now', closedText: '' };
+  if (open.length === 7) return { short: t('schedule.everyDay'), long: t('schedule.everyDayLong'), closedText: '' };
+  if (open.length === 0) return { short: t('schedule.status.closed'), long: t('schedule.closedForNow'), closedText: '' };
 
   const runs: string[][] = [];
   open.forEach(day => {
@@ -61,26 +73,29 @@ export function describeDays(closedDays: string[]) {
     else runs.push([day]);
   });
   const fmt = (run: string[], longForm: boolean) => {
-    const name = longForm ? (d: string) => d : short;
+    const name = longForm ? long : short;
     if (run.length === 1) return name(run[0]);
-    if (run.length === 2) return `${name(run[0])}${longForm ? ' and ' : ', '}${name(run[1])}`;
-    return `${name(run[0])}${longForm ? ' to ' : '–'}${name(run[run.length - 1])}`;
+    if (run.length === 2) return t(longForm ? 'schedule.andLong' : 'schedule.pair', { a: name(run[0]), b: name(run[1]) });
+    return t(longForm ? 'schedule.rangeLong' : 'schedule.range', { from: name(run[0]), to: name(run[run.length - 1]) });
   };
-  const joinLong = (parts: string[]) =>
-    parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  const longParts = runs.map(r => fmt(r, true));
+  const joinedLong =
+    longParts.length === 1
+      ? longParts[0]
+      : t('schedule.andLong', { a: longParts.slice(0, -1).join(', '), b: longParts[longParts.length - 1] });
 
   return {
     /** "Mon–Sat" */
     short: runs.map(r => fmt(r, false)).join(', '),
     /** "Monday to Saturday" */
-    long: joinLong(runs.map(r => fmt(r, true))),
+    long: joinedLong,
     /** "Sunday closed" / "Sat & Sun closed" */
     closedText:
       closedList.length === 1
-        ? `${closedList[0]} closed`
+        ? t('schedule.closedOne', { day: long(closedList[0]) })
         : closedList.length === 2
-        ? `${short(closedList[0])} & ${short(closedList[1])} closed`
-        : `Closed ${closedList.map(short).join(', ')}`,
+        ? t('schedule.closedTwo', { a: short(closedList[0]), b: short(closedList[1]) })
+        : t('schedule.closedMany', { days: closedList.map(short).join(', ') }),
   };
 }
 
@@ -121,7 +136,7 @@ export interface BranchSchedule {
   statusText: string;
 }
 
-export function scheduleFor(branchId: BranchId, data: LocationsData | null, now = new Date()): BranchSchedule {
+export function scheduleFor(branchId: BranchId, data: LocationsData | null, t: T, now = new Date()): BranchSchedule {
   const fb = FALLBACK[branchId];
   const loc = data?.locations.find(l => l.id === branchId);
   const start = loc?.startTime || fb.start;
@@ -129,8 +144,8 @@ export function scheduleFor(branchId: BranchId, data: LocationsData | null, now 
   const startLabel = loc?.startLabel || fb.startLabel;
   const endLabel = loc?.endLabel || fb.endLabel;
   const closed = loc?.closedDays ?? fb.closed;
-  const d = describeDays(closed);
-  const hours = loc ? `${startLabel} – ${endLabel}` : BRANCHES[branchId].hours;
+  const d = describeDays(closed, t);
+  const hours = t('schedule.hours', { start: startLabel, end: endLabel });
 
   const isClosed = (day: string) => closed.some(c => c.trim().toLowerCase() === day.toLowerCase());
   const { day, minutes } = nowInIndia(now);
@@ -138,17 +153,19 @@ export function scheduleFor(branchId: BranchId, data: LocationsData | null, now 
   const open = openToday && minutes >= toMinutes(start) && minutes < toMinutes(end);
 
   let statusText: string;
-  if (open) statusText = `Open now · until ${endLabel}`;
-  else if (openToday && minutes < toMinutes(start)) statusText = `Opens today at ${startLabel}`;
+  if (open) statusText = t('schedule.status.openUntil', { time: endLabel });
+  else if (openToday && minutes < toMinutes(start)) statusText = t('schedule.status.opensToday', { time: startLabel });
   else {
     // Next open day after today
     const idx = WEEK.indexOf(day);
     let next = '';
     for (let i = 1; i <= 7 && !next; i++) {
       const candidate = WEEK[(idx + i) % 7];
-      if (!isClosed(candidate)) next = i === 1 ? 'tomorrow' : short(candidate);
+      if (!isClosed(candidate)) next = i === 1 ? t('schedule.status.tomorrow') : t(`schedule.dayShort.${candidate}`);
     }
-    statusText = next ? `${openToday ? 'Closed now' : 'Closed today'} · opens ${next} at ${startLabel}` : 'Closed';
+    statusText = next
+      ? t(openToday ? 'schedule.status.closedNow' : 'schedule.status.closedTodayOpens', { when: next, time: startLabel })
+      : t('schedule.status.closed');
   }
 
   return {
@@ -156,20 +173,21 @@ export function scheduleFor(branchId: BranchId, data: LocationsData | null, now 
     daysLong: d.long,
     closedText: d.closedText,
     hours,
-    summary: `${d.short} · ${hours}`,
+    summary: t('schedule.summary', { days: d.short, hours }),
     todayHours: openToday ? hours : null,
     open,
     statusText,
   };
 }
 
-/** Live schedule for a branch; the open/closed status refreshes every minute. */
+/** Live schedule for a branch in the visitor's language; the open/closed status refreshes every minute. */
 export function useBranchSchedule(branchId: BranchId) {
   const data = useLocationsData();
+  const { t } = useLang();
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const t = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(t);
   }, []);
-  return scheduleFor(branchId, data, now);
+  return scheduleFor(branchId, data, t, now);
 }

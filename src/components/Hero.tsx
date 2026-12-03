@@ -1,7 +1,7 @@
 import React from 'react';
-import { useClinic } from '../context/BranchContext';
-import { DOCTOR } from '../data/clinicData';
+import { useClinic, useDoctor } from '../context/BranchContext';
 import { useBranchSchedule } from '../lib/schedule';
+import { useLang } from '../lib/i18n';
 import { ClinicPhotoImg } from './common/ClinicPhotoImg';
 import { Phone, Calendar, MapPin, Clock, ArrowRight, BadgeCheck } from 'lucide-react';
 
@@ -11,7 +11,17 @@ const scrollToBooking = (e: React.MouseEvent<HTMLAnchorElement>) => {
 };
 
 export const Hero: React.FC = () => {
+  const { t } = useLang();
   const clinic = useClinic();
+  const doctor = useDoctor();
+  const [h0, h1, h2] = doctor.formerHospitals;
+  const trustChips = [
+    t('hero.chips.formerSurgeon', { hospital: h0.name, place: h0.place }),
+    h1.name,
+    t('hero.chips.hospitalPlace', { hospital: h2.name, place: h2.place }),
+    t('hero.chips.cghs'),
+    t('hero.chips.phaco'),
+  ];
   const schedule = useBranchSchedule(clinic.id);
   const phone = clinic.phones[0];
   const photo = clinic.photos[0];
@@ -29,23 +39,23 @@ export const Hero: React.FC = () => {
           <div className="lg:col-span-7 flex flex-col text-left">
             <p className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass-panel text-teal text-xs font-semibold tracking-wider uppercase mb-4 w-fit">
               <span className="w-2 h-2 rounded-full bg-gold animate-pulse-subtle" aria-hidden="true" />
-              Eye care in Kanpur
+              {t('hero.eyebrow')}
             </p>
 
             <h1
               id="hero-heading"
               className="font-display text-[2.5rem] leading-[1.05] sm:text-5xl md:text-6xl xl:text-7xl font-bold text-navy tracking-tight"
             >
-              {DOCTOR.name}
+              {doctor.name}
             </h1>
             <p className="mt-3 text-lg sm:text-xl xl:text-2xl font-semibold text-teal-dark leading-snug text-balance">
-              {DOCTOR.headline}
+              {t('hero.headline')}
             </p>
-            <p className="mt-1.5 text-base sm:text-lg font-medium text-ink">{DOCTOR.qualifications.join(', ')}</p>
+            <p className="mt-1.5 text-base sm:text-lg font-medium text-ink">{doctor.credentials}</p>
 
             {/* Trust chips */}
-            <ul className="mt-6 flex flex-wrap gap-2" aria-label="Experience and facilities">
-              {DOCTOR.trustChips.map(chip => (
+            <ul className="mt-6 flex flex-wrap gap-2" aria-label={t('hero.chipsLabel')}>
+              {trustChips.map(chip => (
                 <li
                   key={chip}
                   className="inline-flex items-start gap-1.5 px-3 py-1.5 rounded-xl bg-white/85 border border-warm-border text-[13px] sm:text-sm font-medium text-navy leading-snug shadow-subtle"
@@ -64,7 +74,7 @@ export const Hero: React.FC = () => {
                 className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-base font-semibold text-white liquid-btn bg-teal hover:bg-teal-hover transition-all rounded-xl shadow-md hover:shadow-lg active:scale-[0.98] group"
               >
                 <Calendar className="w-4 h-4 text-white/90" aria-hidden="true" />
-                <span>Book Appointment</span>
+                <span>{t('nav.bookAppointment')}</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </a>
               <a
@@ -72,7 +82,7 @@ export const Hero: React.FC = () => {
                 className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-base font-semibold text-navy bg-white hover:bg-warm-card transition-all rounded-xl border border-steel/30 hover:border-teal/50 shadow-subtle active:scale-[0.98]"
               >
                 <Phone className="w-4 h-4 text-teal" aria-hidden="true" />
-                <span>Call {phone.number}</span>
+                <span>{t('common.callNumber', { number: phone.number })}</span>
               </a>
             </div>
           </div>
@@ -83,12 +93,12 @@ export const Hero: React.FC = () => {
               {/* Clinic photos are landscape (the boards are wide), so the frame is 4:3 and the card
                   overlaps only the photo's bottom edge, never the board. */}
               <div
-                className={`relative ${DOCTOR.photo ? 'aspect-[4/5]' : 'aspect-[4/3]'} w-full rounded-xl overflow-hidden bg-surface`}
+                className={`relative ${doctor.photo ? 'aspect-[4/5]' : 'aspect-[4/3]'} w-full rounded-xl overflow-hidden bg-surface`}
               >
-                {DOCTOR.photo ? (
+                {doctor.photo ? (
                   <img
-                    src={DOCTOR.photo}
-                    alt={`${DOCTOR.name}, ${DOCTOR.title}`}
+                    src={doctor.photo}
+                    alt={t('hero.photoAlt', { doctor: doctor.name })}
                     className="w-full h-full object-cover object-top"
                     fetchPriority="high"
                   />
@@ -99,7 +109,7 @@ export const Hero: React.FC = () => {
                 )}
               </div>
 
-              {!DOCTOR.photo && (
+              {!doctor.photo && (
                   <div key={`card-${clinic.id}`} className="photo-fade relative -mt-10 sm:-mt-14 mx-2 sm:mx-3 mb-1">
                     <div className="rounded-xl bg-white/95 backdrop-blur-md border border-warm-border shadow-elevated p-3.5 sm:p-4">
                       <p className="font-display font-bold text-navy text-base sm:text-lg leading-tight">
@@ -107,12 +117,12 @@ export const Hero: React.FC = () => {
                       </p>
                       <p className="mt-1 flex items-start gap-1.5 text-[13px] sm:text-sm text-ink leading-snug">
                         <MapPin className="w-4 h-4 mt-px shrink-0 text-teal" aria-hidden="true" />
-                        <span>{clinic.shortAddress}, Kanpur</span>
+                        <span>{clinic.shortAddress}, {t('common.kanpur')}</span>
                       </p>
                       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] sm:text-sm">
                         <span className="inline-flex items-center gap-1.5 text-navy font-medium">
                           <Clock className="w-4 h-4 shrink-0 text-teal" aria-hidden="true" />
-                          {schedule.todayHours ? `Today ${schedule.todayHours}` : 'Closed today'}
+                          {schedule.todayHours ? t('schedule.today', { hours: schedule.todayHours }) : t('schedule.closedToday')}
                         </span>
                         <span
                           className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold ${

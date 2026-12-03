@@ -23,3 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 
+
+# Design exports (the wireframes/ folder itself is kept)
+wireframes.zip

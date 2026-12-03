@@ -115,9 +115,12 @@ The `/exec` URL stays the same, so the website needs no change.
 | BodyHi, BodyEn | Pop-up text: one point per line; after a blank line, a closing note |
 | ImageURL | Optional pop-up image (replaces the list), e.g. `/clinics/cataract-campaign-poster.jpg` |
 | CtaLabelHi, CtaLabelEn | Button text |
+| TitleHinglish, BodyHinglish, CtaLabelHinglish | Text for Hinglish visitors (Hindi in Latin letters). A blank cell shows the En text instead. `setup()` adds these columns at the end of the header row |
 | OfferTag | For offers: website bookings made between OfferStart and EndDate get this tag in the Bookings **Offer** column, and reception sees a green badge. Walk-ins and phone bookings are never tagged |
 
-`setup()` adds two campaigns: `FREE_CHECKUP_DEC` (banner, shown from 2 Dec, offer for website bookings made 5–15 Dec) and `CATARACT_AWARENESS` (pop-up, 2–31 Dec). It never changes rows that already exist.
+`setup()` adds two campaigns: `FREE_CHECKUP_DEC` (banner, shown from 2 Dec, offer for website bookings made 5–15 Dec) and `CATARACT_AWARENESS` (pop-up, 2–31 Dec). It never changes rows that already exist, with one exception: on the run that adds new columns (such as the Hinglish ones), it fills those columns for these two campaigns, in empty cells only.
+
+**Upgrading a Sheet made before the Hinglish columns:** deploy the new Code.gs, then run `setup()` once. Until then the website keeps working and Hinglish visitors see the En text. The pop-up's Hinglish text is medical, so have the doctor check it like the website's Hindi text.
 
 **BlockedSlots tab:** reception normally blocks times from the dashboard. You can also add a row here by hand. Type the date as `2026-12-25` or `25/12/2026` (day first). Leave SlotTime blank to block the whole day.
 

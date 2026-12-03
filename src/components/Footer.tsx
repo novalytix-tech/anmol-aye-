@@ -3,25 +3,32 @@ import { DoctorBrand } from './common/DoctorBrand';
 import { StaffLoginLink } from './common/StaffLoginLink';
 import { WhatsAppIcon } from './common/WhatsAppIcon';
 import { SERVICES_DATA } from '../data/clinicData';
-import { useClinic } from '../context/BranchContext';
+import { Trans } from 'react-i18next';
+import { clinicFor, useClinic, useDoctor } from '../context/BranchContext';
+import { useLang } from '../lib/i18n';
 import { useBranchSchedule } from '../lib/schedule';
 import { Phone, MapPin, Clock, ShieldCheck } from 'lucide-react';
 
 export const Footer: React.FC = () => {
+  const { t, lang } = useLang();
   const clinic = useClinic();
+  const doctor = useDoctor();
   const schedule = useBranchSchedule(clinic.id);
   const currentYear = new Date().getFullYear();
+  const yashoda = clinicFor('yashoda', lang);
+  const kidwai = clinicFor('kidwai', lang);
+  const city = t('common.kanpur');
 
   const mainLinks = [
-    { label: "Home", href: "#hero" },
-    { label: "About Dr. Deepa Tewari", href: "#about-doctor" },
-    { label: "Eye Care Services", href: "#services" },
-    { label: "Patient Guidelines", href: "#patient-guide" },
-    { label: "Symptom Checklist", href: "#vision-checklist" },
-    { label: "Book Appointment", href: "#appointment" },
-    { label: "Clinic Location & Map", href: "#location" },
-    { label: "FAQs", href: "#faqs" },
+    { label: t('nav.links.home'), href: "#hero" },
+    { label: t('footer.aboutDoctor', { doctor: doctor.name }), href: "#about-doctor" },
+    { label: t('nav.links.services'), href: "#services" },
+    { label: t('nav.links.guide'), href: "#patient-guide" },
+    { label: t('nav.links.checklist'), href: "#vision-checklist" },
   ];
+  const whatsappUrl = `https://wa.me/${clinic.whatsappNumber}?text=${encodeURIComponent(
+    t('nav.whatsappInquiry', { clinic: clinic.name, doctor: doctor.name })
+  )}`;
 
   return (
     <footer className="bg-surface text-ink pt-16 pb-12 border-t border-warm-border relative">
@@ -35,13 +42,18 @@ export const Footer: React.FC = () => {
             <DoctorBrand variant="plain" />
 
             <p className="text-xs sm:text-sm text-ink leading-relaxed pr-4">
-              Phaco (cataract) surgery, refractive care and complete eye check-ups by <strong className="text-navy font-medium">{clinic.doctor.name} ({clinic.doctor.credentials})</strong> at {clinic.name}, {clinic.area}, Kanpur.
+              <Trans
+                t={t}
+                i18nKey="footer.about"
+                values={{ doctor: doctor.name, credentials: doctor.credentials, clinic: clinic.name, area: clinic.area, city }}
+                components={{ b: <strong className="text-navy font-medium" /> }}
+              />
             </p>
 
             <div className="pt-2">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-warm-border text-xs text-ink">
                 <ShieldCheck className="w-4 h-4 text-gold" />
-                <span>Local Medical Practice · Uttar Pradesh</span>
+                <span>{t('footer.badge')}</span>
               </div>
             </div>
           </div>
@@ -49,10 +61,10 @@ export const Footer: React.FC = () => {
           {/* Column 2: Navigation Links (2 cols) */}
           <div className="lg:col-span-2">
             <h4 className="font-display font-bold text-xs uppercase tracking-wider text-teal mb-4">
-              Navigation
+              {t('footer.navigation')}
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm text-ink">
-              {mainLinks.slice(0, 5).map(link => (
+              {mainLinks.map(link => (
                 <li key={link.href}>
                   <a href={link.href} className="hover:text-teal transition-colors">
                     {link.label}
@@ -65,19 +77,19 @@ export const Footer: React.FC = () => {
           {/* Column 3: Eye Care Services (3 cols) */}
           <div className="lg:col-span-3">
             <h4 className="font-display font-bold text-xs uppercase tracking-wider text-teal mb-4">
-              Clinical Services
+              {t('footer.servicesTitle')}
             </h4>
             <ul className="space-y-2 text-xs text-ink">
               {SERVICES_DATA.slice(0, 6).map(service => (
                 <li key={service.id}>
-                  <a href="#services" className="hover:text-teal transition-colors line-clamp-1">
-                    {service.title}
+                  <a href="#services" className="hover:text-teal transition-colors">
+                    {t(`services.items.${service.id}.title`)}
                   </a>
                 </li>
               ))}
               <li>
                 <a href="#services" className="text-teal hover:underline font-medium">
-                  + View all 10 clinical services
+                  {t('footer.viewAllServices', { count: SERVICES_DATA.length })}
                 </a>
               </li>
             </ul>
@@ -86,13 +98,14 @@ export const Footer: React.FC = () => {
           {/* Column 4: Contact & Location (3 cols) */}
           <div className="lg:col-span-3 space-y-3.5 text-xs text-ink">
             <h4 className="font-display font-bold text-xs uppercase tracking-wider text-teal mb-4">
-              Clinic Address & Hours
+              {t('footer.addressHours')}
             </h4>
 
             <div className="flex items-start gap-2.5">
               <MapPin className="w-4 h-4 text-teal shrink-0 mt-0.5" />
               <address className="not-italic leading-relaxed">
-                {clinic.address.street}, {clinic.address.landmark ? `${clinic.address.landmark}, ` : ''}{clinic.address.area}, Kanpur {clinic.address.pincode}.
+                {/* address.full names each part once (some streets already include the landmark) */}
+                {t('footer.address', { address: clinic.address.full })}
               </address>
             </div>
 
@@ -109,12 +122,12 @@ export const Footer: React.FC = () => {
               <WhatsAppIcon variant="brand" className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
                 <a 
-                  href={`https://wa.me/${clinic.whatsappNumber}?text=${encodeURIComponent(`Hello ${clinic.name}, I would like to inquire about an appointment.`)}`}
+                  href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-emerald-700 text-ink transition-colors block"
                 >
-                  WhatsApp: +91 94540 77294
+                  {t('footer.whatsapp', { number: clinic.phones[0].number })}
                 </a>
               </div>
             </div>
@@ -125,7 +138,7 @@ export const Footer: React.FC = () => {
                 <span className="text-navy font-medium block">{schedule.days}: {schedule.hours}</span>
                 {schedule.closedText && <span className="text-xs text-steel block mt-0.5">{schedule.closedText}</span>}
                 <span className="text-xs text-steel block mt-0.5">
-                  * Verify prior to visiting
+                  {t('footer.verify')}
                 </span>
               </div>
             </div>
@@ -136,13 +149,20 @@ export const Footer: React.FC = () => {
         {/* Bottom Sub-footer */}
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-steel">
           <div>
-            <p>© {currentYear} {clinic.doctor.name}. All rights reserved.</p>
+            <p>{t('footer.copyright', { year: currentYear, doctor: doctor.name })}</p>
           </div>
 
           {/* Clinic Tagline */}
           <div className="text-center md:text-right">
             <p className="text-xs text-ink">
-              {clinic.doctor.name} ({clinic.doctor.credentials}) · Anmol Eye Clinic, Yashoda Nagar · Hemlata Clinic, Kidwai Nagar
+              {t('footer.tagline', {
+                doctor: doctor.name,
+                credentials: doctor.credentials,
+                clinic1: yashoda.name,
+                area1: yashoda.area,
+                clinic2: kidwai.name,
+                area2: kidwai.area,
+              })}
             </p>
           </div>
 
@@ -151,7 +171,7 @@ export const Footer: React.FC = () => {
               href="#appointment" 
               className="text-teal hover:underline"
             >
-              Request Appointment
+              {t('nav.requestAppointment')}
             </a>
             <StaffLoginLink variant="footer" />
           </div>

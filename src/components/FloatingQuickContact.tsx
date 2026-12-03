@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { useClinic } from '../context/BranchContext';
+import { useClinic, useDoctor } from '../context/BranchContext';
+import { useLang } from '../lib/i18n';
 import { Phone, Calendar, ArrowUp } from 'lucide-react';
 import { WhatsAppIcon } from './common/WhatsAppIcon';
 
 export const FloatingQuickContact: React.FC = () => {
+  const { t } = useLang();
   const clinic = useClinic();
+  const doctor = useDoctor();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -23,12 +26,12 @@ export const FloatingQuickContact: React.FC = () => {
   const iconBase = "w-4 h-4 shrink-0";
 
   const whatsappInquiryUrl = `https://wa.me/${clinic.whatsappNumber}?text=${encodeURIComponent(
-    `Hello ${clinic.name}, I would like to inquire about an eye appointment with Dr. Deepa Tewari.`
+    t('nav.whatsappInquiry', { clinic: clinic.name, doctor: doctor.name })
   )}`;
 
   return (
     <aside 
-      aria-label="Quick Contact Actions"
+      aria-label={t('quick.label')}
       className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2.5 animate-in fade-in slide-in-from-bottom-3 duration-300"
     >
       {/* Floating Action Pill Container - every action shares one height, icon size and gap */}
@@ -38,10 +41,10 @@ export const FloatingQuickContact: React.FC = () => {
         <a
           href={`tel:${clinic.phones[0].raw}`}
           className={`${actionBase} liquid-btn bg-teal hover:bg-teal-hover shadow-sm`}
-          aria-label="Call clinic directly"
+          aria-label={t('quick.callAria', { number: clinic.phones[0].number })}
         >
           <Phone className={iconBase} />
-          <span className="hidden sm:inline">Call Clinic</span>
+          <span className="hidden sm:inline">{t('quick.call')}</span>
         </a>
 
         {/* WhatsApp Button with Original Logo */}
@@ -50,20 +53,20 @@ export const FloatingQuickContact: React.FC = () => {
           target="_blank"
           rel="noopener noreferrer"
           className={`${actionBase} bg-[#25D366] hover:bg-[#20ba5a] shadow-sm`}
-          aria-label="Chat on WhatsApp"
+          aria-label={t('nav.chatWhatsApp')}
         >
           <WhatsAppIcon variant="brand" className={iconBase} />
-          <span className="hidden sm:inline">WhatsApp</span>
+          <span className="hidden sm:inline">{t('common.whatsapp')}</span>
         </a>
 
         {/* Book Appointment Scroll */}
         <a
           href="#appointment"
           className={`${actionBase} !text-navy bg-teal-subtle hover:bg-white border border-teal/25`}
-          aria-label="Go to appointment form"
+          aria-label={t('quick.bookAria')}
         >
           <Calendar className={`${iconBase} text-teal`} />
-          <span className="hidden sm:inline">Book</span>
+          <span className="hidden sm:inline">{t('quick.book')}</span>
         </a>
 
         {/* Scroll to Top */}
@@ -71,7 +74,7 @@ export const FloatingQuickContact: React.FC = () => {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           className="inline-flex items-center justify-center h-10 w-10 shrink-0 rounded-full text-steel hover:text-navy hover:bg-surface transition-colors"
-          aria-label="Scroll to top of page"
+          aria-label={t('quick.top')}
         >
           <ArrowUp className={iconBase} />
         </button>

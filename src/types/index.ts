@@ -1,18 +1,13 @@
+/** Text (title, shortDesc, detailedDesc, tag, keyBenefits) is in src/locales: services.items.<id>.* */
 export interface ServiceItem {
   id: string;
-  title: string;
-  shortDesc: string;
-  detailedDesc: string;
   category: 'primary' | 'specialty' | 'diagnostic';
   icon: string;
-  tag?: string;
-  keyBenefits?: string[];
 }
 
+/** FAQ entry; its text is in src/locales (faq.items.<id>) */
 export interface FaqItem {
   id: string;
-  question: string;
-  answer: string;
 }
 
 export interface AppointmentFormData {
@@ -301,6 +296,10 @@ export interface Campaign {
   imageUrl: string | null;
   ctaLabelHi: string;
   ctaLabelEn: string;
+  /** Optional Hinglish columns (TitleHinglish, BodyHinglish, CtaLabelHinglish); blank = use English */
+  titleHinglish?: string;
+  bodyHinglish?: string;
+  ctaLabelHinglish?: string;
   offerTag: string | null;
 }
 

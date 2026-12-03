@@ -1,27 +1,30 @@
 import React from 'react';
-import { useClinic } from '../context/BranchContext';
+import { useClinic, useDoctor } from '../context/BranchContext';
+import { useLang } from '../lib/i18n';
 import { Eye, Stethoscope, Glasses, MapPin } from 'lucide-react';
 
 export const TrustStrip: React.FC = () => {
+  const { t } = useLang();
   const clinic = useClinic();
+  const doctor = useDoctor();
   const trustPoints = [
     {
-      title: "Ophthalmology Consultation",
-      subtitle: "Dr. Deepa Tewari (MBBS, DNB)",
+      title: t('trust.consult.title'),
+      subtitle: t('trust.consult.subtitle', { doctor: doctor.name, credentials: doctor.credentials }),
       icon: Stethoscope
     },
     {
-      title: "Cataract & Phaco Care",
-      subtitle: "Clinical grading & counseling",
+      title: t('trust.cataract.title'),
+      subtitle: t('trust.cataract.subtitle'),
       icon: Eye
     },
     {
-      title: "Comprehensive Vision Check",
-      subtitle: "Refraction & eye pressure check",
+      title: t('trust.vision.title'),
+      subtitle: t('trust.vision.subtitle'),
       icon: Glasses
     },
     {
-      title: `${clinic.area}, Kanpur`,
+      title: `${clinic.area}, ${t('common.kanpur')}`,
       subtitle: clinic.landmarkShort,
       icon: MapPin
     }
@@ -29,7 +32,7 @@ export const TrustStrip: React.FC = () => {
 
   return (
     <section 
-      aria-label="Clinic Highlights" 
+      aria-label={t('trust.label')} 
       className="glass-panel py-6 sm:py-8 relative z-20"
     >
       <div className="site-container">

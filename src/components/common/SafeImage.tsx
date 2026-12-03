@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLang } from '../../lib/i18n';
 
 interface SafeImageProps {
   src: string;
@@ -16,6 +17,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   priority = false
 }) => {
   const [hasError, setHasError] = useState(false);
+  const { t } = useLang();
   const [isLoaded, setIsLoaded] = useState(false);
 
   return (
@@ -42,7 +44,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
             </svg>
           </div>
           <p className="text-sm font-medium text-navy">{alt}</p>
-          <span className="text-xs text-steel mt-1">Eye Care · Clinical Image</span>
+          <span className="text-xs text-steel mt-1">{t('image.fallback')}</span>
         </div>
       )}
 

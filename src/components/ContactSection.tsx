@@ -1,6 +1,6 @@
 import React from 'react';
-import { useClinic } from '../context/BranchContext';
-import { DOCTOR } from '../data/clinicData';
+import { useClinic, useDoctor } from '../context/BranchContext';
+import { useLang } from '../lib/i18n';
 import { useBranchSchedule } from '../lib/schedule';
 import { SectionHeader } from './common/SectionHeader';
 import { WhatsAppIcon } from './common/WhatsAppIcon';
@@ -8,12 +8,17 @@ import { PhotoCarousel } from './common/PhotoCarousel';
 import { MapPin, Phone, Clock, Navigation, Building2 } from 'lucide-react';
 
 export const ContactSection: React.FC = () => {
+  const { t } = useLang();
   const clinic = useClinic();
+  const doctor = useDoctor();
   const schedule = useBranchSchedule(clinic.id);
   const label = `${clinic.name}, ${clinic.area}`;
-  const callNumbers = [clinic.phones[0], clinic.secondPhone];
+  const callNumbers = [
+    { ...clinic.phones[0], label: doctor.name },
+    { ...clinic.secondPhone, label: t('location.secondNumber') },
+  ];
   const whatsappInquiryUrl = `https://wa.me/${clinic.whatsappNumber}?text=${encodeURIComponent(
-    `Hello, I would like to book an eye appointment with ${DOCTOR.name} at ${clinic.name}, ${clinic.area}, Kanpur.`
+    t('location.whatsappMessage', { doctor: doctor.name, clinic: clinic.name, area: clinic.area, city: t('common.kanpur') })
   )}`;
 
   return (
@@ -21,9 +26,9 @@ export const ContactSection: React.FC = () => {
       <div className="site-container">
         <div id="contact-heading">
           <SectionHeader
-            eyebrow="Location & timings"
-            title={`Visit ${DOCTOR.name}`}
-            description="She sees patients at two clinics in Kanpur. Use the Clinic switch at the top to change between them."
+            eyebrow={t('location.eyebrow')}
+            title={t('location.title', { doctor: doctor.name })}
+            description={t('location.description')}
           />
         </div>
 
@@ -73,17 +78,17 @@ export const ContactSection: React.FC = () => {
                   className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-teal hover:bg-teal-hover text-white text-sm font-semibold transition-colors"
                 >
                   <Navigation className="w-4 h-4" aria-hidden="true" />
-                  Get directions
+                  {t('location.getDirections')}
                 </a>
                 <a
                   href={`tel:${clinic.phones[0].raw}`}
                   className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-steel/30 hover:border-teal text-navy text-sm font-semibold transition-colors"
                 >
                   <Phone className="w-4 h-4 text-teal" aria-hidden="true" />
-                  Call {clinic.phones[0].number}
+                  {t('common.callNumber', { number: clinic.phones[0].number })}
                 </a>
               </div>
-              <p className="mt-3 text-xs text-ink-muted">{clinic.timings.verificationNotice}</p>
+              <p className="mt-3 text-xs text-ink-muted">{t('location.verificationNotice')}</p>
             </div>
           </div>
 
@@ -92,7 +97,7 @@ export const ContactSection: React.FC = () => {
             <div className="w-full aspect-[4/3] lg:aspect-auto lg:flex-1 lg:min-h-[320px] rounded-xl overflow-hidden border border-warm-border bg-surface">
               <iframe
                 key={clinic.id}
-                title={`Map: ${label}`}
+                title={t('location.mapTitle', { place: label })}
                 src={`https://maps.google.com/maps?q=${clinic.mapEmbedQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
                 className="w-full h-full border-0"
                 loading="lazy"
@@ -101,7 +106,7 @@ export const ContactSection: React.FC = () => {
             </div>
 
             <div className="glass-panel rounded-2xl p-5 sm:p-6">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-teal">Call or WhatsApp</h3>
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-teal">{t('location.callOrWhatsApp')}</h3>
               <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {callNumbers.map(p => (
                   <a
@@ -124,17 +129,17 @@ export const ContactSection: React.FC = () => {
                 className="mt-2.5 w-full flex items-center justify-center gap-2.5 p-3 rounded-xl bg-white hover:bg-emerald-50 text-navy border border-emerald-300 hover:border-[#25D366] transition-colors text-sm font-semibold"
               >
                 <WhatsAppIcon variant="brand" className="w-5 h-5 shrink-0" />
-                WhatsApp {clinic.phones[0].number}
+                {t('location.whatsappButton', { number: clinic.phones[0].number })}
               </a>
 
               <div className="mt-4 pt-4 border-t border-warm-border/70 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-ink">
                 <div>
-                  <span className="font-semibold text-navy block">Route</span>
-                  {clinic.directions.route}
+                  <span className="font-semibold text-navy block">{t('location.route')}</span>
+                  {t(`location.branches.${clinic.id}.route`)}
                 </div>
                 <div>
-                  <span className="font-semibold text-navy block">Landmark</span>
-                  {clinic.directions.landmark}
+                  <span className="font-semibold text-navy block">{t('location.landmark')}</span>
+                  {t(`location.branches.${clinic.id}.landmark`, { doctor: doctor.name })}
                 </div>
               </div>
             </div>

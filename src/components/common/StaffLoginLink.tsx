@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { LayoutDashboard, LockKeyhole } from 'lucide-react';
 import { hasStaffSession } from '../../lib/staffSession';
+import { useLang } from '../../lib/i18n';
 
 interface StaffLoginLinkProps {
   /** nav: quiet outline button (icon-only below xl). menu: full-width row. footer: small text link. */
@@ -11,7 +12,8 @@ interface StaffLoginLinkProps {
 /** Link to the reception dashboard. Says "Dashboard" when a reception session is already open. */
 export const StaffLoginLink: React.FC<StaffLoginLinkProps> = ({ variant, className = '' }) => {
   const [loggedIn] = useState(hasStaffSession);
-  const label = loggedIn ? 'Dashboard' : 'Staff Login';
+  const { t } = useLang();
+  const label = loggedIn ? t('staff.dashboard') : t('staff.login');
   const Icon = loggedIn ? LayoutDashboard : LockKeyhole;
 
   if (variant === 'footer') {

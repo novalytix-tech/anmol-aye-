@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type { AvailabilityDay, AvailabilitySlot } from '../types';
 
 /** How a slot can be picked: a normal booking, joining its waitlist, or not at all. */
@@ -9,23 +10,28 @@ export const slotMode = (slot: AvailabilitySlot): SlotMode => {
   return null;
 };
 
-/** Screen-reader reason for a slot that cannot be picked. */
-export const unavailableReason = (slot: AvailabilitySlot): string => {
+/** Screen-reader label for a slot that cannot be picked, e.g. "11:15 AM, fully booked and the waitlist is full". */
+export const unavailableLabel = (slot: AvailabilitySlot, t: TFunction): string => {
+  const time = slot.label;
   switch (slot.status) {
     case 'past':
-      return 'online booking for this time has closed';
+      return t('booking.slots.aria.past', { time });
     case 'blocked':
-      return 'the clinic is not taking appointments at this time';
+      return t('booking.slots.aria.blocked', { time });
     case 'full':
-      return 'fully booked and the waitlist is full';
+      return t('booking.slots.aria.full', { time });
     default:
-      return 'not available';
+      return t('booking.slots.aria.unavailable', { time });
   }
 };
 
 /** Short visible tag under the time for slots that cannot be picked. */
-export const unavailableTag = (slot: AvailabilitySlot): string =>
-  slot.status === 'past' ? 'Closed' : slot.status === 'blocked' ? 'Unavailable' : 'Full';
+export const unavailableTag = (slot: AvailabilitySlot, t: TFunction): string =>
+  slot.status === 'past'
+    ? t('booking.slots.tag.past')
+    : slot.status === 'blocked'
+    ? t('booking.slots.tag.blocked')
+    : t('booking.slots.tag.full');
 
 export const bookableCount = (day: AvailabilityDay) => day.slots.filter(s => slotMode(s) !== null).length;
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="hi" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -23,8 +23,21 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
     
+    <!-- Language before first paint (Hindi by default), so the Devanagari font and line heights apply
+         at once. Must match STORAGE_KEY / HTML_LANG in src/lib/i18n.ts. -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        if (location.pathname.indexOf('/dashboard') === 0) { root.lang = 'en'; return; }
+        var lang = 'hi';
+        try { lang = localStorage.getItem('aec-lang') || 'hi'; } catch (e) {}
+        root.lang = lang === 'en' ? 'en' : lang === 'hinglish' ? 'hi-Latn' : 'hi';
+        if (root.lang === 'hi') root.classList.add('lang-hi');
+      })();
+    </script>
+
     <!-- Preload the selected branch's first photo (the hero image). Must match BRANCHES[..].photos[0]
          in src/data/clinicData.ts and the "clinic-branch" key in BranchContext.tsx. -->
     <script>

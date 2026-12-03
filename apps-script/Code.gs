@@ -43,8 +43,15 @@ const HEADERS = {
   Sessions: ['TokenHash', 'CreatedAt', 'ExpiresAt'],
   // Website banners / pop-ups, edited by the clinic in the Sheet. OfferStart: first day online
   // bookings get OfferTag (blank = StartDate); the offer ends with EndDate.
+  // Hinglish columns: blank = the website shows the En text to Hinglish visitors.
   Campaigns: ['CampaignID', 'Type', 'Active', 'StartDate', 'EndDate', 'OfferStart', 'TitleHi', 'TitleEn', 'BodyHi',
-    'BodyEn', 'ImageURL', 'CtaLabelHi', 'CtaLabelEn', 'OfferTag'],
+    'BodyEn', 'ImageURL', 'CtaLabelHi', 'CtaLabelEn', 'OfferTag', 'TitleHinglish', 'BodyHinglish', 'CtaLabelHinglish'],
+};
+
+// Columns added after launch. Reading works without them (they count as blank), so the website keeps
+// working between deploying new code and running setup(), which adds them.
+const OPTIONAL_COLUMNS = {
+  Campaigns: ['TitleHinglish', 'BodyHinglish', 'CtaLabelHinglish'],
 };
 
 // Plain-text ("@") columns, so Sheets never turns "2026-12-03", "11:00", "9876543210" or "-1.75"
@@ -57,7 +64,7 @@ const TEXT_COLUMNS = {
   BlockedSlots: ['LocationID', 'Date', 'SlotTime', 'Reason'],
   Sessions: ['TokenHash'],
   Campaigns: ['CampaignID', 'Type', 'StartDate', 'EndDate', 'OfferStart', 'TitleHi', 'TitleEn', 'BodyHi', 'BodyEn',
-    'ImageURL', 'CtaLabelHi', 'CtaLabelEn', 'OfferTag'],
+    'ImageURL', 'CtaLabelHi', 'CtaLabelEn', 'OfferTag', 'TitleHinglish', 'BodyHinglish', 'CtaLabelHinglish'],
 };
 // Whole-number columns (Sessions stores epoch milliseconds).
 const NUMBER_COLUMNS = {
@@ -86,6 +93,8 @@ const DEFAULT_CAMPAIGNS = [
     TitleHi: '5 से 15 दिसंबर तक वेबसाइट से बुक करें और पाएं मुफ्त जांच',
     TitleEn: 'Book through the website between 5 and 15 December and get a free check-up',
     BodyHi: '', BodyEn: '', ImageURL: '', CtaLabelHi: 'अभी बुक करें', CtaLabelEn: 'Book now', OfferTag: 'FREE_CHECKUP_DEC',
+    TitleHinglish: '5 se 15 December tak website se book karein aur paayein muft jaanch',
+    BodyHinglish: '', CtaLabelHinglish: 'Abhi book karein',
   },
   {
     CampaignID: 'CATARACT_AWARENESS', Type: 'popup', Active: true, StartDate: '2026-12-02', EndDate: '2026-12-31',
@@ -103,6 +112,13 @@ const DEFAULT_CAMPAIGNS = [
       'Cataract surgery with a world-class phaco machine. CGHS and all TPA (mediclaim) facilities available.',
     ].join('\n'),
     ImageURL: '', CtaLabelHi: 'जांच बुक करें', CtaLabelEn: 'Book a check-up', OfferTag: '',
+    TitleHinglish: 'Motiyabind ke kya lakshan hote hain?',
+    BodyHinglish: [
+      'Nazar mein dhundhlapan aa jaana', 'Raat ko kam dikhna', 'Dohri nazar/chhaya', 'Rang dhundhle ya badle hue dikhna',
+      'Chakachaundh/aabhamandal banna (tez dhoop ya roshni se chakachaundh)', 'Chashme ka number baar-baar badal jaana', '',
+      'Motiyabind ka operation world-class phaco machine dwara. CGHS aur sabhi TPA (mediclaim) suvidhayein uplabdh.',
+    ].join('\n'),
+    CtaLabelHinglish: 'Jaanch book karein',
   },
 ];
 
@@ -309,6 +325,8 @@ function apiGetCampaigns_(p, ctx) {
       bodyHi: str_(c.BodyHi), bodyEn: str_(c.BodyEn),
       imageUrl: str_(c.ImageURL) || null,
       ctaLabelHi: str_(c.CtaLabelHi), ctaLabelEn: str_(c.CtaLabelEn),
+      // Blank (or a tab without these columns yet) = the website uses the En text for Hinglish
+      titleHinglish: str_(c.TitleHinglish), bodyHinglish: str_(c.BodyHinglish), ctaLabelHinglish: str_(c.CtaLabelHinglish),
       offerTag: c.OfferTag || null,
     })),
   };
@@ -1220,7 +1238,8 @@ function loadTable_(name) {
 /** values[0] is the header row. Returns row objects with normalised dates, times, phones and text. */
 function rowsFromValues_(name, values) {
   const headers = (values[0] || []).map(h => str_(h));
-  const missing = HEADERS[name].filter(h => headers.indexOf(h) === -1);
+  const optional = OPTIONAL_COLUMNS[name] || [];
+  const missing = HEADERS[name].filter(h => headers.indexOf(h) === -1 && optional.indexOf(h) === -1);
   if (missing.length) throw new Error('Sheet "' + name + '" is missing columns: ' + missing.join(', ') + '. Run setup().');
 
   const norm = NORMALIZE[name] || {};
@@ -1386,7 +1405,7 @@ function setup() {
 
   seedSettings_(addedColumns[SHEET.SETTINGS] || []);
   seedConfig_();
-  seedCampaigns_();
+  seedCampaigns_(addedColumns[SHEET.CAMPAIGNS] || []);
 
   // Remove the empty default tab that new spreadsheets start with.
   const blank = ss.getSheetByName('Sheet1');
@@ -1463,12 +1482,27 @@ function seedSettings_(newColumns) {
   });
 }
 
-/** Adds the default campaigns that are missing (by CampaignID); never changes existing rows. */
-function seedCampaigns_() {
+/**
+ * Adds the default campaigns that are missing (by CampaignID). When setup() has just added columns to
+ * an existing Campaigns tab (e.g. the Hinglish ones), fills those columns for the default campaigns,
+ * only in empty cells. Nothing else in existing rows changes, and a column is only "new" on the run
+ * that adds it, so text the clinic edits or clears later is left alone.
+ */
+function seedCampaigns_(newColumns, defaults) {
   const table = loadTable_(SHEET.CAMPAIGNS);
-  const existing = table.rows.map(r => r.CampaignID);
-  DEFAULT_CAMPAIGNS.forEach(c => {
-    if (existing.indexOf(c.CampaignID) === -1) appendRow_(table, Object.assign({}, c));
+  (defaults || DEFAULT_CAMPAIGNS).forEach(c => {
+    const existing = table.rows.find(r => r.CampaignID === c.CampaignID);
+    if (!existing) {
+      appendRow_(table, Object.assign({}, c));
+      return;
+    }
+    // Only the empty cells being filled are written; the rest of the row is not rewritten.
+    (newColumns || []).forEach(h => {
+      const col = table.headers.indexOf(h) + 1;
+      if (col < 1 || str_(existing[h]) !== '' || str_(c[h]) === '') return;
+      table.sheet.getRange(existing._row, col).setValues([[c[h]]]);
+      existing[h] = c[h];
+    });
   });
 }
 
@@ -1815,6 +1849,42 @@ function testAll() {
     check('campaigns: a campaign outside its dates is not returned', ids(ctxAfter).indexOf('TEST_OFFER') === -1, ids(ctxAfter));
     const offerNow = apiGetCampaigns_({}, ctx).campaigns.find(x => x.id === 'TEST_OFFER');
     check('campaigns: offerActive is true during the offer period', offerNow && offerNow.offerActive === true, offerNow);
+
+    // Hinglish columns: returned by getCampaigns, blank when empty (the website then uses En)
+    appendRow_(camps, { CampaignID: 'TEST_HINGLISH', Type: 'popup', Active: true, StartDate: '2099-01-01', EndDate: '2099-01-31',
+      TitleHi: 'TEST', TitleEn: 'TEST en', BodyEn: 'Body en', CtaLabelEn: 'Go',
+      TitleHinglish: 'TEST hinglish', BodyHinglish: 'Line ek\nLine do', CtaLabelHinglish: '' });
+    const hgl = apiGetCampaigns_({}, ctx).campaigns.find(x => x.id === 'TEST_HINGLISH');
+    check('campaigns: getCampaigns returns the Hinglish title and body',
+      hgl && hgl.titleHinglish === 'TEST hinglish' && hgl.bodyHinglish === 'Line ek\nLine do', hgl);
+    check('campaigns: an empty Hinglish cell is returned blank (the website falls back to En)',
+      hgl && hgl.ctaLabelHinglish === '' && hgl.ctaLabelEn === 'Go' && offerNow.titleHinglish === '', hgl);
+    check('campaigns: every default campaign has Hinglish text', DEFAULT_CAMPAIGNS.every(c =>
+      str_(c.TitleHinglish) && str_(c.CtaLabelHinglish) && (!str_(c.BodyEn) || str_(c.BodyHinglish))),
+      DEFAULT_CAMPAIGNS.map(c => c.CampaignID + ': ' + c.TitleHinglish));
+    const oldTab = rowsFromValues_(SHEET.CAMPAIGNS, [HEADERS.Campaigns.filter(h => OPTIONAL_COLUMNS.Campaigns.indexOf(h) === -1),
+      HEADERS.Campaigns.filter(h => OPTIONAL_COLUMNS.Campaigns.indexOf(h) === -1).map(h => h === 'CampaignID' ? 'TEST_OLD' : '')]);
+    check('campaigns: a Campaigns tab without the Hinglish columns can still be read',
+      oldTab.rows.length === 1 && str_(oldTab.rows[0].TitleHinglish) === '', oldTab.rows);
+
+    // setup() filling newly added Hinglish columns: empty cells only, and only on the run that adds them
+    appendRow_(camps, { CampaignID: 'TEST_SEED', Type: 'banner', Active: false, StartDate: '2099-01-01', EndDate: '2099-01-31',
+      TitleHi: 'TEST', TitleEn: 'Clinic text', BodyHinglish: 'Clinic hinglish' });
+    const seedDefault = [{ CampaignID: 'TEST_SEED', TitleEn: 'Default en', TitleHinglish: 'Default title',
+      BodyHinglish: 'Default body', CtaLabelHinglish: 'Default cta' }];
+    seedCampaigns_(OPTIONAL_COLUMNS.Campaigns, seedDefault);
+    const seeded = () => loadTable_(SHEET.CAMPAIGNS).rows.filter(r => r.CampaignID === 'TEST_SEED');
+    const s1 = seeded();
+    check('setup: new Hinglish columns are filled for an existing default campaign',
+      s1.length === 1 && s1[0].TitleHinglish === 'Default title' && s1[0].CtaLabelHinglish === 'Default cta', s1);
+    check('setup: filling Hinglish columns keeps the clinic\'s existing text',
+      s1[0].BodyHinglish === 'Clinic hinglish' && s1[0].TitleEn === 'Clinic text', s1);
+    const seedRow = loadTable_(SHEET.CAMPAIGNS);
+    seedRow.sheet.getRange(s1[0]._row, seedRow.headers.indexOf('TitleHinglish') + 1).setValues([['']]);
+    seedCampaigns_([], seedDefault);
+    const s2 = seeded();
+    check('setup: a later run neither duplicates the campaign nor refills a cleared Hinglish cell',
+      s2.length === 1 && str_(s2[0].TitleHinglish) === '', s2);
 
     const tagged = apiBook_(patient('Test Offer In', '9999900030', slots[9]), ctx);
     check('offer: an online booking created during the offer period is tagged', tagged.offer === 'TEST_OFFER', tagged);

@@ -291,3 +291,51 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   scroll-snap-align: center;
   scroll-snap-stop: always;
 }
+
+/* -----------------------------------------------------------------
+   Hindi (Devanagari). Inter and Manrope have no Devanagari glyphs, so the browser uses
+   Noto Sans Devanagari (400/600/700) for every Hindi character automatically. Devanagari has
+   tall vowel signs above (ि ी ें) and below (ु ू ृ) the line, so tight line heights clip them in
+   boxes with overflow hidden (truncate, line-clamp, pills). html.lang-hi is set by src/lib/i18n.ts
+   (and early by index.html); [lang="hi"] covers Hindi text inside another language.
+   ----------------------------------------------------------------- */
+html.lang-hi body {
+  /* Devanagari first, so Hindi words and the Latin numbers/initials in them share one design */
+  font-family: 'Noto Sans Devanagari', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+html.lang-hi .font-display,
+html.lang-hi .font-sans {
+  font-family: 'Noto Sans Devanagari', 'Manrope', 'Inter', sans-serif;
+}
+html.lang-hi .leading-none,
+[lang="hi"].leading-none {
+  line-height: 1.3;
+}
+html.lang-hi .leading-tight,
+[lang="hi"].leading-tight,
+html.lang-hi [class*="leading-[1."],
+[lang="hi"][class*="leading-[1."] {
+  line-height: 1.4;
+}
+html.lang-hi .leading-snug,
+[lang="hi"].leading-snug {
+  line-height: 1.5;
+}
+html.lang-hi .leading-relaxed {
+  line-height: 1.7;
+}
+/* Single-line boxes that cut overflow: give the marks above and below room */
+html.lang-hi .truncate,
+html.lang-hi .line-clamp-1,
+html.lang-hi .line-clamp-2,
+html.lang-hi .line-clamp-3 {
+  padding-block: 0.08em;
+}
+/* Letter-spacing (tight or wide) is a Latin effect; it cramps or breaks Devanagari conjuncts and marks */
+html.lang-hi .uppercase,
+html.lang-hi .tracking-tight,
+html.lang-hi .tracking-tighter,
+html.lang-hi .tracking-wide,
+html.lang-hi .tracking-wider {
+  letter-spacing: 0;
+}

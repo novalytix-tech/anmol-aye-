@@ -1,13 +1,21 @@
 import React from 'react';
-import { useClinic } from '../context/BranchContext';
-import { DOCTOR } from '../data/clinicData';
+import { useClinic, useDoctor } from '../context/BranchContext';
+import { useLang } from '../lib/i18n';
 import { SectionHeader } from './common/SectionHeader';
 import { Calendar, CheckCircle2, GraduationCap, Hospital, Phone, ScanEye, Glasses } from 'lucide-react';
 
-const SPECIALITY_ICONS = [ScanEye, Glasses];
+const SPECIALITIES = [
+  { id: 'phaco', icon: ScanEye },
+  { id: 'refractive', icon: Glasses },
+];
+
+/** Services from the "सुविधाएं" board at the clinic (text in src/locales, doctor.services) */
+const BOARD_SERVICES = ['phaco', 'testing', 'glaucoma', 'retina', 'squint', 'nasoor'];
 
 export const AboutDoctor: React.FC = () => {
+  const { t } = useLang();
   const clinic = useClinic();
+  const doctor = useDoctor();
   const phone = clinic.phones[0];
 
   return (
@@ -15,9 +23,9 @@ export const AboutDoctor: React.FC = () => {
       <div className="site-container">
         <div id="about-doctor-title">
           <SectionHeader
-            eyebrow="About the doctor"
-            title={DOCTOR.name}
-            description={`${DOCTOR.title} (${DOCTOR.qualifications.join(', ')}), specialising in phaco (cataract) surgery and refractive care. She sees patients at both clinics in Kanpur.`}
+            eyebrow={t('doctor.eyebrow')}
+            title={doctor.name}
+            description={t('doctor.description', { credentials: doctor.credentials })}
           />
         </div>
 
@@ -27,10 +35,10 @@ export const AboutDoctor: React.FC = () => {
             <div className="p-5 rounded-2xl bg-white border border-warm-border shadow-subtle">
               <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-teal">
                 <GraduationCap className="w-4 h-4" aria-hidden="true" />
-                Qualifications
+                {t('doctor.qualifications')}
               </h3>
               <ul className="mt-3 flex flex-wrap gap-2">
-                {DOCTOR.qualifications.map(q => (
+                {doctor.qualifications.map(q => (
                   <li key={q} className="px-3 py-1 rounded-lg bg-teal-subtle text-teal-dark font-display font-bold text-base">
                     {q}
                   </li>
@@ -39,16 +47,15 @@ export const AboutDoctor: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
-              {DOCTOR.specialities.map((s, i) => {
-                const Icon = SPECIALITY_ICONS[i % SPECIALITY_ICONS.length];
+              {SPECIALITIES.map(({ id, icon: Icon }) => {
                 return (
-                  <div key={s.title} className="p-5 rounded-2xl bg-white border border-warm-border shadow-subtle flex gap-3.5">
+                  <div key={id} className="p-5 rounded-2xl bg-white border border-warm-border shadow-subtle flex gap-3.5">
                     <span className="w-10 h-10 shrink-0 rounded-xl bg-teal-subtle text-teal flex items-center justify-center" aria-hidden="true">
                       <Icon className="w-5 h-5" />
                     </span>
                     <div>
-                      <h3 className="font-display font-bold text-navy text-base">{s.title}</h3>
-                      <p className="mt-0.5 text-sm text-ink leading-relaxed">{s.detail}</p>
+                      <h3 className="font-display font-bold text-navy text-base">{t(`doctor.specialities.${id}.title`)}</h3>
+                      <p className="mt-0.5 text-sm text-ink leading-relaxed">{t(`doctor.specialities.${id}.detail`)}</p>
                     </div>
                   </div>
                 );
@@ -58,10 +65,10 @@ export const AboutDoctor: React.FC = () => {
             <div className="p-5 rounded-2xl bg-white border border-warm-border shadow-subtle">
               <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-teal">
                 <Hospital className="w-4 h-4" aria-hidden="true" />
-                Former eye surgeon at
+                {t('doctor.formerAt')}
               </h3>
               <ol className="mt-4 relative border-l-2 border-teal/25 ml-1.5 space-y-4">
-                {DOCTOR.formerHospitals.map(h => (
+                {doctor.formerHospitals.map(h => (
                   <li key={h.name} className="pl-5 relative">
                     <span className="absolute -left-[7px] top-1.5 w-3 h-3 rounded-full bg-white border-2 border-teal" aria-hidden="true" />
                     <p className="font-semibold text-navy leading-snug">{h.name}</p>
@@ -76,22 +83,17 @@ export const AboutDoctor: React.FC = () => {
           <div className="lg:col-span-7">
             <div className="h-full p-5 sm:p-7 rounded-2xl bg-white border border-warm-border shadow-subtle flex flex-col">
               <h3 className="font-display font-bold text-navy text-xl">
-                Services <span lang="hi" className="text-ink-muted font-semibold">· सुविधाएं</span>
+                {t('doctor.servicesTitle')}
               </h3>
               <ul className="mt-4 divide-y divide-warm-border">
-                {DOCTOR.services.map(s => (
-                  <li key={s.en} className="flex items-start gap-3 py-3.5">
+                {BOARD_SERVICES.map(id => (
+                  <li key={id} className="flex items-start gap-3 py-3.5">
                     <CheckCircle2 className="w-5 h-5 mt-0.5 shrink-0 text-teal" aria-hidden="true" />
-                    <span>
-                      <span className="block font-semibold text-navy leading-snug">{s.en}</span>
-                      <span lang="hi" className="block mt-0.5 text-sm text-ink leading-snug">
-                        {s.hi}
-                      </span>
-                    </span>
+                    <span className="font-semibold text-navy leading-snug">{t(`doctor.services.${id}`)}</span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-sm text-ink-muted">CGHS and all TPA (mediclaim) are accepted.</p>
+              <p className="mt-4 text-sm text-ink-muted">{t('doctor.insurance')}</p>
 
               <div className="mt-auto pt-6 flex flex-col sm:flex-row gap-3">
                 <a
@@ -103,14 +105,14 @@ export const AboutDoctor: React.FC = () => {
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl liquid-btn bg-teal hover:bg-teal-hover text-white text-sm font-semibold shadow-sm active:scale-[0.98]"
                 >
                   <Calendar className="w-4 h-4" aria-hidden="true" />
-                  Book Appointment
+                  {t('nav.bookAppointment')}
                 </a>
                 <a
                   href={`tel:${phone.raw}`}
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-surface-light text-navy border border-steel-border text-sm font-semibold"
                 >
                   <Phone className="w-4 h-4 text-teal" aria-hidden="true" />
-                  Call {phone.number}
+                  {t('common.callNumber', { number: phone.number })}
                 </a>
               </div>
             </div>
