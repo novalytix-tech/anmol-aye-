@@ -14,10 +14,10 @@ export interface ApiErrorExtra {
 
 type Msg = (t: TFunction, x: ApiErrorExtra) => string;
 
-const FIELD_MESSAGES: Record<ApiErrorField, (t: TFunction) => string> = {
+/** No age: the website never sends one, and the backend ignores age on online bookings */
+const FIELD_MESSAGES: Partial<Record<ApiErrorField, (t: TFunction) => string>> = {
   name: t => t('errors.fields.name'),
   phone: t => t('errors.fields.phone'),
-  age: t => t('errors.fields.age'),
   reason: t => t('errors.fields.reason'),
   notes: t => t('errors.fields.notes'),
   date: t => t('errors.fields.date'),
@@ -55,7 +55,8 @@ const CODE_MESSAGES: Record<ApiErrorCode, Msg> = {
 };
 
 export function apiErrorMessage(err: Pick<ApiError, 'code' | 'field'>, t: TFunction, extra: ApiErrorExtra = {}): string {
-  if (err.code === 'VALIDATION' && err.field && FIELD_MESSAGES[err.field]) return FIELD_MESSAGES[err.field](t);
+  const field = err.code === 'VALIDATION' && err.field ? FIELD_MESSAGES[err.field] : undefined;
+  if (field) return field(t);
   const msg = CODE_MESSAGES[err.code];
   // A code this site does not know yet (newer backend): generic text
   return msg ? msg(t, extra) : t('errors.generic');

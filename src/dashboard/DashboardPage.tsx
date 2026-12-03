@@ -324,19 +324,19 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
   return (
     <DashboardContext.Provider value={ctx}>
       <ActionsContext.Provider value={actions}>
-        <div className="min-h-screen bg-surface-light/80">
-          <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-warm-border print:hidden">
+        <div className="min-h-screen bg-page/80">
+          <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-line print:hidden">
             <div className={`${PAGE} py-2.5 flex flex-wrap md:flex-nowrap items-center gap-1.5 sm:gap-2`}>
               <div className="min-w-0">
                 {/* Below 1024px the name sits on its own small line, so the action buttons stay on one row */}
-                <h1 className="font-display font-extrabold text-navy text-base sm:text-lg leading-tight whitespace-nowrap">
-                  <a href="/" className="block lg:inline text-xs lg:text-lg font-bold lg:font-extrabold text-ink-muted lg:text-navy rounded hover:text-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-teal">
+                <h1 className="font-display font-extrabold text-ink text-base sm:text-lg leading-tight whitespace-nowrap">
+                  <a href="/" className="block lg:inline text-xs lg:text-lg font-bold lg:font-extrabold text-muted lg:text-ink rounded hover:text-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-blue">
                     Dr. Deepa Tewari
                   </a>
-                  <span className="hidden lg:inline text-ink-muted font-bold"> · </span>
-                  <span className="lg:text-ink-muted lg:font-bold">Reception</span>
+                  <span className="hidden lg:inline text-muted font-bold"> · </span>
+                  <span className="lg:text-muted lg:font-bold">Reception</span>
                 </h1>
-                <p className="text-xs text-steel truncate">{data?.dateLabel ?? '…'}</p>
+                <p className="text-xs text-muted truncate">{data?.dateLabel ?? '…'}</p>
               </div>
               <BranchToggle value={branch} onChange={setBranch} counts={counts} className="hidden md:block mr-auto ml-1" />
               <button
@@ -388,20 +388,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
             {/* Waitlist promotions: prominent until dismissed */}
             <div aria-live="polite" className="space-y-2 empty:hidden print:hidden">
               {promoted.map(p => (
-                <div key={p.bookingId} className="flex flex-wrap items-center gap-2 p-3 rounded-xl border-2 border-emerald-400 bg-emerald-50 text-sm text-emerald-900">
-                  <Sparkles className="w-5 h-5 text-emerald-600 shrink-0" aria-hidden="true" />
+                <div key={p.bookingId} className="flex flex-wrap items-center gap-2 p-3 rounded-xl border-2 border-blue bg-blue-soft text-sm text-navy">
+                  <Sparkles className="w-5 h-5 text-blue shrink-0" aria-hidden="true" />
                   <p className="flex-1 min-w-[12rem]">
                     <strong>{p.name}</strong> moved from waitlist to confirmed for <strong>{p.slotLabel}</strong> ({p.dateLabel},{' '}
                     {locationName(p.locationId)}).
                   </p>
-                  <a href={messageLink('promoted', p)} target="_blank" rel="noopener noreferrer" className="btn-primary !bg-[#25D366] hover:!bg-[#20ba5a] !border-[#25D366]">
+                  <a href={messageLink('promoted', p)} target="_blank" rel="noopener noreferrer" className="btn-secondary !border-whatsapp hover:!bg-whatsapp/10">
                     <WhatsAppIcon variant="brand" className="w-4 h-4" /> Notify on WhatsApp
                   </a>
                   <button
                     type="button"
                     onClick={() => setPromoted(list => list.filter(x => x.bookingId !== p.bookingId))}
                     aria-label={`Dismiss notice about ${p.name}`}
-                    className="p-1.5 rounded-lg text-emerald-800 hover:bg-emerald-100"
+                    className="p-1.5 rounded-lg text-navy hover:bg-blue/10"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -421,8 +421,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
 
             {!data && !loadError && (
               <div className="space-y-3" aria-busy="true" aria-label="Loading bookings">
-                <div className="h-28 rounded-xl bg-steel/10 animate-pulse" />
-                <div className="h-72 rounded-xl bg-steel/10 animate-pulse" />
+                <div className="h-28 rounded-xl bg-muted/10 animate-pulse" />
+                <div className="h-72 rounded-xl bg-muted/10 animate-pulse" />
               </div>
             )}
 
@@ -430,8 +430,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
               <>
                 {summary && <SummaryBar summary={summary} />}
                 {otherMatches > 0 && (
-                  <div role="status" className="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-teal-subtle border border-teal/30 text-sm text-navy print:hidden">
-                    <Search className="w-4 h-4 text-teal" aria-hidden="true" />
+                  <div role="status" className="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-blue-soft border border-blue/30 text-sm text-ink print:hidden">
+                    <Search className="w-4 h-4 text-blue" aria-hidden="true" />
                     <span className="flex-1">
                       {otherMatches} match{otherMatches === 1 ? '' : 'es'} in {BRANCHES[otherBranch].area}
                     </span>
@@ -548,7 +548,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
                   <span className="font-mono">{top.booking.bookingId}</span>)?
                 </p>
                 {top.booking.status !== 'Waitlisted' && (
-                  <p className="mt-2 text-steel">If someone is on the waitlist for this slot, the first in line is confirmed automatically.</p>
+                  <p className="mt-2 text-muted">If someone is on the waitlist for this slot, the first in line is confirmed automatically.</p>
                 )}
               </>
             }

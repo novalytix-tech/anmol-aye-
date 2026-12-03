@@ -9,6 +9,8 @@ export interface SlotRow {
   label: string;
   /** True only for today's slots whose end time has passed */
   ended: boolean;
+  /** Not on the clinic's current slot grid: only bookings made before SlotMinutes changed (e.g. 11:15 at 10 min) */
+  offGrid: boolean;
   /** Slot or whole-day block covering this slot */
   block: BlockedEntry | null;
   occupants: AdminBooking[];
@@ -28,15 +30,19 @@ export interface BuildScheduleOptions {
   slotMinutesByLoc?: Record<string, number>;
 }
 
-/** Infer slot duration from consecutive summary slots when getLocations hasn't loaded slotMinutes. */
+/**
+ * Slot length in minutes: the day's summary (same response, so always current), then getLocations, then the
+ * gap between the first two slots. 0 when unknown: then only the backend's `ended` flags are used.
+ */
 function inferSlotMinutes(summary: LocationSummary, explicit?: number): number {
+  if (summary.slotMinutes && summary.slotMinutes > 0) return summary.slotMinutes;
   if (explicit && explicit > 0) return explicit;
   const list = summary.slots ?? [];
   if (list.length >= 2) {
     const diff = toMinutes(list[1].time) - toMinutes(list[0].time);
     if (diff > 0) return diff;
   }
-  return 15;
+  return 0;
 }
 
 /** One schedule per branch in the list: every slot of the day in time order with its bookings. */
@@ -54,6 +60,7 @@ export function buildSchedule(data: BookingListData, opts?: BuildScheduleOptions
     blocks.forEach(b => b.slotTime && !slots.has(b.slotTime) && slots.set(b.slotTime, { label: b.slotTime, ended: false }));
 
     const slotMinutes = inferSlotMinutes(summary, opts?.slotMinutesByLoc?.[id]);
+    const grid = new Set((summary.slots ?? []).map(s => s.time));
 
     const rows = [...slots.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
@@ -67,6 +74,7 @@ export function buildSchedule(data: BookingListData, opts?: BuildScheduleOptions
           time,
           label: meta.label,
           ended: meta.ended || clientEnded,
+          offGrid: grid.size > 0 && !grid.has(time),
           block: dayBlock ?? blocks.find(b => b.slotTime === time) ?? null,
           occupants: here.filter(b => OCCUPYING.includes(b.status)),
           waitlist: here.filter(b => b.status === 'Waitlisted').sort((a, b) => (a.waitlistPos ?? 99) - (b.waitlistPos ?? 99)),

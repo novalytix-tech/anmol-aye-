@@ -31,25 +31,25 @@ export const AffectedBookingsDialog: React.FC<AffectedBookingsDialogProps> = ({ 
       </div>
     }
   >
-    <p className="text-sm text-charcoal mb-3">
+    <p className="text-sm text-body mb-3">
       You blocked <strong>{blockedLabel}</strong>. These bookings are still active. Message each patient and move or cancel their booking.
     </p>
     <ul className="space-y-2">
       {items.map(b => {
         const done = handled[b.bookingId];
         return (
-          <li key={b.bookingId} className="p-3 rounded-lg border border-warm-border bg-white">
+          <li key={b.bookingId} className="p-3 rounded-lg border border-line bg-white">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <div className="font-semibold text-navy text-sm">
+                <div className="font-semibold text-ink text-sm">
                   {b.name} · {b.phone}
                 </div>
-                <div className="text-xs text-steel">
+                <div className="text-xs text-muted">
                   {b.dateLabel}, {b.slotLabel} · <span className="font-mono">{b.bookingId}</span>
                 </div>
               </div>
               {done ? (
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue">
                   <CheckCircle2 className="w-4 h-4" aria-hidden="true" /> {done}
                 </span>
               ) : (

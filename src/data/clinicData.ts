@@ -25,22 +25,25 @@ export const DOCTOR = {
   // Her name and former hospitals (in each language) are in DOCTOR_L10N below; her title, headline,
   // specialities, the board's services and the hero's trust chips are in src/locales ("brand",
   // "hero", "doctor").
-  /** Portrait (e.g. "/doctor/deepa-tewari-800.webp"). Until set, the hero shows the selected clinic's photo. */
-  photo: null as string | null,
+  /**
+   * Hero portrait: transparent cutout, head to waist, 900×1195 (preloaded in index.html; change both together).
+   * null shows the placeholder arch instead.
+   */
+  photo: "/doctor/dr-deepa-tewari.webp" as string | null,
+  /** The portrait's alt text, in both scripts whatever the page language */
+  photoAlt: "डॉ. दीपा तिवारी / Dr. Deepa Tewari",
 };
 
-// Details shared by every branch (doctor, phones). Hours and days come from the booking backend.
+// Details shared by every branch (doctor, phone). Hours and days come from the booking backend.
 export const CLINIC_INFO = {
   doctor: {
     name: DOCTOR.name,
     credentials: DOCTOR.qualifications.join(", "),
   },
-  /** Dr. Deepa Tewari's number: calls and WhatsApp everywhere */
+  /** Single official number for calls and WhatsApp across the entire site */
   phones: [
     { number: "+91 94540 77294", raw: "+919454077294" },
   ],
-  /** Second call number, shown in the contact section only (labels are in src/locales, "location") */
-  secondPhone: { number: "+91 91409 05703", raw: "+919140905703" },
   whatsappNumber: "919454077294"
 };
 
@@ -65,41 +68,41 @@ export const BRANCHES_HI = {
     name: "अनमोल आई क्लिनिक",
     area: "यशोदा नगर",
     address: {
-      street: "R-26, शुक्ला बेकरी के पास, शंकराचार्य नगर",
+      street: "शुक्ला बेकरी, सेंट्रल बैंक के पास",
       area: "यशोदा नगर",
       city: "कानपुर",
       state: "उत्तर प्रदेश",
       country: "भारत",
-      landmark: "शुक्ला बेकरी व सेंट्रल बैंक ऑफ़ इंडिया के पास",
-      full: "R-26, शुक्ला बेकरी के पास, शंकराचार्य नगर, यशोदा नगर, कानपुर, उत्तर प्रदेश 208011",
+      landmark: "शुक्ला बेकरी, सेंट्रल बैंक के पास",
+      full: "शुक्ला बेकरी, सेंट्रल बैंक के पास, यशोदा नगर, कानपुर",
     },
-    shortAddress: "R-26, शुक्ला बेकरी व सेंट्रल बैंक के पास",
-    landmarkShort: "शुक्ला बेकरी के पास (R-26)",
+    shortAddress: "शुक्ला बेकरी, सेंट्रल बैंक के पास, यशोदा नगर, कानपुर",
+    landmarkShort: "शुक्ला बेकरी, सेंट्रल बैंक के पास",
   },
   kidwai: {
     name: "हेमलता क्लिनिक",
     area: "किदवई नगर",
     address: {
-      street: "साइट नं. 1, मार्बल मार्केट, चौराहा रोड",
+      street: "हेमलता क्लिनिक, साइड नं. 1",
       area: "किदवई नगर",
       city: "कानपुर",
       state: "उत्तर प्रदेश",
       country: "भारत",
-      landmark: "कोटक महिंद्रा बैंक के बगल में",
-      full: "साइट नं. 1, मार्बल मार्केट, चौराहा रोड, कोटक महिंद्रा बैंक के बगल में, किदवई नगर, कानपुर, उत्तर प्रदेश 208023",
+      landmark: "साइड नं. 1, किदवई नगर",
+      full: "हेमलता क्लिनिक, साइड नं. 1, किदवई नगर, कानपुर",
     },
-    shortAddress: "साइट नं. 1, मार्बल मार्केट, कोटक महिंद्रा बैंक के बगल में",
-    landmarkShort: "कोटक महिंद्रा बैंक के बगल में",
+    shortAddress: "हेमलता क्लिनिक, साइड नं. 1, किदवई नगर, कानपुर",
+    landmarkShort: "साइड नं. 1, किदवई नगर",
   },
 } as const;
 
-// Per-branch name and location. The header toggle switches between these.
+// Per-branch name and location. Verified strictly against clinic boards & posters.
 export const BRANCHES = {
   yashoda: {
     id: 'yashoda' as BranchId,
     name: "Anmol Eye Clinic",
     area: "Yashoda Nagar",
-    /** Fallback until the booking backend answers (Settings tab is the source of truth) */
+    /** Fallback until the booking backend answers */
     hours: "11:00 AM – 2:00 PM",
     photos: [
       { src800: "/clinics/yashoda/yashoda-1-800.webp", src1600: "/clinics/yashoda/yashoda-1-1600.webp", width800: 800, width1600: 1600, position: "50% 35%" },
@@ -108,25 +111,25 @@ export const BRANCHES = {
       { src800: "/clinics/yashoda/yashoda-4-800.webp", src1600: "/clinics/yashoda/yashoda-4-1600.webp", width800: 600, width1600: 1200, position: "50% 60%" },
     ] as ClinicPhoto[],
     address: {
-      street: "R-26, Near Shukla Bakery, Shankaracharya Nagar",
+      street: "Shukla Bakery, near Central Bank",
       area: "Yashoda Nagar",
       city: "Kanpur",
       state: "Uttar Pradesh",
-      pincode: "208011",
+      pincode: "",
       country: "India",
-      landmark: "Near Shukla Bakery & Central Bank of India",
-      full: "R-26, Near Shukla Bakery, Shankaracharya Nagar, Yashoda Nagar, Kanpur, Uttar Pradesh 208011"
+      landmark: "Near Shukla Bakery & Central Bank",
+      full: "Shukla Bakery, near Central Bank, Yashoda Nagar, Kanpur"
     },
-    shortAddress: "R-26, Nr Shukla Bakery & Central Bank",
-    landmarkShort: "Near Shukla Bakery (R-26)",
-    googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Anmol+Eye+Clinic+R-26+Shankaracharya+Nagar+Yashoda+Nagar+Kanpur+208011",
-    mapEmbedQuery: "Yashoda+Nagar+Kanpur+Shukla+Bakery"
+    shortAddress: "Shukla Bakery, near Central Bank, Yashoda Nagar, Kanpur",
+    landmarkShort: "Near Shukla Bakery & Central Bank",
+    googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Anmol+Eye+Clinic+Shukla+Bakery+Central+Bank+Yashoda+Nagar+Kanpur",
+    mapEmbedQuery: "Anmol+Eye+Clinic+Shukla+Bakery+Yashoda+Nagar+Kanpur"
   },
   kidwai: {
     id: 'kidwai' as BranchId,
     name: "Hemlata Clinic",
     area: "Kidwai Nagar",
-    /** Fallback until the booking backend answers (Settings tab is the source of truth) */
+    /** Fallback until the booking backend answers */
     hours: "6:00 PM – 8:00 PM",
     // The building has other doctors' signs: crops are centred on Dr. Deepa Tewari's board.
     photos: [
@@ -135,34 +138,32 @@ export const BRANCHES = {
       { src800: "/clinics/kidwai/kidwai-3-800.webp", src1600: "/clinics/kidwai/kidwai-3-1600.webp", width800: 800, width1600: 1600, position: "55% 56%", zoom: 1.8 },
     ] as ClinicPhoto[],
     address: {
-      street: "Site No. 1, Marble Market, Chauraha Road",
+      street: "Hemlata Clinic, Side No. 1",
       area: "Kidwai Nagar",
       city: "Kanpur",
       state: "Uttar Pradesh",
-      pincode: "208023",
+      pincode: "",
       country: "India",
-      landmark: "Beside Kotak Mahindra Bank",
-      full: "Site No. 1, Marble Market, Chauraha Road, beside Kotak Mahindra Bank, Kidwai Nagar, Kanpur, Uttar Pradesh 208023"
+      landmark: "Side No. 1, Kidwai Nagar",
+      full: "Hemlata Clinic, Side No. 1, Kidwai Nagar, Kanpur"
     },
-    shortAddress: "Site No. 1, Marble Market, beside Kotak Mahindra Bank",
-    landmarkShort: "Beside Kotak Mahindra Bank",
-    googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Hemlata+Clinic+Marble+Market+Chauraha+Road+Kidwai+Nagar+Kanpur+208023",
-    mapEmbedQuery: "Marble+Market+Chauraha+Road+Kidwai+Nagar+Kanpur+208023"
+    shortAddress: "Hemlata Clinic, Side No. 1, Kidwai Nagar, Kanpur",
+    landmarkShort: "Side No. 1, Kidwai Nagar",
+    googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Hemlata+Clinic+Side+No+1+Kidwai+Nagar+Kanpur",
+    mapEmbedQuery: "Hemlata+Clinic+Side+No+1+Kidwai+Nagar+Kanpur"
   }
 };
 
-// Titles, descriptions, tags and key benefits are in src/locales (services.items.<id>.*)
+// Verified services from Anmol Eye Clinic posters & boards (src/locales: services.items.<id>.*)
 export const SERVICES_DATA: ServiceItem[] = [
-  { id: "cataract-consultation", category: "primary", icon: "Eye" },
-  { id: "phacoemulsification-consultation", category: "primary", icon: "Activity" },
-  { id: "comprehensive-eye-exams", category: "diagnostic", icon: "Search" },
+  { id: "cataract-consultation", category: "diagnostic", icon: "Eye" },
   { id: "refractive-error-assessment", category: "diagnostic", icon: "Glasses" },
-  { id: "dry-eye-evaluation", category: "specialty", icon: "Droplets" },
-  { id: "eye-infection-consultation", category: "diagnostic", icon: "ShieldAlert" },
-  { id: "retina-examination", category: "specialty", icon: "Disc" },
   { id: "contact-lens-assessment", category: "diagnostic", icon: "Target" },
+  { id: "retina-examination", category: "diagnostic", icon: "Disc" },
+  { id: "glaucoma-treatment", category: "specialty", icon: "Activity" },
   { id: "squint-evaluation", category: "specialty", icon: "Compass" },
-  { id: "geriatric-eye-care", category: "primary", icon: "HeartHandshake" }
+  { id: "nasoor-treatment", category: "specialty", icon: "ShieldAlert" },
+  { id: "comprehensive-eye-exams", category: "specialty", icon: "Search" },
 ];
 
 // Questions and answers are in src/locales (faq.items.<id>.question / .answer), filled in with the

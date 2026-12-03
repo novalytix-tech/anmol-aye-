@@ -39,7 +39,8 @@ const files = Object.fromEntries(LANGS.map(l => [l, flatten(load(l))]));
 const allKeys = new Set(LANGS.flatMap(l => [...files[l].keys()]));
 const kind = v => (v === 'list' || v === 'group' ? v : typeof v);
 const tags = s => [...String(s).matchAll(/<\/?(\w+)\s*\/?>/g)].map(m => m[0].replace(/\s/g, '')).sort().join(',');
-const placeholders = s => [...String(s).matchAll(/\{\{\s*([\w.]+)[^}]*\}\}/g)].map(m => m[1]).sort().join(',');
+// Compared as a set: a language may repeat a value (Hindi "5 दिसंबर से 15 दिसंबर तक" names the month twice)
+const placeholders = s => [...new Set([...String(s).matchAll(/\{\{\s*([\w.]+)[^}]*\}\}/g)].map(m => m[1]))].sort().join(',');
 
 for (const key of [...allKeys].sort()) {
   const present = LANGS.filter(l => files[l].has(key));

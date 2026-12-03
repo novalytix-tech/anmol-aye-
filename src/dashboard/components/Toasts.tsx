@@ -8,9 +8,9 @@ export interface Toast extends ToastInput {
 
 const ICON = { success: CheckCircle2, error: AlertCircle, info: Info };
 const TONE = {
-  success: 'border-emerald-200 bg-white text-navy',
+  success: 'border-blue/30 bg-white text-ink',
   error: 'border-red-300 bg-red-50 text-red-800',
-  info: 'border-teal/30 bg-white text-navy',
+  info: 'border-blue/30 bg-white text-ink',
 };
 
 /** Toast stack. The region is always mounted so screen readers announce new toasts. */
@@ -28,16 +28,16 @@ export const Toasts: React.FC<{ toasts: Toast[]; onDismiss: (id: number) => void
           role={t.kind === 'error' ? 'alert' : 'status'}
           className={`flex items-start gap-2.5 p-3 rounded-xl border shadow-elevated text-sm ${TONE[t.kind]}`}
         >
-          <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${t.kind === 'success' ? 'text-emerald-600' : t.kind === 'error' ? 'text-red-600' : 'text-teal'}`} aria-hidden="true" />
+          <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${t.kind === 'success' ? 'text-blue' : t.kind === 'error' ? 'text-red-600' : 'text-blue'}`} aria-hidden="true" />
           <div className="flex-1 min-w-0">
             <p>{t.message}</p>
             {t.action && (
-              <a href={t.action.href} target="_blank" rel="noopener noreferrer" className="inline-block mt-1 font-semibold text-teal underline underline-offset-2">
+              <a href={t.action.href} target="_blank" rel="noopener noreferrer" className="inline-block mt-1 font-semibold text-blue underline underline-offset-2">
                 {t.action.label}
               </a>
             )}
           </div>
-          <button type="button" onClick={() => onDismiss(t.id)} aria-label="Dismiss notification" className="p-1 -m-1 rounded text-steel hover:text-navy">
+          <button type="button" onClick={() => onDismiss(t.id)} aria-label="Dismiss notification" className="p-1 -m-1 rounded text-muted hover:text-ink">
             <X className="w-4 h-4" />
           </button>
         </div>

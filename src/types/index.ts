@@ -15,17 +15,13 @@ export interface AppointmentFormData {
   phoneNumber: string;
   /** Backend date, "yyyy-MM-dd", picked from the availability day chips */
   preferredDate: string;
-  /** Backend slot time, "HH:mm", picked from the slot grid ("" when none is chosen) */
+  /** Backend slot time, "HH:mm", picked from the time dropdown ("" when none is chosen) */
   preferredTime: string;
-  reasonForVisit: string;
-  additionalMessage?: string;
   consent: boolean;
   /** True when the chosen slot is full and the patient is joining its waitlist */
   joinWaitlist: boolean;
   /** Honeypot field; real visitors never see or fill it */
   website: string;
-  /** Only sent when the form has an age field */
-  age?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -132,8 +128,6 @@ export interface BookingPayload {
   date: string;
   slotTime: string;
   joinWaitlist: boolean;
-  reason?: string;
-  age?: string;
   /** Honeypot; must stay empty */
   website: string;
 }
@@ -186,6 +180,8 @@ export interface AdminBooking {
   updatedBy: string;
   /** Offer tag for website bookings made during an offer (e.g. FREE_CHECKUP_DEC), else null */
   offer?: string | null;
+  /** listBookings only: the time is not on the clinic's current slot grid (SlotMinutes changed since) */
+  offGrid?: boolean;
 }
 
 export interface SummarySlot {
@@ -198,6 +194,8 @@ export interface SummarySlot {
 export interface LocationSummary {
   locationId: string;
   locationName: string;
+  /** The clinic's current SlotMinutes (missing on older deployments) */
+  slotMinutes?: number;
   totalSlots: number;
   bookedSlots: number;
   blockedSlots: number;

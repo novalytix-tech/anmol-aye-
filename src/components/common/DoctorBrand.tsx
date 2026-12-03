@@ -1,44 +1,51 @@
 import React from 'react';
-import { Eye } from 'lucide-react';
-import { doctorFor } from '../../context/BranchContext';
-import { useOptionalLang } from '../../lib/i18n';
+import { DOCTOR } from '../../data/clinicData';
 
 interface DoctorBrandProps {
-  /** nav: header size; footer: on the dark footer; plain: drawer */
-  variant?: 'nav' | 'footer' | 'plain';
+  /** nav: compact header lockup; plain: drawer, footer, dashboard login */
+  variant?: 'nav' | 'plain';
   className?: string;
 }
 
-/** The site's brand: Dr. Deepa Tewari's name with a small eye mark and her credentials. */
+/**
+ * The site's mark: circular portrait of Dr. Deepa Tewari, her name in DM Serif Display and her degrees.
+ */
 export const DoctorBrand: React.FC<DoctorBrandProps> = ({ variant = 'nav', className = '' }) => {
-  const onDark = variant === 'footer';
-  // Also used on the English-only reception login, where i18n is not running
-  const { lang, t } = useOptionalLang();
-  const doctor = doctorFor(lang);
+  const nav = variant === 'nav';
   return (
-    <span className={`flex items-center gap-2 min-w-0 ${className}`}>
+    <span className={`flex items-center min-w-0 ${nav ? 'gap-2 min-[390px]:gap-2.5 xl:gap-3' : 'gap-2.5'} ${className}`}>
       <span
-        className={`${variant === 'nav' ? 'hidden min-[380px]:flex' : 'flex'} w-8 h-8 lg:w-9 lg:h-9 shrink-0 items-center justify-center rounded-xl ${
-          onDark ? 'bg-white/10 text-white' : 'bg-teal-subtle text-teal'
+        className={`shrink-0 relative overflow-hidden rounded-full border-2 border-[#C5DAF7] bg-[#EAF3FF] shadow-[0_2px_8px_rgba(8,102,233,0.14)] ${
+          nav
+            ? 'w-9 h-9 min-[390px]:w-10 min-[390px]:h-10 lg:w-11 lg:h-11 xl:w-12 xl:h-12'
+            : 'w-11 h-11'
         }`}
-        aria-hidden="true"
       >
-        <Eye className="w-[18px] h-[18px] lg:w-5 lg:h-5" strokeWidth={2.2} />
+        {DOCTOR.photo && (
+          <img
+            src={DOCTOR.photo}
+            alt=""
+            aria-hidden="true"
+            className="w-full h-full object-cover object-top scale-[1.55] origin-[50%_10%]"
+          />
+        )}
       </span>
-      <span className="min-w-0 leading-none">
+      <span className="min-w-0">
         <span
-          className={`block font-display font-bold tracking-tight whitespace-nowrap ${
-            variant === 'nav' ? 'text-[16px] sm:text-[17px] lg:text-[19px]' : 'text-[18px]'
-          } ${onDark ? 'text-white' : 'text-navy'}`}
-        >
-          {doctor.name}
-        </span>
-        <span
-          className={`block mt-1 text-[11px] sm:text-[12px] font-medium whitespace-nowrap ${
-            onDark ? 'text-white/70' : 'text-ink-muted'
+          lang="en"
+          style={{ lineHeight: 1.08 }}
+          className={`block font-serif text-navy whitespace-nowrap ${
+            nav ? 'text-[15px] min-[390px]:text-[17px] sm:text-[19px] lg:text-[22px] xl:text-[26px]' : 'text-[19px]'
           }`}
         >
-          {t('brand.title', 'Eye Surgeon')} · {doctor.credentials}
+          {DOCTOR.name}
+        </span>
+        <span
+          className={`block font-semibold text-muted tracking-[0.2px] whitespace-nowrap ${
+            nav ? 'text-[11px] min-[390px]:text-xs lg:text-[13px] xl:text-[14px]' : 'text-xs'
+          }`}
+        >
+          {DOCTOR.qualifications.join(', ')}
         </span>
       </span>
     </span>

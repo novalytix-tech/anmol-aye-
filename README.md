@@ -21,11 +21,10 @@ Unlike generic medical website templates or standard component grids, this platf
 | **Consultant Doctor** | **Dr. Deepa Tewari** |
 | **Medical Credentials** | **MBBS, DNB** |
 | **Specialties** | Ophthalmology, Cataract Care & Phacoemulsification |
-| **Clinic Address** | R-26, Near Shukla Bakery, Shankaracharya Nagar, Yashoda Nagar, Kanpur, Uttar Pradesh 208011, India |
+| **Clinic Address** | Shukla Bakery, near Central Bank, Yashoda Nagar, Kanpur; Hemlata Clinic, Side No. 1, Kidwai Nagar, Kanpur |
 | **Primary Contact** | `+91 94540 77294` (Direct Call & WhatsApp) |
-| **Secondary Contact** | `+91 9054763969` (Direct Call) |
-| **Listed Timings** | Monday – Saturday (Sunday closed). Yashoda Nagar 11:00 AM – 2:00 PM; Hemlata Clinic, Kidwai Nagar 6:00 PM – 8:00 PM *(Subject to clinic confirmation prior to consultation)* |
-| **Landmark References** | Near Shukla Bakery and Central Bank of India, Yashoda Nagar |
+| **Listed Timings** | Yashoda Nagar: 11:00 AM – 2:00 PM daily; Hemlata Clinic, Kidwai Nagar: 6:00 PM – 8:00 PM, Monday to Friday *(Subject to clinic confirmation prior to consultation)* |
+| **Landmark References** | Near Shukla Bakery & Central Bank, Yashoda Nagar; Hemlata Clinic, Side No. 1, Kidwai Nagar |
 
 *Note: All unverified public directory entries are clearly marked with a verification note for review before live deployment.*
 
