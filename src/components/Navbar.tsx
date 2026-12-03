@@ -1,14 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { WhatsAppIcon } from './common/WhatsAppIcon';
-import { BranchLogo } from './common/BranchLogo';
+import { DoctorBrand } from './common/DoctorBrand';
 import { BranchSelector } from './common/BranchSelector';
 import { BranchChangeNotice } from './common/BranchChangeNotice';
 import { StaffLoginLink } from './common/StaffLoginLink';
+import { LanguageSwitcher } from './common/LanguageSwitcher';
+import { useLang } from '../lib/i18n';
 import { useClinic } from '../context/BranchContext';
+import { useBranchSchedule } from '../lib/schedule';
 import { Phone, Calendar, Menu, X, ChevronRight, ChevronDown } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const clinic = useClinic();
+  const schedule = useBranchSchedule(clinic.id);
+  const { t } = useLang();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -45,13 +50,13 @@ export const Navbar: React.FC = () => {
 
   // short: the desktop label below 2xl, so the bar never wraps between 1280px and 1535px
   const navLinks = [
-    { label: "Home", short: "Home", href: "#hero" },
-    { label: "About Doctor", short: "About", href: "#about-doctor" },
-    { label: "Eye Care Services", short: "Services", href: "#services" },
-    { label: "Patient Guide", short: "Guide", href: "#patient-guide" },
-    { label: "Symptom Checklist", short: "Checklist", href: "#vision-checklist" },
-    { label: "Location & Timings", short: "Location", href: "#location" },
-    { label: "FAQs", short: "FAQs", href: "#faqs" },
+    { label: t('nav.links.home'), short: t('nav.links.home'), href: "#hero" },
+    { label: t('nav.links.about'), short: t('nav.links.aboutShort'), href: "#about-doctor" },
+    { label: t('nav.links.services'), short: t('nav.links.servicesShort'), href: "#services" },
+    { label: t('nav.links.guide'), short: t('nav.links.guideShort'), href: "#patient-guide" },
+    { label: t('nav.links.checklist'), short: t('nav.links.checklistShort'), href: "#vision-checklist" },
+    { label: t('nav.links.location'), short: t('nav.links.locationShort'), href: "#location" },
+    { label: t('nav.links.faq'), short: t('nav.links.faqShort'), href: "#faqs" },
   ];
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -74,8 +79,9 @@ export const Navbar: React.FC = () => {
     }
   };
 
+  // In the visitor's language, with the clinic and doctor names in that language
   const whatsappInquiryUrl = `https://wa.me/${clinic.whatsappNumber}?text=${encodeURIComponent(
-    `Hello ${clinic.name}, I would like to inquire about an eye appointment with Dr. Deepa Tewari.`
+    t('nav.whatsappInquiry', { clinic: clinic.name, doctor: clinic.doctor.name })
   )}`;
 
   return (
@@ -90,19 +96,19 @@ export const Navbar: React.FC = () => {
         <div className="site-container">
           <div className="flex items-center justify-between gap-2 sm:gap-3 xl:gap-4">
 
-            {/* Branch logo (links home), vertically centred. The box is as wide as the wider (Hemlata)
-                logo at every size, so switching branch never moves the rest of the bar. Below 640px
-                the logo is 32px tall so it fits beside the clinic chip. */}
+            {/* Brand: Dr. Deepa Tewari (links home). The eye mark hides below 380px so the name fits
+                beside the clinic chip and menu button. */}
             <a
               href="/"
               onClick={(e) => handleNavClick(e, '#hero')}
-              className="flex items-center self-center shrink-0 w-[157px] sm:w-[176px] lg:w-[216px] rounded-lg p-1 -m-1 focus:outline-none focus:ring-2 focus:ring-teal"
+              aria-label={t('brand.homeLink', { doctor: clinic.doctor.name })}
+              className="flex items-center self-center min-w-0 shrink rounded-lg p-1 -m-1 focus:outline-none focus:ring-2 focus:ring-teal"
             >
-              <BranchLogo className="h-8 sm:h-9 lg:h-11" />
+              <DoctorBrand />
             </a>
 
             {/* Desktop Navigation Links (the logo links home, so no "Home" here) */}
-            <nav className="hidden xl:flex items-center gap-4 2xl:gap-6 whitespace-nowrap" aria-label="Main Navigation">
+            <nav className="hidden xl:flex items-center gap-4 2xl:gap-6 whitespace-nowrap" aria-label={t('nav.mainNav')}>
               {navLinks.slice(1, 6).map((link) => (
                 <a
                   key={link.href}
@@ -120,11 +126,12 @@ export const Navbar: React.FC = () => {
             {/* Desktop Actions */}
             <div className="hidden sm:flex items-center gap-2 whitespace-nowrap">
               <BranchSelector className="hidden lg:inline-flex" />
+              <LanguageSwitcher variant="nav" />
               <a
                 href={`tel:${clinic.phones[0].raw}`}
                 className="hidden lg:inline-flex xl:hidden items-center p-2 text-navy hover:text-teal transition-colors rounded-lg border border-steel/30 hover:border-teal/50 hover:bg-white/60"
-                title={`Call clinic: ${clinic.phones[0].number}`}
-                aria-label={`Call clinic: ${clinic.phones[0].number}`}
+                title={t('nav.callClinic', { number: clinic.phones[0].number })}
+                aria-label={t('nav.callClinic', { number: clinic.phones[0].number })}
               >
                 <Phone className="w-4 h-4 text-teal" />
               </a>
@@ -137,7 +144,7 @@ export const Navbar: React.FC = () => {
                 className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white liquid-btn bg-teal hover:bg-teal-hover transition-all rounded-lg shadow-sm hover:shadow active:scale-[0.99]"
               >
                 <Calendar className="w-3.5 h-3.5" />
-                <span>Book Appointment</span>
+                <span>{t('nav.bookAppointment')}</span>
               </a>
             </div>
 
@@ -146,7 +153,7 @@ export const Navbar: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              aria-label={`Clinic: ${clinic.name}, ${clinic.area}. Change clinic`}
+              aria-label={t('nav.changeClinic', { name: clinic.name, area: clinic.area })}
               className="lg:hidden inline-flex items-center justify-center gap-1 min-w-[100px] sm:min-w-[118px] px-2 sm:px-2.5 py-1 rounded-full bg-teal-subtle border border-teal/25 text-[11px] font-semibold text-teal-dark whitespace-nowrap hover:bg-white transition-colors"
             >
               {clinic.area}
@@ -157,7 +164,7 @@ export const Navbar: React.FC = () => {
               onClick={() => setMobileMenuOpen(prev => !prev)}
               className="relative z-50 p-2.5 rounded-xl text-navy hover:text-teal bg-white/80 border border-steel/20 shadow-subtle hover:bg-white focus:outline-none focus:ring-2 focus:ring-teal transition-all active:scale-95"
               aria-expanded={mobileMenuOpen}
-              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-label={mobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
             >
               {mobileMenuOpen ? (
                 <X className="w-6 h-6 text-teal" />
@@ -178,7 +185,7 @@ export const Navbar: React.FC = () => {
           {/* Dark Backdrop */}
           <div 
             onClick={() => setMobileMenuOpen(false)}
-            className="fixed inset-0 bg-navy-dark/60 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-navy/25 backdrop-blur-sm transition-opacity"
             aria-hidden="true"
           />
 
@@ -187,28 +194,29 @@ export const Navbar: React.FC = () => {
             className="relative w-full max-w-sm glass-strong h-full shadow-2xl flex flex-col justify-between overflow-y-auto p-6 z-10 animate-in slide-in-from-right duration-300"
             role="dialog"
             aria-modal="true"
-            aria-label="Navigation Menu"
+            aria-label={t('nav.menu')}
           >
             <div>
               {/* Drawer Top Header */}
               <div className="flex items-center justify-between pb-5 border-b border-warm-border">
-                <BranchLogo className="h-8" />
+                <DoctorBrand variant="plain" />
 
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
                   className="p-2 rounded-xl text-steel hover:text-navy bg-white border border-steel/20 hover:bg-warm-card transition-colors"
-                  aria-label="Close menu"
+                  aria-label={t('nav.closeMenu')}
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Which clinic the site shows */}
-              <BranchSelector variant="full" className="mt-5" />
+              {/* Language first (a Hindi-default site must be easy to switch), then the clinic */}
+              <LanguageSwitcher variant="menu" className="mt-5" />
+              <BranchSelector variant="full" className="mt-4" />
 
               {/* Mobile Nav Links */}
-              <nav className="mt-5 space-y-1" aria-label="Mobile Navigation Links">
+              <nav className="mt-5 space-y-1" aria-label={t('nav.mobileNav')}>
                 {navLinks.map((link) => (
                   <a
                     key={link.href}
@@ -230,7 +238,7 @@ export const Navbar: React.FC = () => {
                   className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl liquid-btn bg-teal hover:bg-teal-hover text-white text-sm font-semibold shadow-sm transition-all"
                 >
                   <Calendar className="w-4 h-4" />
-                  <span>Request an Appointment</span>
+                  <span>{t('nav.requestAppointment')}</span>
                 </a>
 
                 <a
@@ -240,7 +248,7 @@ export const Navbar: React.FC = () => {
                   className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white text-sm font-semibold shadow-sm transition-all"
                 >
                   <WhatsAppIcon variant="brand" className="w-5 h-5 shrink-0" />
-                  <span>Chat on WhatsApp</span>
+                  <span>{t('nav.chatWhatsApp')}</span>
                 </a>
 
                 <a
@@ -248,7 +256,7 @@ export const Navbar: React.FC = () => {
                   className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white border border-steel/30 text-navy text-xs font-semibold hover:border-teal transition-all"
                 >
                   <Phone className="w-4 h-4 text-teal" />
-                  <span>Call {clinic.phones[0].number}</span>
+                  <span>{t('common.callNumber', { number: clinic.phones[0].number })}</span>
                 </a>
               </div>
 
@@ -260,9 +268,12 @@ export const Navbar: React.FC = () => {
 
             {/* Bottom Clinic Info in Drawer */}
             <div className="pt-6 mt-6 border-t border-warm-border/80 text-xs text-steel leading-relaxed">
-              <p className="font-semibold text-navy">Dr. Deepa Tewari (MBBS, DNB)</p>
-              <p className="mt-0.5">{clinic.address.street}, {clinic.area}, Kanpur</p>
-              <p className="text-teal font-medium mt-1">Timings: Mon – Sat: {clinic.hours} · Sunday closed</p>
+              <p className="font-semibold text-navy">{clinic.name}, {clinic.area}</p>
+              <p className="mt-0.5">{clinic.address.street}, {clinic.area}, {clinic.address.city}</p>
+              <p className="text-teal font-medium mt-1">
+                {schedule.summary}
+                {schedule.closedText && ` · ${schedule.closedText}`}
+              </p>
             </div>
 
           </div>

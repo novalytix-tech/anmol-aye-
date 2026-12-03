@@ -5,7 +5,7 @@ import { isFiltering, matchesFilters, OCCUPYING, type BranchSchedule, type Filte
 import type { AdminBooking, BookingListData } from '../../types';
 import { BookingCard } from './BookingCard';
 import { BookingRow } from './BookingRow';
-import { STATUS_LABEL } from './StatusBadge';
+import { offerLabel, STATUS_LABEL } from './StatusBadge';
 
 interface ScheduleViewProps {
   schedule: BranchSchedule;
@@ -255,6 +255,7 @@ export const PrintDayList: React.FC<{ data: BookingListData; schedules: BranchSc
                     <td className="border border-black/40 px-1.5 py-1 whitespace-nowrap">
                       {STATUS_LABEL[b.status]}
                       {b.status === 'Waitlisted' && b.waitlistPos ? ` #${b.waitlistPos}` : ''}
+                      {b.offer && <strong className="block">{offerLabel(b.offer)}</strong>}
                     </td>
                   </tr>
                 ))}

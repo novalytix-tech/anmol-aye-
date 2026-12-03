@@ -10,6 +10,7 @@ import type {
   BookingListData,
   BookingPayload,
   BookingResult,
+  CampaignsData,
   LocationsData,
   LoginData,
   SettableStatus,
@@ -79,6 +80,8 @@ export const getLocations = () => call<LocationsData>('getLocations');
 export const getAvailability = (locationId: string) => call<AvailabilityData>('getAvailability', { locationId });
 
 export const book = (payload: BookingPayload) => call<BookingResult>('book', payload);
+
+export const getCampaigns = () => call<CampaignsData>('getCampaigns');
 
 // ---------------------------------------------------------------------------
 // Reception (admin) actions. Every call needs the session token from login().

@@ -11,7 +11,7 @@ export default function DashboardApp() {
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = 'Reception | Anmol Eye Clinic';
+    document.title = 'Reception | Dr. Deepa Tewari';
     let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
     if (!robots) {
       robots = document.createElement('meta');

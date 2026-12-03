@@ -4,7 +4,6 @@ import { getLocations } from '../lib/api';
 import type { AdminBooking, BookingListData, ClinicLocation, SettableStatus } from '../types';
 import { BRANCHES, type BranchId } from '../data/clinicData';
 import { WhatsAppIcon } from '../components/common/WhatsAppIcon';
-import { BranchLogo } from '../components/common/BranchLogo';
 import { BranchToggle, readBranchChoice, storeBranchChoice } from './components/BranchToggle';
 import { DashboardContext, type Admin, type DashboardContextValue, type ToastInput } from './admin';
 import { ActionsContext, type ActionsContextValue, type WalkInPreset } from './actions';
@@ -328,15 +327,16 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
         <div className="min-h-screen bg-surface-light/80">
           <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-warm-border print:hidden">
             <div className={`${PAGE} py-2.5 flex flex-wrap md:flex-nowrap items-center gap-1.5 sm:gap-2`}>
-              <div className="min-w-0 flex items-center gap-3">
-                {/* The selected clinic's logo (from lg up) */}
-                <a href="/" aria-label="Clinic website" className="hidden lg:flex items-center rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-teal">
-                  <BranchLogo branch={branch} className="h-8" />
-                </a>
-                <div className="min-w-0 lg:pl-3 lg:border-l lg:border-warm-border">
-                  <h1 className="font-display font-extrabold text-navy text-base sm:text-lg leading-tight">Reception</h1>
-                  <p className="text-xs text-steel truncate">{data?.dateLabel ?? '…'}</p>
-                </div>
+              <div className="min-w-0">
+                {/* Below 1024px the name sits on its own small line, so the action buttons stay on one row */}
+                <h1 className="font-display font-extrabold text-navy text-base sm:text-lg leading-tight whitespace-nowrap">
+                  <a href="/" className="block lg:inline text-xs lg:text-lg font-bold lg:font-extrabold text-ink-muted lg:text-navy rounded hover:text-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-teal">
+                    Dr. Deepa Tewari
+                  </a>
+                  <span className="hidden lg:inline text-ink-muted font-bold"> · </span>
+                  <span className="lg:text-ink-muted lg:font-bold">Reception</span>
+                </h1>
+                <p className="text-xs text-steel truncate">{data?.dateLabel ?? '…'}</p>
               </div>
               <BranchToggle value={branch} onChange={setBranch} counts={counts} className="hidden md:block mr-auto ml-1" />
               <button

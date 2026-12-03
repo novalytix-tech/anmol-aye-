@@ -1,17 +1,27 @@
 import React, { useState } from 'react';
 import { FAQS_DATA } from '../data/clinicData';
-import { useClinic } from '../context/BranchContext';
+import { useClinic, useDoctor } from '../context/BranchContext';
+import { useLang } from '../lib/i18n';
+import { useBranchSchedule } from '../lib/schedule';
 import { SectionHeader } from './common/SectionHeader';
 import { ChevronDown, PhoneCall } from 'lucide-react';
 
 export const FaqSection: React.FC = () => {
+  const { t } = useLang();
   const clinic = useClinic();
-  const fillBranch = (text: string) =>
-    text
-      .replace(/\{name\}/g, clinic.name)
-      .replace(/\{area\}/g, clinic.area)
-      .replace(/\{hours\}/g, clinic.hours)
-      .replace(/\{address\}/g, clinic.address.full);
+  const doctor = useDoctor();
+  const schedule = useBranchSchedule(clinic.id);
+  const phone = clinic.phones[0];
+  // Fill-ins for the questions and answers (selected branch, in the current language)
+  const vars = {
+    name: clinic.name,
+    area: clinic.area,
+    address: clinic.address.full,
+    days: schedule.daysLong,
+    hours: schedule.hours,
+    phone: phone.number,
+    doctor: doctor.name,
+  };
   // First item open by default
   const [openIds, setOpenIds] = useState<string[]>([FAQS_DATA[0].id]);
 
@@ -31,9 +41,9 @@ export const FaqSection: React.FC = () => {
         
         {/* Section Header */}
         <SectionHeader
-          eyebrow="Frequently Asked Questions"
-          title="Common Questions About Your Visit."
-          description={`Straightforward answers regarding consultation appointments, clinic location in ${clinic.area}, and eye care preparation.`}
+          eyebrow={t('faq.eyebrow')}
+          title={t('faq.title')}
+          description={t('faq.description', { area: clinic.area })}
           align="center"
         />
 
@@ -63,7 +73,7 @@ export const FaqSection: React.FC = () => {
                         0{index + 1}.
                       </span>
                       <span className="font-display font-bold text-sm sm:text-base text-navy leading-snug">
-                        {fillBranch(faq.question)}
+                        {t(`faq.items.${faq.id}.question`, vars)}
                       </span>
                     </span>
 
@@ -87,7 +97,7 @@ export const FaqSection: React.FC = () => {
                     !isOpen ? 'hidden' : 'block'
                   }`}
                 >
-                  <p>{fillBranch(faq.answer)}</p>
+                  <p>{t(`faq.items.${faq.id}.answer`, vars)}</p>
                 </div>
               </div>
             );
@@ -101,16 +111,16 @@ export const FaqSection: React.FC = () => {
               <PhoneCall className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm font-bold text-navy">Have an unlisted question?</p>
-              <p className="text-xs text-steel">Call our clinic desk directly for personalized assistance.</p>
+              <p className="text-sm font-bold text-navy">{t('faq.moreTitle')}</p>
+              <p className="text-xs text-steel">{t('faq.moreText')}</p>
             </div>
           </div>
 
           <a
-            href="tel:+919454077294"
+            href={`tel:${phone.raw}`}
             className="px-4 py-2 rounded-lg bg-teal text-white text-xs font-semibold hover:bg-teal-hover transition-colors shrink-0"
           >
-            Call +91 94540 77294
+            {t('common.callNumber', { number: phone.number })}
           </a>
         </div>
 

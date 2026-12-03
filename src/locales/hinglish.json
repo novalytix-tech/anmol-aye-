@@ -1,0 +1,703 @@
+{
+  "meta": {
+    "title": "{{doctor}} | Eye Surgeon | {{clinic}}, {{area}}, Kanpur"
+  },
+  "lang": {
+    "label": "Bhasha",
+    "choose": "Bhasha chunein",
+    "current": "Bhasha: {{name}}"
+  },
+  "common": {
+    "kanpur": "Kanpur",
+    "call": "Call karein",
+    "callNumber": "Call karein {{number}}",
+    "whatsapp": "WhatsApp",
+    "close": "Band karein",
+    "loading": "Load ho raha hai…"
+  },
+  "brand": {
+    "title": "Eye Surgeon",
+    "homeLink": "{{doctor}}, Eye Surgeon: home"
+  },
+  "nav": {
+    "links": {
+      "home": "Home",
+      "about": "Doctor ke baare mein",
+      "aboutShort": "Doctor",
+      "services": "Aankhon ki sevaayein",
+      "servicesShort": "Sevaayein",
+      "guide": "Mareez guide",
+      "guideShort": "Guide",
+      "checklist": "Lakshan checklist",
+      "checklistShort": "Lakshan",
+      "location": "Pata aur samay",
+      "locationShort": "Pata",
+      "faq": "Sawaal-jawaab",
+      "faqShort": "Sawaal"
+    },
+    "mainNav": "Main navigation",
+    "mobileNav": "Menu links",
+    "menu": "Menu",
+    "openMenu": "Menu kholein",
+    "closeMenu": "Menu band karein",
+    "bookAppointment": "Appointment book karein",
+    "requestAppointment": "Appointment book karein",
+    "chatWhatsApp": "WhatsApp par baat karein",
+    "callClinic": "Clinic ko call karein: {{number}}",
+    "changeClinic": "Clinic: {{name}}, {{area}}. Clinic badlein",
+    "whatsappInquiry": "Namaste {{clinic}}, mujhe {{doctor}} se aankhon ki jaanch ke appointment ke baare mein jaankari chahiye."
+  },
+  "branch": {
+    "chooseClinic": "Clinic chunein",
+    "clinicLabel": "Clinic:",
+    "showing": "{{name}}, {{area}} dikhaya ja raha hai"
+  },
+  "staff": {
+    "login": "Staff login",
+    "dashboard": "Dashboard"
+  },
+  "schedule": {
+    "dayShort": {
+      "Monday": "Mon",
+      "Tuesday": "Tue",
+      "Wednesday": "Wed",
+      "Thursday": "Thu",
+      "Friday": "Fri",
+      "Saturday": "Sat",
+      "Sunday": "Sun"
+    },
+    "dayLong": {
+      "Monday": "Monday",
+      "Tuesday": "Tuesday",
+      "Wednesday": "Wednesday",
+      "Thursday": "Thursday",
+      "Friday": "Friday",
+      "Saturday": "Saturday",
+      "Sunday": "Sunday"
+    },
+    "everyDay": "Har din",
+    "everyDayLong": "har din",
+    "closedForNow": "Abhi band hai",
+    "range": "{{from}}–{{to}}",
+    "rangeLong": "{{from}} se {{to}}",
+    "pair": "{{a}}, {{b}}",
+    "andLong": "{{a}} aur {{b}}",
+    "closedOne": "{{day}} band",
+    "closedTwo": "{{a}} aur {{b}} band",
+    "closedMany": "Band: {{days}}",
+    "hours": "{{start}} – {{end}}",
+    "summary": "{{days}} · {{hours}}",
+    "today": "Aaj {{hours}}",
+    "closedToday": "Aaj band",
+    "status": {
+      "openUntil": "Abhi khula hai · {{time}} tak",
+      "opensToday": "Aaj {{time}} par khulega",
+      "closedNow": "Abhi band hai · {{when}} {{time}} par khulega",
+      "closedTodayOpens": "Aaj band hai · {{when}} {{time}} par khulega",
+      "closed": "Band",
+      "tomorrow": "kal"
+    }
+  },
+  "offer": {
+    "label": "Offer",
+    "bookNow": "Abhi book karein",
+    "from": "{{date}} se",
+    "dismiss": "Offer hatayein"
+  },
+  "popup": {
+    "close": "Band karein",
+    "later": "Baad mein",
+    "book": "Jaanch book karein"
+  },
+  "carousel": {
+    "photos": "Photos: {{label}}",
+    "slide": "{{total}} mein se {{n}}",
+    "previous": "Pichhli photo",
+    "next": "Agli photo",
+    "show": "Photo {{n}} dikhayein"
+  },
+  "image": {
+    "fallback": "Aankhon ki dekhbhaal · clinic ki photo"
+  },
+  "photos": {
+    "yashoda-1": "Anmol Eye Clinic, Yashoda Nagar: Dr. Deepa Tewari ka board, Eye Surgeon, MBBS, DNB, Phaco Specialist",
+    "yashoda-2": "Anmol Eye Clinic, Yashoda Nagar: Dr. Deepa Tewari ke board ke saath clinic ka saamne ka hissa",
+    "yashoda-3": "Anmol Eye Clinic, Yashoda Nagar: entrance aur waiting area",
+    "yashoda-4": "Anmol Eye Clinic, Yashoda Nagar: sadak kinaare Dr. Deepa Tewari ka board",
+    "kidwai-1": "Hemlata Clinic, Kidwai Nagar: Dr. Deepa Tewari ka board, Refractive & Cataract Surgeon",
+    "kidwai-2": "Hemlata Clinic, Kidwai Nagar: Dr. Deepa Tewari ke board ke saath entrance",
+    "kidwai-3": "Hemlata Clinic, Kidwai Nagar: Chauraha Road par building ka saamne ka hissa"
+  },
+  "booking": {
+    "branchName": "{{name}}, {{area}}",
+    "callClinic": "Clinic ko call karein: {{number}}",
+    "retry": "Phir se try karein",
+    "privacy": "Hum patient ki privacy ka samman karte hain. Aapki jaankari kisi se share nahi ki jaati aur surakshit rakhi jaati hai.",
+    "intro": {
+      "eyebrow": "Seedhe appointment book karein",
+      "title": "{{doctor}} se apni jaanch ka samay tay karein.",
+      "text": "Apna clinic, date aur khaali time slot chunkar appointment book karein. Khaali slots live dikhte hain, aur form bhejte hi aapko Booking ID mil jaati hai."
+    },
+    "hours": {
+      "title": "Jaanch ka samay · {{clinic}}",
+      "callClinic": "kripya clinic ko call karein",
+      "loading": "load ho raha hai…",
+      "note": "* Doctor ka samay jaanch wale din clinic se confirm kar lein."
+    },
+    "callCard": {
+      "title": "Seedhe call karna chahte hain?",
+      "text": "Slot ke baare mein turant jaankari ke liye clinic reception se seedhe baat karein."
+    },
+    "form": {
+      "title": "Apna appointment book karein",
+      "subtitle": "{{doctor}} se appointment book karne ke liye yeh form bharein."
+    },
+    "fields": {
+      "branch": "Clinic",
+      "name": {
+        "label": "Patient ka poora naam",
+        "placeholder": "Jaise: Ramesh Chandra Sharma"
+      },
+      "age": {
+        "label": "Patient ki umar (saal)",
+        "placeholder": "Jaise: 58"
+      },
+      "phone": {
+        "label": "Phone number (confirmation ke liye)",
+        "placeholder": "Jaise: 9876543210 ya +91 94540 77294"
+      },
+      "reason": {
+        "label": "Jaanch ka kaaran",
+        "other": "Aankhon ki koi aur samasya"
+      },
+      "notes": {
+        "label": "Lakshan / notes (zaroori nahi)",
+        "placeholder": "Aankhon ki koi khaas pareshani likhein (jaise raat mein chakachaundh, door ka dhundhla dikhna, pehle hua aankh ka operation)..."
+      },
+      "consent": "Main sahmati deta/deti hoon ki {{clinic}} is appointment ke baare mein mujhse phone call ya WhatsApp par sampark kar sakta hai."
+    },
+    "validation": {
+      "nameRequired": "Kripya patient ka naam likhein.",
+      "nameLength": "Kripya patient ka naam likhein (2 se 60 akshar).",
+      "nameChars": "Naam mein sirf letters, space, dot (.), hyphen (-) ya apostrophe (') hi likhein.",
+      "ageRequired": "Kripya patient ki umar likhein.",
+      "ageInvalid": "Kripya umar 0 se 120 ke beech poore number mein likhein.",
+      "phoneRequired": "Kripya apna phone number likhein.",
+      "phoneInvalid": "Kripya sahi 10 digit ka Indian phone number likhein (jo 6, 7, 8 ya 9 se shuru ho).",
+      "slotRequired": "Kripya date aur koi khaali time slot chunein.",
+      "notesTooLong": "Kripya apne notes chhote karein (kaaran milakar zyada se zyada {{max}} akshar).",
+      "consentRequired": "Is appointment ke baare mein aapse sampark karne ke liye aapki sahmati zaroori hai."
+    },
+    "slots": {
+      "dateLabel": "Date chunein",
+      "timeLabel": "Time slot",
+      "today": "Aaj",
+      "openCount": "{{count}} khaali",
+      "waitlistOnly": "Sirf waitlist",
+      "noSlots": "Slot nahi",
+      "loadError": "Khaali time load nahi ho paaye.",
+      "noneLeft": "{{date}} ko koi online slot khaali nahi hai. Kripya koi aur din chunein, ya <call>clinic ko call karein</call>.",
+      "joinWaitlist": "Waitlist mein judein",
+      "tag": {
+        "past": "Band",
+        "blocked": "Uplabdh nahi",
+        "full": "Bhara hua"
+      },
+      "aria": {
+        "past": "{{time}}, uplabdh nahi: is time ki online booking band ho chuki hai",
+        "blocked": "{{time}}, uplabdh nahi: is time clinic appointment nahi le raha hai",
+        "full": "{{time}}, uplabdh nahi: slot aur waitlist dono bhare hue hain",
+        "unavailable": "{{time}}, uplabdh nahi",
+        "waitlist": "{{time}}, poora book hai. Waitlist mein judein, {{count}} log pehle se intezaar mein hain",
+        "available": "{{time}}, khaali hai"
+      }
+    },
+    "notice": {
+      "slotGone": "Aapka chuna hua time ab khaali nahi hai. Kripya koi aur slot chunein.",
+      "justBookedWaitlist": "{{time}} abhi-abhi kisi aur ne book kar liya. Aap iski waitlist mein jud sakte hain, ya koi aur time chunein.",
+      "justBooked": "Yeh time abhi-abhi kisi aur ne book kar liya. Kripya koi aur slot chunein.",
+      "joinWaitlistFor": "{{time}} ki waitlist mein judein"
+    },
+    "offer": {
+      "badge": "Muft jaanch",
+      "until": "website se booking par, {{date}} tak"
+    },
+    "submit": {
+      "busy": "Aapka slot book ho raha hai…",
+      "waitlist": "Waitlist mein judein",
+      "confirm": "Appointment confirm karein",
+      "note": "Form bhejte hi aapka slot reserve ho jaata hai. Agli screen par aapko Booking ID milegi."
+    }
+  },
+  "errors": {
+    "generic": "Kuch gadbad ho gayi. Kripya phir se try karein, ya clinic ko call karein.",
+    "codes": {
+      "VALIDATION": "Kripya apni bhari hui jaankari check karein aur phir se try karein.",
+      "DUPLICATE_PATIENT": "Is mobile number se {{name}} ki {{date}} ki booking pehle se hai. Badlaav karna ho to kripya clinic ko call karein.",
+      "PHONE_DAILY_LIMIT": "Is mobile number se {{date}} ke liye jitne appointment ho sakte hain, utne pehle se book hain. Parivaar ke aur logon ke liye kripya clinic ko call karein.",
+      "SLOT_FULL": "Maaf kijiye, yeh slot pehle se book hai. Aap waitlist mein jud sakte hain ya koi aur time chunein.",
+      "WAITLIST_FULL": "Maaf kijiye, yeh slot aur iski waitlist dono bhar chuke hain. Kripya koi aur time chunein.",
+      "BLOCKED": "Is time clinic appointment nahi le raha hai. Kripya koi aur slot chunein.",
+      "CLOSED": "Is time ki online booking band ho chuki hai. Kripya baad ka koi slot chunein, ya clinic ko call karein.",
+      "CLOSED_DAY": "Is din clinic band rehta hai. Kripya koi aur date chunein.",
+      "OUT_OF_WINDOW": "Appointment sirf agle kuch khule dinon ke liye book ho sakte hain. Kripya dikhayi gayi dates mein se koi chunein.",
+      "OUTSIDE_WINDOW": "Booking sirf agle kuch khule dinon ke liye ho sakti hai. Kripya dikhayi gayi dates mein se koi chunein.",
+      "SLOT_ENDED": "Yeh time nikal chuka hai. Kripya baad ka koi slot chunein.",
+      "PAST_DATE": "Yeh date nikal chuki hai. Kripya aaj ki ya aage ki date chunein.",
+      "RATE_LIMIT": "Is mobile number se bahut baar booking ki koshish hui hai. Kripya ek ghante baad try karein, ya clinic ko call karein.",
+      "REJECTED": "Yeh request poori nahi ho saki. Kripya clinic ko call karein.",
+      "NOT_FOUND": "Booking nahi mili. Kripya Booking ID check karein.",
+      "AUTH": "Aage badhne ke liye kripya login karein.",
+      "BAD_PASSWORD": "Password galat hai.",
+      "NOT_CONFIGURED": "Abhi online booking uplabdh nahi hai. Booking ke liye kripya clinic ko call karein.",
+      "BUSY": "Booking system abhi busy hai. Kripya thodi der mein phir se try karein.",
+      "BAD_REQUEST": "Is request mein kuch gadbad ho gayi. Kripya phir se try karein, ya clinic ko call karein.",
+      "SERVER": "Hamari taraf kuch gadbad ho gayi. Kripya phir se try karein, ya clinic ko call karein.",
+      "NETWORK": "Booking system se jud nahi paaye. Kripya apna internet connection check karein aur phir se try karein."
+    },
+    "withoutDetails": {
+      "DUPLICATE_PATIENT": "Is mobile number se is patient ki is din ki booking pehle se hai. Badlaav karna ho to kripya clinic ko call karein.",
+      "PHONE_DAILY_LIMIT": "Is mobile number se is din ke liye jitne appointment ho sakte hain, utne pehle se book hain. Parivaar ke aur logon ke liye kripya clinic ko call karein."
+    },
+    "fields": {
+      "name": "Kripya patient ka naam likhein (2 se 60 akshar), sirf letters, space, dot, hyphen ya apostrophe ke saath.",
+      "phone": "Kripya sahi 10 digit ka Indian mobile number likhein.",
+      "age": "Kripya umar 0 se 120 ke beech poore number mein likhein.",
+      "reason": "Jaanch ka kaaran bahut lamba hai. Kripya apne notes chhote karein.",
+      "notes": "Aapke notes bahut lambe hain. Kripya inhe chhota karein.",
+      "date": "Kripya sahi date chunein.",
+      "slotTime": "Yeh is clinic ka appointment time nahi hai. Kripya list mein se koi time chunein.",
+      "locationId": "Kripya sahi clinic chunein."
+    }
+  },
+  "confirmation": {
+    "titleConfirmed": "Aapka appointment confirm ho gaya hai",
+    "titleWaitlisted": "Aap waitlist mein hain (#{{pos}})",
+    "textConfirmed": "Dhanyavaad, <b>{{name}}</b>. Kripya 10 minute pehle pahunchein.",
+    "textWaitlisted": "Dhanyavaad, <b>{{name}}</b>. Aap {{date}} ko {{time}} ki waitlist mein <b>#{{pos}}</b> par hain. Yeh slot khaali hone par clinic aapse sampark karega.",
+    "status": {
+      "confirmed": "Confirmed",
+      "waitlisted": "Waitlist #{{pos}}"
+    },
+    "offer": {
+      "title": "Aapki jaanch muft hai",
+      "text": "Website se booking ka offer"
+    },
+    "summary": {
+      "bookingId": "Booking ID:",
+      "patient": "Patient:",
+      "clinic": "Clinic:",
+      "date": "Date:",
+      "time": "Time:",
+      "status": "Status:"
+    },
+    "arriveEarly": "Kripya 10 minute pehle pahunchein.",
+    "sendWhatsApp": "Details clinic ke WhatsApp par bhejein ({{number}})",
+    "callDirect": "Ya clinic ko seedhe call karein: {{number}}",
+    "bookFamily": "Parivaar ke kisi aur sadasya ke liye book karein",
+    "newBooking": "Nayi booking shuru karein",
+    "whatsapp": {
+      "message": "Namaste, maine appointment book kiya hai.\nBooking ID: {{bookingId}}\nNaam: {{name}}\nClinic: {{clinic}}\nDate: {{date}}\nTime: {{time}}\nStatus: {{status}}",
+      "offerLine": "Offer: Muft jaanch (website se booking)"
+    }
+  },
+  "services": {
+    "eyebrow": "Aankhon ki jaanch aur ilaaj",
+    "title": "Zindagi ke har padaav par aankhon ki dekhbhaal.",
+    "description": "Nazar ki niyamit jaanch se lekar motiyabind ki grading aur phaco operation ki salaah tak — {{clinic}}, {{area}}, Kanpur mein mareezon ka poora dhyaan rakhte hue aankhon ki dekhbhaal.",
+    "feature": {
+      "badge": "Khaas specialty · {{doctor}}",
+      "title": "Motiyabind (cataract) ki jaanch aur phaco operation ki salaah",
+      "body": "Samay ke saath aankh ka kudrati lens dhundhla hone lagta hai, isi ko motiyabind kehte hain. Isse roshni mein chaundh lagti hai, rang feeke dikhte hain aur nazar dhundhli ho jaati hai. Hum slit-lamp se poori jaanch karte hain, motiyabind kitna ghana hai iski grading karte hain, aur aadhunik chhote cheere wale phaco (phacoemulsification) operation aur aankh mein lagne wale lens (IOL) ke vikalpon par saaf salaah dete hain.",
+      "grading": {
+        "title": "Lens ki grading",
+        "desc": "Biomicroscope se sateek jaanch, ki lens kitna dhundhla hai aur nazar par kitna asar pad raha hai."
+      },
+      "counseling": {
+        "title": "Operation ki salaah",
+        "desc": "Phaco operation aur monofocal va toric lens ke vikalpon ki poori jaankari."
+      },
+      "cta": "Motiyabind jaanch ke liye appointment lein",
+      "ctaNote": "* Jaanch aur operation se pehle ki salaah",
+      "imageLabel": "Aankhon ki sateek jaanch",
+      "imageDesc": "Aankh ki jaanch ke liye sateek biomicroscope"
+    },
+    "diagnostic": {
+      "title": "Aankhon ki jaanch aur dekhbhaal ki sevaayein",
+      "subtitle": "{{area}} mein aankhon ki jaanch"
+    },
+    "specialty": {
+      "title": "Khaas dekhbhaal aur khaas jaanchein",
+      "subtitle": "Retina, dry eye, tirchhapan (squint) aur buzurgon ki dekhbhaal"
+    },
+    "note": "* Kisi bhi operation ya ilaaj par baat clinic mein poori jaanch ke baad hi ki jaati hai. Hum jaanch mein jo zaroori lage, wahi salaah dete hain aur mareez ko har baat saaf-saaf samjhaate hain.",
+    "images": {
+      "hero": {
+        "alt": "Nazar ki jaanch ke dauraan phoropter machine se dekhta ek yuva mareez",
+        "caption": "Har umar ke liye aaraam se aur poori nazar ki jaanch"
+      },
+      "doctor": {
+        "alt": "Slit-lamp microscope par mareez ki aankh ki jaanch",
+        "caption": "Slit-lamp se aankh ki vistaar se jaanch"
+      },
+      "cataractFeature": {
+        "alt": "Aankh ki putli aur iris ka nazdeek se chitra",
+        "caption": "Motiyabind aur phaco operation ke liye sateek jaanch"
+      },
+      "refraction": {
+        "alt": "Chashme ke number ki jaanch ke dauraan trial frame pehne mareez",
+        "caption": "Chashme ke number aur nazar ki jaanch"
+      },
+      "retina": {
+        "alt": "Aankh jaanchne ki machine mein dekhta mareez",
+        "caption": "Retina aur aankh ke pichhle hisse ki jaanch"
+      },
+      "geriatric": {
+        "alt": "Ek buzurg mareez ki aankhon ki dekhbhaal mein pyaar se madad",
+        "caption": "Buzurgon ke liye dheeraj se aankhon ki dekhbhaal"
+      },
+      "consultationRoom": {
+        "alt": "Shaant clinic mein ilaaj ke vikalpon par baat karte doctor aur mareez",
+        "caption": "Mareez ke saath poore dhyaan se salaah"
+      }
+    },
+    "items": {
+      "cataract-consultation": {
+        "title": "Motiyabind (cataract) ki jaanch aur dekhbhaal",
+        "shortDesc": "Lens ke dhundhlepan ki vistaar se jaanch, nazar par iske asar ka aakalan, aur aapke hisaab se operation ki salaah.",
+        "detailedDesc": "Dhundhla dikhna, raat mein roshni se chaundh, ya rang feeke dikhna — aisi shikaayat wale mareezon ki poori jaanch. Hum lens kitna ghana hai aur aankh ka pressure jaanchte hain, aur dhundhle lens ki jagah saaf lens lagaane ke sahi samay aur vikalpon par baat karte hain.",
+        "tag": "Mukhya specialty",
+        "keyBenefits": [
+          "Slit-lamp microscope se lens ki grading",
+          "Roz ke kaamon mein nazar ki dikkat ka aakalan",
+          "Operation kab zaroori hai aur kab nahin, is par saaf salaah"
+        ]
+      },
+      "phacoemulsification-consultation": {
+        "title": "Phaco / motiyabind operation ke liye salaah",
+        "shortDesc": "Aadhunik, bahut chhote cheere wale motiyabind operation se pehle vistaar se jaanch aur salaah.",
+        "detailedDesc": "Phacoemulsification (phaco) motiyabind nikaalne ka aadhunik standard tareeka hai, jismein bahut chhote cheere se halki ultrasound energy ka istemaal hota hai. Is salaah mein aapke cornea (aankh ki saaf upari parat) ki sehat, aankh ki lambai (axial length) aur aapki zarooraton ke hisaab se aankh ke andar lagne wale lens (IOL) ke vikalp dekhe jaate hain.",
+        "tag": "Operation ki salaah",
+        "keyBenefits": [
+          "Bina taanke wale, chhote cheere ke operation ke liye jaanch",
+          "Monofocal, toric aur multifocal lens (IOL) ke vikalpon par baat",
+          "Operation ke baad ki dekhbhaal aur theek hone ke baare mein jaankari"
+        ]
+      },
+      "comprehensive-eye-exams": {
+        "title": "Aankhon ki poori jaanch",
+        "shortDesc": "Nazar ki tezi, chashme ka number, aankh ka agla hissa aur aankh ke andar ki sehat — sabki kram se jaanch.",
+        "detailedDesc": "Bina lakshan ke badhne waali aankhon ki bimaariyon ko jaldi pakadne ke liye niyamit jaanch zaroori hai. Poori jaanch mein nazar ki jaanch, putli ki pratikriya, aankh ke agle hisse ki jaanch aur aankh ka pressure naapna shaamil hai, taaki lambe samay tak aapki nazar surakshit rahe.",
+        "keyBenefits": [
+          "Chart se nazar ki vistaar se jaanch",
+          "Slit-lamp se aankh ke agle hisse ki jaanch",
+          "Aankh ke pressure ki shuruaati (baseline) maap"
+        ]
+      },
+      "refractive-error-assessment": {
+        "title": "Chashme ke number ki jaanch (refraction)",
+        "shortDesc": "Chashme aur aaraamdayak nazar ke liye door ka kam dikhna (myopia), paas ka kam dikhna (hyperopia), cylinder number (astigmatism) aur umar ke saath paas ka kam dikhna (presbyopia) — inki sateek jaanch.",
+        "detailedDesc": "Aapke chashme ka sahi number tay karne ke liye machine se aur aapse poochhkar, dono tarah se dhyaan se jaanch. Computer par kaam karne waalon, kitaabein padhne waalon aur students ke liye padhne ka aaraam bhi dekhte hain, taaki sirdard, aankhon par zor aur door ya paas ka dhundhlapan kam ho.",
+        "keyBenefits": [
+          "Machine se aur aapse poochhkar number ki jaanch",
+          "Computer aur padhai ki thakaan ke hisaab se chashme ka number",
+          "Bachchon aur badon, dono ke chashme ke number ki jaanch"
+        ]
+      },
+      "dry-eye-evaluation": {
+        "title": "Dry eye (sookhi aankh) ki jaanch aur dekhbhaal",
+        "shortDesc": "Aansuon ki parat kitni tikti hai, palkon ki tel granthiyaan (meibomian gland) kaise kaam kar rahi hain, aur aankh ki satah ka aaraam — inki jaanch.",
+        "detailedDesc": "Kanpur ka mausam, dhool, pradushan aur zyada screen dekhna aankhon mein kirkirapan, jalan aur laali ko badha sakte hain. Hum jaanchte hain ki aansuon ki parat kitni der mein toot-ti hai, aur aapke hisaab se aankhon ko nam rakhne waali drops ka tareeka, rehen-sehen mein badlaav aur palkon ki safaai ki salaah dete hain.",
+        "keyBenefits": [
+          "Aansuon ki parat tootne aur aankh ki satah ki staining jaanch",
+          "Pata lagaana ki aansu jaldi sookh rahe hain ya kam ban rahe hain",
+          "Screen par kaam karne waalon ke liye raahat ke aasaan upaay"
+        ]
+      },
+      "eye-infection-consultation": {
+        "title": "Aankh ke infection ki jaanch",
+        "shortDesc": "Aankh aana (conjunctivitis), guheri (stye), palkon ki soojan (blepharitis) aur bacteria ya virus se hone waali jalan ki jaldi pehchaan aur ilaaj.",
+        "detailedDesc": "Aankh ke infection mein dard, keechad, palkon par papdi aur soojan ho sakti hai. Jaanch karke hum pata lagaate hain ki wajah virus hai, allergy hai ya bacteria, aur sahi eye drops dete hain — steroid dawaon ke nuksaandayak zyada istemaal se bachte hue.",
+        "keyBenefits": [
+          "Aankh aane (conjunctivitis) ke prakaar ki sahi pehchaan",
+          "Steroid ke khatron ke bina surakshit dawa ki salaah",
+          "Ghar ke baaki logon ko infection se bachaane ki salaah"
+        ]
+      },
+      "retina-examination": {
+        "title": "Retina (aankh ke parde) ki jaanch",
+        "shortDesc": "Ophthalmoscope se aankh ke pichhle hisse (fundus), aankh ki nas (optic nerve) ke sire aur retina ki khoon ki naliyon ki jaanch.",
+        "detailedDesc": "Direct aur indirect ophthalmoscopy se aankh ke pichhle hisse ki jaanch. Sugar (diabetes) aur high blood pressure ke mareezon ke liye, aur jinhein achaanak aankhon ke aage tairte dhabbe (floaters) ya roshni ki chamak dikhne lage, unke liye yeh bahut zaroori hai, taaki retina mein badlaav jaldi pakde ja sakein.",
+        "keyBenefits": [
+          "Sugar aur blood pressure se retina par asar (retinopathy) ki jaanch",
+          "Kaala motiya (glaucoma) ke shak mein aankh ki nas (optic disc) ki jaanch",
+          "Zaroorat hone par putli phailaakar aankh ke pichhle hisse ki jaanch"
+        ]
+      },
+      "contact-lens-assessment": {
+        "title": "Contact lens ki jaanch",
+        "shortDesc": "Surakshit contact lens pehenne ke liye cornea ki golaai aur aansuon ki maatra ki jaanch, aur saaf-safaai ki jaankari.",
+        "detailedDesc": "Sahi fitting wala contact lens cornea par kharonch aur gambhir infection (microbial keratitis) se bachaata hai. Hum cornea ka aakaar jaanchte hain, aapke liye sahi soft ya roz badalne wale (daily disposable) lens par baat karte hain, aur lens ki sahi saaf-safaai sikhaate hain.",
+        "keyBenefits": [
+          "Cornea ki golaai aur lens ki fitting ki jaanch",
+          "Lens pehenne ke liye aansuon ki parat theek hai ya nahin, iski jaanch",
+          "Lens ko saaf tareeke se lagaana, nikaalna aur dhona sikhaana"
+        ]
+      },
+      "squint-evaluation": {
+        "title": "Aankhon ke tirchhepan (squint) ki jaanch",
+        "shortDesc": "Dono aankhein ek seedh mein hain ya nahin, dono aankhon se milkar dekhna, aur aankh ghumaane waali maanspeshiyon ke taalmel ki jaanch.",
+        "detailedDesc": "Tirchhapan (strabismus) tab hota hai jab dono aankhein ek hi disha mein nahin dekhtin. Hum aankhon ki harkat jaanchte hain, sust aankh (amblyopia / lazy eye) ki jaanch karte hain, aur parivaar ko chashme, aankhon ki exercise ya operation ki salaah ke baare mein batate hain.",
+        "keyBenefits": [
+          "Aankhon ki harkat aur cover-uncover test",
+          "Bachchon mein sust aankh (amblyopia) ki jaldi jaanch",
+          "Dono aankhon ke taalmel aur seedh ke baare mein salaah"
+        ]
+      },
+      "geriatric-eye-care": {
+        "title": "Buzurgon ki aankhon ki dekhbhaal",
+        "shortDesc": "Buzurg mareezon ke liye apnepan aur dheeraj se, unki raftaar ke hisaab se aankhon ki dekhbhaal — umar ke saath nazar mein aane wale badlaavon par dhyaan.",
+        "detailedDesc": "Badi umar mein aksar ek saath kai dikkatein hoti hain, jaise motiyabind, kaala motiya (glaucoma) ke shak wale badlaav, sookhi aankhein aur halke-gehre ka farq kam dikhna (contrast sensitivity). Hum mareez ki raftaar se, poore dhyaan, apnepan aur samman ke saath jaanch karte hain.",
+        "tag": "Buzurgon par khaas dhyaan",
+        "keyBenefits": [
+          "Dheeraj se, bina jaldbaazi ki jaanch",
+          "Umar se judi nazar ki kai dikkaton ki ek saath jaanch",
+          "Mareez aur dekhbhaal karne wale parivaar ke liye saaf salaah"
+        ]
+      }
+    }
+  },
+  "guide": {
+    "eyebrow": "Mareezon ke liye kaam ki jaankari",
+    "title": "Aapki aankhon ki sehat par dhyaan zaroori hai.",
+    "description": "Taiyaari ke saath aane se {{doctor}} aapki roz ki nazar ki zarooratein aur bimaariyon ka itihaas achchhe se samajh paati hain, aur aapke hisaab se ilaaj kar paati hain.",
+    "emergency": {
+      "title": "Turant emergency ilaaj kab lein",
+      "body": "Agar <b>achaanak, bina dard ke nazar chali jaaye</b>, ji michlaane ke saath aankh mein tez dard ho, achaanak tez roshni ki chamak dikhe, ya aankhon ke aage achaanak bahut saare naye tairte dhabbe (floaters) dikhein, to seedhe aankhon ke emergency hospital jaayein. Yeh lakshan aisi gambhir haalat ki nishaani hain jismein tay appointment ka intezaar karne ke bajaay turant emergency ilaaj chahiye."
+    },
+    "seek": {
+      "title": "Aankhon ki jaanch kab karayein",
+      "intro": "Nazar mein chhote-chhote badlaav aksar dheere-dheere aate hain. Agar aapko yeh dikhein, to jaanch karayein:",
+      "items": [
+        {
+          "title": "Nazar ka dheere-dheere dhundhla hona",
+          "desc": "Abhi wala chashma lagaakar bhi sadak ke board, akhbaar ya TV par likha padhne mein dikkat."
+        },
+        {
+          "title": "Raat mein chaundh aur roshni ke chaaron or ghere",
+          "desc": "Saamne se aati gaadiyon ki headlight ki roshni phailkar pareshaan kare — yeh motiyabind ki ek aam shuruaati nishaani hai."
+        },
+        {
+          "title": "Chashme ka number baar-baar badalna",
+          "desc": "Thode hi samay mein baar-baar naya chashma banwaana pade, aur saaf nazar zyada din na tike."
+        },
+        {
+          "title": "Aankhon par lagaataar zor ya sirdard",
+          "desc": "Computer, mobile ya paas ke kaam ke baad thakaan — yeh bina theek kiye chashme ke number ya sookhi aankhon ki nishaani hai."
+        },
+        {
+          "title": "Laali, jalan ya kirkirapan",
+          "desc": "Aankh mein chubhan, kuchh pada hone jaisa lagna, ya lambe samay se subah keechad aana — inki clinic mein jaanch zaroori hai."
+        }
+      ],
+      "footer": "40 saal se zyada umar waalon ko har saal aankhon ki jaanch karaane ki salaah di jaati hai."
+    },
+    "bring": {
+      "title": "Clinic mein kya saath laayein",
+      "intro": "Aankhon aur sehat se jude purane kaagaz saath laane se poori jaanch karne mein madad milti hai:",
+      "items": [
+        "Abhi wala chashma aur padhne ka chashma",
+        "Aankhon ke purane parche ya hospital ki discharge summary",
+        "Aap jo dawaiyan lete hain unki list (blood pressure, sugar, thyroid aadi)",
+        "Abhi jo eye drops ya malham laga rahe hain"
+      ],
+      "footer": "Agar jaanch mein putli phailaane ki drops daali jaayein, to baad mein aaraam ke liye kaala (dhoop ka) chashma saath laayein."
+    },
+    "ask": {
+      "title": "Doctor se kya poochhein",
+      "intro": "Aap khulkar sawaal poochhein. Jaanch ke samay in baaton par baat kar sakte hain:",
+      "items": [
+        "Meri nazar mein badlaav chashme ka number badalne se hai, ya aankh ke andar ki kisi bimaari se?",
+        "Kya mujhmein motiyabind, kaala motiya (glaucoma) ya retina mein badlaav ki koi shuruaati nishaani hai?",
+        "Rehen-sehen ya screen dekhne ke samay mein aise kaun-se badlaav hain jinse meri aankhon ki thakaan kam ho sakti hai?",
+        "Agar motiyabind shuruaati hai, to kis stage par operation ke baare mein sochna chahiye?",
+        "Meri umar aur bimaariyon ke itihaas ke hisaab se mujhe kitne samay baad dobaara jaanch ke liye aana chahiye?"
+      ],
+      "footer": "Hamari koshish rehti hai ki aapke har sawaal ka poora jawaab bina jaldbaazi ke dein."
+    }
+  },
+  "checklist": {
+    "badge": "Jaanch se pehle ki taiyaari",
+    "title": "Lakshanon ki checklist: jaanch ki taiyaari",
+    "intro": "Aapko ya aapke parivaar mein kisi ko jo dikkatein ho rahi hain, unhein chunein. Phir {{doctor}} se jaanch ke samay saath laane ke liye unka saar bana sakte hain.",
+    "symptoms": {
+      "cloudy": {
+        "label": "Dhundhla ya dhuan-sa dikhna",
+        "description": "Cheezein aisi dikhein jaise dhundhle kaanch ya dhuein waali khidki se dekh rahe hon"
+      },
+      "glare": {
+        "label": "Roshni se chaundh / roshni ke chaaron or ghere",
+        "description": "Raat mein gaadiyon ki headlight aur street light ke chaaron or chamakti kirnein ya ghere dikhein"
+      },
+      "reading": {
+        "label": "Baareek akshar padhne mein dikkat",
+        "description": "Saaf dekhne ke liye phone ya kitaab ko haath bhar door rakhna pade, ya zyada roshni chahiye"
+      },
+      "strain": {
+        "label": "Screen par kaam ke baad sirdard",
+        "description": "Der tak computer ya phone chalaane ke baad tanaav, maathe mein thakaan ya aankhon mein thakaan"
+      },
+      "dryness": {
+        "label": "Aankhon mein kirkirapan, jalan ya paani aana",
+        "description": "Aankh mein ret jaisa lagna, bahut zyada paani aana, ya jalan"
+      },
+      "frequent-change": {
+        "label": "Haal mein chashme ka number badla",
+        "description": "Naya chashma banwaane ke thode hi samay baad woh theek na lage"
+      }
+    },
+    "selected": "Chune gaye lakshan: {{n}}",
+    "empty": "Jaanch ke liye notes banaane ke liye upar lakshan chunein.",
+    "copy": "Saar copy karein",
+    "copied": "Copy ho gaya!",
+    "copyFailed": "Copy nahin hua, text khud chunkar copy karein",
+    "include": "Appointment form mein jodein",
+    "disclaimer": "Yeh checklist sirf jaankari aur taiyaari ke liye hai, yeh bimaari ki pehchaan (diagnosis) nahin hai. Poori jaanch clinic mein aakar hi hoti hai.",
+    "notes": {
+      "copy": "{{doctor}} ke liye lakshanon ka saar:\n- {{list}}\n({{clinic}} ki website par banaya gaya)",
+      "prefill": "Jaanch ke liye mareez ke lakshan: {{list}}."
+    }
+  },
+  "hero": {
+    "eyebrow": "Kanpur mein aankhon ka ilaaj",
+    "headline": "Eye Surgeon · Phaco (motiyabind) aur refractive specialist",
+    "chipsLabel": "Anubhav aur suvidhayein",
+    "chips": {
+      "formerSurgeon": "Purv eye surgeon: {{hospital}}, {{place}}",
+      "hospitalPlace": "{{hospital}}, {{place}}",
+      "cghs": "CGHS aur sabhi TPA (mediclaim) maanya",
+      "phaco": "World-class phaco machine"
+    },
+    "photoAlt": "{{doctor}}, Eye Surgeon"
+  },
+  "trust": {
+    "label": "Clinic ki khaas baatein",
+    "consult": {
+      "title": "Eye specialist se salah",
+      "subtitle": "{{doctor}} ({{credentials}})"
+    },
+    "cataract": {
+      "title": "Motiyabind aur phaco ilaaj",
+      "subtitle": "Motiyabind ki jaanch aur salah"
+    },
+    "vision": {
+      "title": "Aankhon ki poori jaanch",
+      "subtitle": "Chashme ka number aur aankh ke pressure ki jaanch"
+    }
+  },
+  "doctor": {
+    "eyebrow": "Doctor ke baare mein",
+    "description": "Eye Surgeon ({{credentials}}), phaco (motiyabind) operation aur refractive care (chashme ka number) ki specialist. Woh Kanpur ke dono clinic mein mareez dekhti hain.",
+    "qualifications": "Yogyata",
+    "specialities": {
+      "phaco": {
+        "title": "Phaco (motiyabind) operation",
+        "detail": "World-class phaco machine se motiyabind ka operation."
+      },
+      "refractive": {
+        "title": "Refractive care (chashme ka number)",
+        "detail": "Chashme aur contact lens ke liye computerised jaanch."
+      }
+    },
+    "formerAt": "Pehle yahan eye surgeon rahin",
+    "servicesTitle": "Suvidhayein",
+    "services": {
+      "phaco": "Phaco machine se motiyabind (cataract) ka operation",
+      "testing": "Chashme aur contact lens ke liye computerised jaanch",
+      "glaucoma": "Sabalbai (glaucoma) ka ilaaj aur operation",
+      "retina": "Aankhon ke parde (retina) ki jaanch",
+      "squint": "Tirchhapan (squint) ka ilaaj",
+      "nasoor": "Nasoor, nakhuna aur parwal ka ilaaj aur operation"
+    },
+    "insurance": "CGHS aur sabhi TPA (mediclaim) maanya hain."
+  },
+  "location": {
+    "eyebrow": "Pata aur samay",
+    "title": "{{doctor}} se milein",
+    "description": "Woh Kanpur mein do clinic mein mareez dekhti hain. Upar diye Clinic button se clinic badlein.",
+    "getDirections": "Rasta dekhein",
+    "verificationNotice": "Operation ya emergency ki wajah se samay kabhi-kabhi badal sakta hai. Kripya aane se pehle call karein.",
+    "callOrWhatsApp": "Call ya WhatsApp karein",
+    "secondNumber": "Doosra number",
+    "whatsappButton": "WhatsApp {{number}}",
+    "route": "Rasta",
+    "landmark": "Pehchaan",
+    "mapTitle": "Map: {{place}}",
+    "whatsappMessage": "Namaste, mujhe {{clinic}}, {{area}}, {{city}} mein {{doctor}} se aankhon ki jaanch ka appointment book karna hai.",
+    "branches": {
+      "yashoda": {
+        "route": "Yashoda Nagar ke main chauraahe par pahunchein, phir Central Bank ke paas Shankaracharya Nagar wali gali ki taraf jaayein.",
+        "landmark": "Raaste mein Shukla Bakery (R-26) dekhein. Aas-paas kisi se {{doctor}} ka clinic pooch lein."
+      },
+      "kidwai": {
+        "route": "Kidwai Nagar Chauraha par pahunchein aur Chauraha Road se Marble Market ki taraf jaayein.",
+        "landmark": "Kotak Mahindra Bank dekhein. Clinic uske theek bagal mein, Site No. 1 par hai."
+      }
+    }
+  },
+  "faq": {
+    "eyebrow": "Aksar poochhe jaane wale sawaal",
+    "title": "Clinic aane se jude aam sawaal",
+    "description": "Appointment, {{area}} mein clinic ka pata aur jaanch ki taiyaari se jude seedhe jawaab.",
+    "moreTitle": "Aapka sawaal yahan nahin hai?",
+    "moreText": "Madad ke liye seedhe clinic par call karein.",
+    "items": {
+      "faq-appointment": {
+        "question": "{{name}} mein appointment kaise lein?",
+        "answer": "Aap is website par online booking form se appointment le sakte hain, ya {{doctor}} ke clinic par {{phone}} par call kar sakte hain. Aaj ya aane wale dinon mein appointment mil sakta hai ya nahin, yeh jaanne ke liye seedha WhatsApp message bhi bhej sakte hain."
+      },
+      "faq-bring": {
+        "question": "Jaanch ke liye saath kya laayein?",
+        "answer": "Abhi jo chashma ya contact lens use karte hain, aankhon ke purane parche, zaroori medical record (khaaskar agar aapko diabetes ya BP hai, ya aap lambe samay se koi dawa le rahe hain), aur jo eye drops abhi daal rahe hain unki list saath laayein."
+      },
+      "faq-when-to-examine": {
+        "question": "Aankhon ki jaanch kab karani chahiye?",
+        "answer": "Badon ko aam taur par har 1 se 2 saal mein aankhon ki jaanch karani chahiye. Agar dhundhla dikhe, sirdard ho, aankhon par zor pade ya raat mein gaadi chalane mein dikkat ho, to pehle hi jaanch karayein. 40 saal se upar ke log, diabetes ke mareez, ya jinke parivaar mein kala motiya (glaucoma) ya motiyabind raha ho, unhein har saal jaanch karani chahiye."
+      },
+      "faq-cataracts": {
+        "question": "Kya motiyabind ke liye clinic mein dikha sakte hain?",
+        "answer": "Haan, motiyabind ki jaanch aur phaco operation ki salah {{doctor}} ka mukhya kaam hai. Jaanch mein hum dekhte hain ki aankh ka lens kitna saaf hai, motiyabind se aapke roz ke kaamon par kitna asar pad raha hai, aur operation ke aadhunik tareeke aur aankh mein lagne wale lens (IOL) ke baare mein batate hain."
+      },
+      "faq-location": {
+        "question": "{{area}} mein clinic kaise pahunchein?",
+        "answer": "{{name}} ka pata hai: {{address}}. Raaste ke liye is page par diye Google Maps link ka use karein."
+      },
+      "faq-timings": {
+        "question": "Clinic ka samay kaise pakka karein?",
+        "answer": "{{area}} mein {{name}} {{days}}, {{hours}} khula rehta hai. Operation ya emergency ki wajah se samay kabhi-kabhi badal sakta hai, isliye aane se pehle {{phone}} par call karke pakka kar lein ki us din doctor available hain."
+      }
+    }
+  },
+  "footer": {
+    "about": "<b>{{doctor}} ({{credentials}})</b> dwara {{clinic}}, {{area}}, {{city}} mein phaco (motiyabind) operation, refractive care aur aankhon ki poori jaanch.",
+    "badge": "Local clinic · Uttar Pradesh",
+    "navigation": "Links",
+    "aboutDoctor": "{{doctor}} ke baare mein",
+    "servicesTitle": "Clinic ki sevayein",
+    "viewAllServices": "+ Sabhi {{count}} sevayein dekhein",
+    "addressHours": "Clinic ka pata aur samay",
+    "address": "{{address}}.",
+    "whatsapp": "WhatsApp: {{number}}",
+    "verify": "* Aane se pehle call karke pakka kar lein",
+    "copyright": "© {{year}} {{doctor}}. All rights reserved.",
+    "tagline": "{{doctor}} ({{credentials}}) · {{clinic1}}, {{area1}} · {{clinic2}}, {{area2}}"
+  },
+  "quick": {
+    "label": "Jaldi sampark karein",
+    "callAria": "Clinic ko call karein: {{number}}",
+    "call": "Call karein",
+    "bookAria": "Appointment form par jaayein",
+    "book": "Book karein",
+    "top": "Page mein sabse upar jaayein"
+  }
+}

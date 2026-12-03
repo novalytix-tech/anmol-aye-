@@ -1,6 +1,7 @@
 import React, { useId, useRef } from 'react';
-import { BRANCHES, BranchId } from '../../data/clinicData';
-import { useBranch } from '../../context/BranchContext';
+import type { BranchId } from '../../data/clinicData';
+import { clinicFor, useBranch } from '../../context/BranchContext';
+import { useLang } from '../../lib/i18n';
 
 const OPTIONS: BranchId[] = ['yashoda', 'kidwai'];
 
@@ -16,6 +17,7 @@ interface BranchSelectorProps {
  */
 export const BranchSelector: React.FC<BranchSelectorProps> = ({ variant = 'compact', className = '' }) => {
   const { branchId, setBranch } = useBranch();
+  const { t, lang } = useLang();
   const labelId = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -49,7 +51,7 @@ export const BranchSelector: React.FC<BranchSelectorProps> = ({ variant = 'compa
         id={labelId}
         className={full ? 'block text-xs font-semibold uppercase tracking-wider text-steel mb-2' : 'text-xs font-semibold text-steel'}
       >
-        {full ? 'Choose clinic' : 'Clinic:'}
+        {full ? t('branch.chooseClinic') : t('branch.clinicLabel')}
       </span>
       <div
         role="radiogroup"
@@ -62,7 +64,7 @@ export const BranchSelector: React.FC<BranchSelectorProps> = ({ variant = 'compa
         }
       >
         {OPTIONS.map((id, i) => {
-          const b = BRANCHES[id];
+          const b = clinicFor(id, lang);
           const checked = id === branchId;
           return (
             <button

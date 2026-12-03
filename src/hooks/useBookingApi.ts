@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getAvailability, getLocations } from '../lib/api';
+import { getAvailability } from '../lib/api';
+import { loadLocationsResult } from '../lib/schedule';
 import type { ApiError, AvailabilityData, LocationsData } from '../types';
 
-/** Clinic locations and booking rules, fetched once when the page loads. */
+/** Clinic locations and booking rules: the page's one shared getLocations request (see lib/schedule). */
 export function useLocations() {
   const [data, setData] = useState<LocationsData | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    getLocations().then(res => {
+    loadLocationsResult().then(res => {
       if (cancelled) return;
       if (res.ok) setData(res);
       else setError(res);

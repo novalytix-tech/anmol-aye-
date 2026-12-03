@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wireframe</title>
+<style>
+@font-face{font-family:Hind;src:url(fonts/Hind-Regular.ttf);font-weight:400}
+@font-face{font-family:Hind;src:url(fonts/Hind-Medium.ttf);font-weight:500}
+@font-face{font-family:Hind;src:url(fonts/Hind-SemiBold.ttf);font-weight:600}
+@font-face{font-family:Hind;src:url(fonts/Hind-Bold.ttf);font-weight:700}
+@font-face{font-family:Serif;src:url(fonts/DMSerifDisplay-Regular.ttf)}
+:root{
+  --green:#174D2C; --green-2:#1F6B3D; --green-soft:#E7F0E9;
+  --gold:#C9A24A; --gold-soft:#F6EBCB; --gold-bg:#FFF8E6;
+  --cream:#FBF8F1; --card:#FFFDF8; --line:#E9E2D2;
+  --ink:#1D2A22; --body:#3E4A43; --muted:#6B746E; --red:#B4231E;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Hind,sans-serif;background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased}
+.serif{font-family:Serif,Georgia,serif;font-weight:400}
+button{font:inherit;border:0;background:none;color:inherit}
+.pill{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:15px;font-weight:500;color:var(--ink);white-space:nowrap}
+svg{display:block}
+
+/* header */
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(251,248,241,.95)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .name{font-size:22px;line-height:1.05;color:var(--ink)}
+.brand .qual{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:.3px}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+nav.links{display:none}
+.burger{width:40px;height:40px;display:grid;place-items:center;color:var(--green)}
+
+/* branch toggle */
+.branch{display:flex;padding:4px;border:1px solid var(--line);border-radius:999px;background:#fff;width:100%}
+.branch button{flex:1;height:42px;border-radius:999px;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ink)}
+.branch button.on{background:var(--green);color:#fff}
+.addr{display:flex;align-items:flex-start;gap:8px;font-size:14.5px;color:var(--body);margin-top:10px;padding:0 6px;line-height:1.35}
+
+/* hero */
+.hero{padding:16px 16px 0}
+.visual{position:relative;height:380px;margin:4px -16px 0;overflow:hidden}
+.visual .eye{position:absolute;left:50%;top:20px;width:560px;transform:translateX(-50%);opacity:.95}
+.photo{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:236px;height:330px;border-radius:120px 120px 0 0;background:linear-gradient(180deg,#F3EEE2,#E8E1D0);overflow:hidden;border:2px dashed #CDBE98}
+.photo svg{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%)}
+.photo .tag{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:600;color:var(--muted);text-align:center;line-height:1.25;white-space:nowrap}
+.visual::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(transparent,var(--cream))}
+.copy{text-align:center;padding:0 4px}
+.copy h1{font-size:44px;line-height:1.05;color:#1B241F;margin-top:-6px}
+.lang-hi .copy h1{font-family:Hind;font-weight:700;font-size:40px}
+.copy .sub{font-size:21px;font-weight:500;margin-top:6px;color:var(--ink)}
+.rule{width:110px;height:3px;background:var(--gold);border-radius:3px;margin:16px auto}
+.copy p{font-size:17px;line-height:1.5;color:var(--body)}
+.ctas{display:flex;gap:14px;align-items:center;margin-top:22px}
+.btn{height:58px;border-radius:999px;background:var(--green);color:#fff;font-size:19px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px;flex:1;box-shadow:0 6px 16px rgba(23,77,44,.18)}
+.wa{width:60px;height:60px;border-radius:50%;border:2px solid var(--green);display:grid;place-items:center;flex:none;background:#fff}
+
+/* offer strip */
+.offer{margin:22px 0 0;display:flex;align-items:center;gap:14px;padding:16px;background:linear-gradient(90deg,#FFF6DD,#FFFBEF);border:1px solid #F1DFAE;border-radius:20px}
+.offer .gift{flex:none}
+.offer .sep{width:1px;align-self:stretch;background:#E7CF94}
+.offer .t1{color:var(--red);font-weight:700;font-size:20px;line-height:1.2}
+.offer .t2{color:var(--red);font-weight:600;font-size:16px;line-height:1.3;margin-top:2px}
+.offer .t3{display:inline-block;margin-top:8px;background:#FBE7A8;color:var(--red);font-weight:700;font-size:22px;line-height:1;padding:9px 18px 6px;border-radius:999px}
+.offer .desk-only{display:none}
+.soon{display:inline-block;font-size:12.5px;font-weight:600;color:var(--green);background:var(--green-soft);padding:3px 9px 1px;border-radius:999px;margin-bottom:6px}
+
+/* bottom nav */
+.tabbar{position:fixed;left:0;right:0;bottom:0;height:76px;background:var(--green);display:flex;justify-content:space-around;align-items:center;padding-bottom:4px;z-index:5}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;text-decoration:none;font-size:14px;font-weight:500;opacity:.9;position:relative}
+.tabbar a.on{opacity:1}
+.tabbar a.on::after{content:"";position:absolute;bottom:-9px;width:34px;height:3px;border-radius:3px;background:var(--gold)}
+main{padding-bottom:100px}
+
+/* ===== desktop ===== */
+@media (min-width:1024px){
+  header{padding:14px 48px;gap:24px}
+  .brand .name{font-size:28px}
+  .brand .qual{font-size:15px}
+  nav.links{display:flex;gap:30px;font-size:16.5px;font-weight:500;color:var(--body);padding-left:28px;border-left:1px solid var(--line);margin-left:20px}
+  nav.links a{color:inherit;text-decoration:none;position:relative}
+  nav.links a.on{color:var(--green);font-weight:600}
+  nav.links a.on::after{content:"";position:absolute;left:0;right:0;bottom:-18px;height:2px;background:var(--green)}
+  .hdr-right{padding-left:22px;border-left:1px solid var(--line)}
+  .hdr-right .book-sm{display:inline-flex}
+  .tabbar{display:none}
+  main{padding-bottom:28px}
+  .hero{display:grid;grid-template-columns:1fr 1fr;padding:44px 72px 0;min-height:640px;position:relative}
+  .left{padding-top:6px;z-index:2}
+  .branch{width:auto;display:inline-flex}
+  .branch button{padding:0 24px;flex:none}
+  .copy{text-align:left;padding:0;margin-top:34px}
+  .copy h1{font-size:82px;margin:0;color:var(--green)}
+  .lang-hi .copy h1{font-size:68px}
+  .copy .sub{font-size:30px;font-weight:400;margin-top:12px}
+  .rule{margin:24px 0}
+  .copy p{font-size:20px;max-width:560px}
+  .ctas{margin-top:34px}
+  .btn{flex:none;padding:0 34px;height:64px;font-size:21px}
+  .wa{width:66px;height:66px}
+  .visual{position:absolute;right:0;top:0;bottom:0;width:58%;height:auto;margin:0}
+  .visual .eye{width:820px;left:auto;right:-60px;top:70px;transform:none}
+  .photo{left:auto;right:130px;transform:none;width:360px;height:560px;border-radius:180px 180px 0 0}
+  .photo svg{width:330px;height:auto}
+  .visual::after{display:none}
+  .offer{margin:0 36px;padding:20px 32px;gap:26px;border-radius:24px;position:relative;z-index:3;box-shadow:0 10px 30px rgba(120,90,20,.08)}
+  .offer .desk-only{display:block}
+  .offer .t1{font-size:24px}
+  .offer .lead{font-family:Hind;font-weight:700;color:var(--red);font-size:34px;line-height:1;padding-top:6px}
+  .offer .pill-free{background:#fff;border:1px solid #F1DFAE;border-radius:24px;padding:12px 26px;text-align:center}
+  .offer .pill-free .t3{background:none;padding:0;margin-top:2px;font-size:32px}
+  .offer .grow{flex:1}
+  .offer .go{height:54px;padding:0 26px;border-radius:999px;background:var(--green);color:#fff;font-weight:600;font-size:19px;display:flex;align-items:center;gap:10px;flex:none}
+  .mob-only{display:none}
+}
+@media (max-width:1023px){ .desk-only{display:none!important} .book-sm{display:none!important} }
+
+/* ===== campaign card ===== */
+.overlay{position:fixed;inset:0;background:rgba(16,38,25,.62);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.show-card .overlay{display:flex}
+.card{width:100%;max-width:400px;max-height:calc(100vh - 36px);overflow:auto;background:var(--card);border-radius:26px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.card .top{position:relative;background:radial-gradient(120% 90% at 50% 0%,#24643B,var(--green));color:#fff;padding:16px 18px 22px;text-align:center;overflow:hidden}
+.card .top .dots{position:absolute;inset:0;opacity:.6}
+.card .bar{display:flex;align-items:center;justify-content:space-between;position:relative}
+.seg{display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}
+.seg span{font-size:13.5px;font-weight:600;padding:5px 11px 3px;border-radius:999px;color:rgba(255,255,255,.85)}
+.seg span.on{background:#fff;color:var(--green)}
+.x{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.badge{display:inline-block;margin-top:16px;background:var(--gold);color:#3A2A05;font-weight:700;font-size:14px;letter-spacing:.3px;padding:5px 14px 3px;border-radius:999px;position:relative}
+.card .dates{position:relative;font-size:34px;font-weight:700;line-height:1.1;margin-top:10px;color:#FFE9A8}
+.card .dates small{display:block;font-size:15px;font-weight:500;color:rgba(255,255,255,.85);margin-top:4px}
+.card .body{padding:18px 18px 20px}
+.hl{display:flex;gap:14px;align-items:center;background:var(--gold-bg);border:1px solid #F1DFAE;border-radius:18px;padding:14px}
+.hl .big{font-size:22px;font-weight:700;color:var(--red);line-height:1.2}
+.hl .big b{display:inline-block;background:#FBE7A8;padding:2px 10px 0;border-radius:8px;margin-top:4px}
+.hl .note{font-size:14px;color:var(--body);line-height:1.4;margin-top:6px}
+.sec{margin-top:16px}
+.sec h3{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;color:var(--green)}
+.sec .lead2{font-size:14.5px;color:var(--body);margin-top:2px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.chips span{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:500;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 10px 7px;line-height:1.25;color:var(--ink)}
+.chips span i{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none;margin-top:-2px}
+.facts{display:flex;flex-direction:column;gap:6px;margin-top:14px;padding:12px 14px;background:var(--green-soft);border-radius:14px}
+.facts div{display:flex;gap:8px;align-items:center;font-size:14.5px;font-weight:500;color:var(--green)}
+.card .cta{margin-top:16px;width:100%;height:56px;border-radius:999px;background:var(--green);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
+.card .later{display:block;margin:10px auto 0;font-size:15.5px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.card .sig{text-align:center;font-size:13px;color:var(--muted);margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+@media (min-width:1024px){
+  .card{max-width:760px;display:grid;grid-template-columns:300px 1fr;border-radius:30px}
+  .card .top{display:flex;flex-direction:column;justify-content:center;padding:26px 24px}
+  .card .top .bar{position:absolute;top:18px;left:18px;right:18px}
+  .card .dates{font-size:40px}
+  .card .body{padding:26px 28px 22px}
+  .card .x{position:absolute;top:18px;right:18px}
+}
+.ann{position:fixed;right:10px;top:10px;background:#111;color:#fff;font:600 12px Hind;padding:4px 8px 2px;border-radius:6px;opacity:.75;z-index:50}
+
+/* mobile fixes */
+.brand .name{white-space:nowrap}
+@media (max-width:1023px){
+ header{padding:10px 12px;gap:6px}
+ .brand{gap:8px}.brand>svg{width:40px;height:26px}
+ .brand .name{font-size:19px}.brand .qual{font-size:12px}
+ .hdr-right{gap:6px}.pill{height:34px;padding:0 10px;font-size:14px;gap:4px}
+ .burger{width:34px}
+ .visual{height:300px}
+ .visual .eye{width:500px;top:30px}
+ .photo{width:200px;height:270px;border-radius:100px 100px 0 0}
+ .photo svg{width:190px;height:auto}
+ .copy{margin-top:4px}
+}
+.photo .tag{top:18px;transform:translateX(-50%)}
+.lang-hi .copy h1{line-height:1.35}
+
+.card{display:flex;flex-direction:column;overflow:hidden}
+.card .body{overflow:auto;padding-bottom:6px}
+.card .foot{padding:4px 18px 12px;border-top:1px solid var(--line);background:var(--card);box-shadow:0 -8px 18px rgba(0,0,0,.05)}
+.card .foot .cta{margin-top:10px}
+.card .foot .sig{margin-top:6px;border:0;padding-top:4px}
+@media (max-width:1023px){
+ .card .top{padding:12px 16px 16px}
+ .card .top .giftwrap{margin-top:6px!important}
+ .card .top .giftwrap svg{width:56px;height:56px}
+ .badge{margin-top:6px}
+ .card .dates{font-size:30px;margin-top:6px}
+ .card .body{padding:14px 16px 8px}
+ .chips span{font-size:13.5px;padding:7px 9px 5px}
+}
+@media (min-width:1024px){
+ .card{display:grid;grid-template-columns:300px 1fr;grid-template-rows:1fr auto}
+ .card .top{grid-row:1 / 3}
+ .card .foot{padding:6px 28px 16px;box-shadow:none}
+}
+.card .top{flex:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="54" height="34" viewBox="0 0 54 34"><path d="M2 17C10 5 20 2 27 2s17 3 25 15C44 29 34 32 27 32S10 29 2 17Z" fill="none" stroke="#174D2C" stroke-width="3.2"/><circle cx="27" cy="17" r="9.5" fill="#174D2C"/><circle cx="27" cy="17" r="4.2" fill="#FBF8F1"/><circle cx="24" cy="14" r="2" fill="#fff"/></svg>
+    <div><div class="name serif">Dr. Deepa Tewari</div><div class="qual">MBBS, DNB</div></div>
+  </div>
+  <nav class="links desk-only" data-i="nav"></nav>
+  <div class="hdr-right">
+    <span class="pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1D2A22" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span data-i="login"></span></span>
+    <span class="pill"><span data-i="langbtn"></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1D2A22" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span>
+    <span class="pill book-sm" style="background:#174D2C;color:#fff;border-color:#174D2C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i="bookSm"></span></span>
+    <span class="desk-only wa" style="width:44px;height:44px;border-width:1.5px"><svg width="22" height="22" viewBox="0 0 32 32"><path fill="#1F8F4E" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.5 6.5 0 0 0 1.4 3.4 14.6 14.6 0 0 0 5.6 5c2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.6.3-.8.3-1.4.2-1.6l-.3-.2Z"/></svg></span>
+    <span class="burger"><svg width="26" height="20" viewBox="0 0 26 20"><path d="M1 2h24M1 10h24M1 18h24" stroke="#174D2C" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="left">
+    <div class="branch">
+      <button data-b="yashoda"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="pin"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg><span data-i="yashoda"></span></button>
+      <button data-b="kidwai"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="pin"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg><span data-i="kidwai"></span></button>
+    </div>
+    <div class="addr"><svg width="18" height="18" viewBox="0 0 24 24" fill="#174D2C" style="flex:none;margin-top:1px"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg><span data-i="addr"></span></div>
+
+    <div class="visual mob-only" data-visual></div>
+
+    <div class="copy">
+      <h1 class="serif" data-i="name"></h1>
+      <div class="sub" data-i="sub"></div>
+      <div class="rule"></div>
+      <p data-i="desc"></p>
+      <div class="ctas">
+        <button class="btn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 14h1M11.5 14h1M15.5 14h1M7.5 17h1M11.5 17h1" stroke-linecap="round"/></svg><span data-i="book"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <span class="wa"><svg width="30" height="30" viewBox="0 0 32 32"><path fill="#1F8F4E" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.5 6.5 0 0 0 1.4 3.4 14.6 14.6 0 0 0 5.6 5c2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.6.3-.8.3-1.4.2-1.6l-.3-.2Z"/></svg></span>
+      </div>
+    </div>
+
+    <div class="offer mob-only" data-offer-m></div>
+  </div>
+  <div class="visual desk-only" data-visual></div>
+</section>
+<div class="offer desk-only" data-offer-d></div>
+</main>
+
+<nav class="tabbar">
+  <a class="on"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3Z"/></svg><span data-i="tHome"></span></a>
+  <a><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i="tBook"></span></a>
+  <a><svg width="26" height="26" viewBox="0 0 32 32"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6Z"/></svg><span>WhatsApp</span></a>
+  <a><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 22s7-8 7-13a7 7 0 0 0-14 0c0 5 7 13 7 13Z"/><circle cx="12" cy="9" r="2.5"/></svg><span data-i="tLoc"></span></a>
+  <a><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg><span data-i="tMenu"></span></a>
+</nav>
+
+<div class="overlay"><div class="card" data-card></div></div>
+
+<script>
+const q=new URLSearchParams(location.search);
+const L=q.get('lang')||'hi', B=q.get('branch')||'kidwai';
+if(q.get('card')) document.body.classList.add('show-card');
+document.documentElement.lang=L; document.body.classList.add('lang-'+L);
+const T={
+ hi:{login:'लॉगिन',langbtn:'हिंदी',bookSm:'बुक करें',yashoda:'यशोदा नगर',kidwai:'किदवई नगर',
+  addr:{kidwai:'साइट नं. 1, मार्बल मार्केट, कोटक महिंद्रा बैंक के पास',yashoda:'R-26, शुक्ला बेकरी व सेंट्रल बैंक के पास'},
+  name:'डॉ. दीपा तिवारी',sub:'MBBS, DNB • नेत्र रोग विशेषज्ञ',
+  desc:'आधुनिक तकनीक और व्यक्तिगत देखभाल के साथ आपकी और आपके परिवार की आँखों का संपूर्ण इलाज, ताकि आप साफ़ देख सकें।',
+  book:'अपॉइंटमेंट बुक करें',tHome:'होम',tBook:'बुक करें',tLoc:'लोकेशन',tMenu:'मेन्यू',
+  nav:['होम','परिचय','सेवाएँ','गैलरी','मरीज़ों के अनुभव','संपर्क'],
+  o1:'5 दिसंबर से 15 दिसंबर तक',o2:'वेबसाइट से बुक करने पर नेत्र जाँच (Consultation)',o3:'बिल्कुल नि:शुल्क!',
+  oLead:'विशेष अभियान!',oGo:'अभी बुक करें',
+  ph:'डॉक्टर की फ़ोटो<br>(बाद में बदलें)'},
+ en:{login:'Login',langbtn:'EN',bookSm:'Book',yashoda:'Yashoda Nagar',kidwai:'Kidwai Nagar',
+  addr:{kidwai:'Site No. 1, Marble Market, beside Kotak Mahindra Bank',yashoda:'R-26, near Shukla Bakery & Central Bank'},
+  name:'Dr. Deepa Tewari',sub:'MBBS, DNB • Ophthalmologist',
+  desc:'Dedicated to providing advanced, personalized eye treatments with precision and care, ensuring clearer vision and a better life for you and your family.',
+  book:'Book Appointment',tHome:'Home',tBook:'Book',tLoc:'Location',tMenu:'Menu',
+  nav:['Home','About','Services','Gallery','Patient stories','Contact'],
+  o1:'From 5 to 15 December',o2:'Book on the website and your eye check-up (Consultation) is',o3:'Completely FREE!',
+  oLead:'Special campaign!',oGo:'Book now',
+  ph:'Doctor photo<br>(replace later)'}
+}[L];
+document.querySelectorAll('[data-i]').forEach(e=>{const k=e.dataset.i;let v=T[k];
+  if(k==='addr')v=v[B]; if(k==='nav'){e.innerHTML=v.map((x,i)=>`<a class="${i?'':'on'}">${x}</a>`).join('');return}
+  e.innerHTML=v});
+document.querySelectorAll('[data-b]').forEach(b=>b.classList.toggle('on',b.dataset.b===B));
+document.querySelectorAll('[data-b]').forEach(b=>{if(b.dataset.b!==B)b.querySelector('.pin').style.display='none'});
+
+const eyeT=`<svg class="eye" viewBox="0 0 600 340"><defs>
+ <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#D9B860"/><stop offset="1" stop-color="#E8D49A"/></linearGradient>
+ <radialGradient id="ir" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#C9D79E" stop-opacity=".25"/><stop offset=".7" stop-color="#9DB879" stop-opacity=".55"/><stop offset="1" stop-color="#7EA36A" stop-opacity=".35"/></radialGradient></defs>
+ <path d="M30 190C120 80 220 40 310 40s200 40 270 120" fill="none" stroke="url(#g1)" stroke-width="16" stroke-linecap="round" opacity=".85"/>
+ <path d="M40 200C130 290 230 318 310 318s170-30 240-110" fill="none" stroke="url(#g1)" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+ <circle cx="300" cy="180" r="118" fill="url(#ir)"/><circle cx="300" cy="180" r="60" fill="#B9C98E" opacity=".35"/>
+ <circle cx="252" cy="128" r="24" fill="#fff" opacity=".95"/>
+ <g stroke="#9DBE8C" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7">
+ <path d="M470 85c40-20 70-26 100-24"/><path d="M490 110c38-10 70-8 96 2"/><path d="M500 140c36 0 64 10 86 26"/><path d="M500 170c30 8 54 24 70 44"/></g></svg>`;
+const person=`<svg width="230" height="250" viewBox="0 0 230 250"><circle cx="115" cy="78" r="50" fill="#D3CBB7"/><path d="M10 250c4-70 46-110 105-110s101 40 105 110Z" fill="#D3CBB7"/><path d="M80 150l35 60 35-60" fill="none" stroke="#E7E1D3" stroke-width="10"/></svg>`;
+document.querySelectorAll('[data-visual]').forEach((v,k)=>v.innerHTML=eyeT.replace(/g1/g,'g1'+k).replace(/\bir\b/g,'ir'+k)+`<div class="photo">${person}<div class="tag">${T.ph}</div></div>`);
+
+const gift=s=>`<svg class="gift" width="${s}" height="${s}" viewBox="0 0 64 64"><g stroke="#F2A52E" stroke-width="2.4" stroke-linecap="round"><path d="M6 14l5 3M4 28h6M10 40l5-2M56 12l-4 4M60 26h-5"/></g><rect x="12" y="30" width="40" height="28" rx="3" fill="#F7B733"/><rect x="9" y="22" width="46" height="11" rx="3" fill="#F9C84B"/><rect x="28" y="22" width="8" height="36" fill="#E2483B"/><path d="M32 22c-6-12-18-12-17-4 1 6 11 5 17 4Zm0 0c6-12 18-12 17-4-1 6-11 5-17 4Z" fill="none" stroke="#E2483B" stroke-width="4"/></svg>`;
+document.querySelector('[data-offer-m]').innerHTML=`${gift(64)}<div class="sep"></div><div><div class="t1">${T.o1}</div><div class="t2">${T.o2}</div><div class="t3">${T.o3}</div></div>`;
+document.querySelector('[data-offer-d]').innerHTML=`${gift(78)}<div class="lead">${T.oLead}</div><div class="sep"></div><div class="grow"><div class="t1">${T.o1}</div><div class="t2" style="color:#3E4A43;font-weight:500">${T.o2}</div></div><div class="pill-free"><div class="t3">${T.o3}</div></div><button class="go">${T.oGo}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`;
+
+const C={hi:{badge:'विशेष अभियान',dates:'5 – 15 दिसंबर',datesS:'सिर्फ़ इन 11 दिनों के लिए',
+  big:'वेबसाइट से बुक करें,<br>नेत्र जाँच <b>बिल्कुल नि:शुल्क!</b>',
+  note:'5 से 15 दिसंबर के बीच वेबसाइट से की गई बुकिंग पर परामर्श (Consultation) का कोई शुल्क नहीं।',
+  s2:'मोतियाबिंद जाँच अभियान',s2l:'इनमें से कोई भी लक्षण हो तो जाँच ज़रूर कराएँ:',
+  chips:['नज़र में धुंधलापन','रात को कम दिखना','दोहरी नज़र / छाया','रंग फीके दिखना','रोशनी से चकाचौंध','चश्मे का नंबर बार-बार बदलना'],
+  f:['विश्वस्तरीय फेको मशीन से मोतियाबिंद ऑपरेशन','CGHS व सभी TPA (मेडिक्लेम) सुविधाएँ उपलब्ध'],
+  cta:'अभी मुफ़्त जाँच बुक करें',later:'वेबसाइट देखें',sig:'डॉ. दीपा तिवारी • MBBS, DNB • नेत्र सर्जन'},
+ en:{badge:'Special campaign',dates:'5 – 15 December',datesS:'For these 11 days only',
+  big:'Book on the website,<br>eye check-up <b>completely FREE!</b>',
+  note:'No consultation fee on bookings made through the website between 5 and 15 December.',
+  s2:'Cataract check-up drive',s2l:'Get checked if you notice any of these:',
+  chips:['Blurry or cloudy vision','Poor vision at night','Double vision / shadows','Faded colours','Glare from bright light','Glasses power keeps changing'],
+  f:['Cataract surgery with a world-class phaco machine','CGHS & all TPA (mediclaim) accepted'],
+  cta:'Book your free check-up',later:'View website',sig:'Dr. Deepa Tewari • MBBS, DNB • Eye Surgeon'}}[L];
+const ck=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#174D2C" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+document.querySelector('[data-card]').innerHTML=`
+<div class="top"><svg class="dots" viewBox="0 0 400 200" preserveAspectRatio="none"><g fill="#E8C766"><circle cx="30" cy="60" r="3"/><circle cx="80" cy="150" r="2"/><circle cx="350" cy="50" r="3"/><circle cx="370" cy="140" r="2"/><circle cx="300" cy="180" r="2.5"/><circle cx="110" cy="30" r="2"/></g><g stroke="#E8C766" stroke-width="2" stroke-linecap="round"><path d="M50 110l8-4M330 100l9 3M260 30l3-7M140 175l-6 5"/></g></svg>
+ <div class="bar"><div class="seg"><span class="${L==='hi'?'on':''}">हिंदी</span><span>Hinglish</span><span class="${L==='en'?'on':''}">EN</span></div>
+ <button class="x" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="giftwrap" style="position:relative;margin-top:18px;display:flex;justify-content:center">${gift(84)}</div>
+ <span class="badge">${C.badge}</span>
+ <div class="dates">${C.dates}<small>${C.datesS}</small></div></div>
+<div class="body">
+ <div class="hl"><div><div class="big">${C.big}</div><div class="note">${C.note}</div></div></div>
+ <div class="sec"><h3><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#174D2C" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>${C.s2}</h3>
+  <div class="lead2">${C.s2l}</div>
+  <div class="chips">${C.chips.map(c=>`<span><i></i>${c}</span>`).join('')}</div></div>
+ <div class="facts">${C.f.map(x=>`<div>${ck}${x}</div>`).join('')}</div>
+ </div><div class="foot"><button class="cta">${C.cta}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+ <button class="later">${C.later}</button>
+ <div class="sig">${C.sig}</div>
+</div>`;
+</script>
+</body>
+</html>

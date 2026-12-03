@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BRANCHES, BranchId, SERVICES_DATA } from '../data/clinicData';
-import { clinicFor, useBranch } from '../context/BranchContext';
+import { Trans } from 'react-i18next';
+import { BranchId, SERVICES_DATA } from '../data/clinicData';
+import { clinicFor, useBranch, useDoctor } from '../context/BranchContext';
 import type {
   ApiError,
   ApiErrorField,
@@ -12,6 +13,10 @@ import type {
 import { book } from '../lib/api';
 import { firstBookableDay, slotMode } from '../lib/slots';
 import { useAvailability, useLocations } from '../hooks/useBookingApi';
+import { offerCampaign, useCampaigns } from '../lib/campaigns';
+import { describeDays } from '../lib/schedule';
+import { apiErrorMessage } from '../lib/apiErrors';
+import { i18n, loadLanguage, useLang } from '../lib/i18n';
 import { WhatsAppIcon } from './common/WhatsAppIcon';
 import { SlotPicker } from './booking/SlotPicker';
 import {
@@ -28,13 +33,16 @@ import {
   MapPin,
   RefreshCw,
   Users,
+  Gift,
 } from 'lucide-react';
 
 /** Fired by the symptom checklist to drop its summary into the notes field */
 export const PREFILL_NOTES_EVENT = 'appointment:prefill-notes';
 
 const BRANCH_IDS: BranchId[] = ['yashoda', 'kidwai'];
-const DEFAULT_REASON = 'Cataract Consultation and Care';
+/** Reason options are SERVICES_DATA ids plus "other"; the backend gets the English title (see reasonForBackend) */
+const OTHER_REASON = 'other';
+const DEFAULT_REASON = 'cataract-consultation';
 /** Backend limit for "reason" (selected reason + notes are sent together) */
 const REASON_MAX = 500;
 /** Same rule as the backend: letters (any script), spaces, dots, hyphens, apostrophes */
@@ -86,20 +94,43 @@ const normalizePhoneInput = (phone: string) => {
 const validatePhone = (phone: string) => /^[6-9]\d{9}$/.test(normalizePhoneInput(phone));
 const cleanName = (name: string) => name.trim().replace(/\s+/g, ' ');
 
-/** The backend has a single "reason" field; the selected reason and any notes go into it together. */
-const composeReason = (d: AppointmentFormData) => {
-  const notes = (d.additionalMessage ?? '').trim();
-  return notes ? `${d.reasonForVisit}. Notes: ${notes}` : d.reasonForVisit;
+/**
+ * Reception reads reasons in English whatever language the patient uses, so the selected option
+ * (a service id, or "other") is sent as its English title.
+ */
+/**
+ * Reception always gets the reason in English. English texts load on demand (Hindi is the default),
+ * so the form preloads them when the page is idle and waits for them before submitting.
+ */
+const reasonForBackend = (id: string) => {
+  const en = i18n.getFixedT('en');
+  const key = id === OTHER_REASON ? 'booking.fields.reason.other' : `services.items.${id}.title`;
+  return i18n.exists(key, { lng: 'en' }) ? en(key) : id;
 };
 
-type SubmitError = { kind: 'plain' | 'call' | 'retry'; message: string };
-type SlotNotice = { message: string; offer?: { slot: AvailabilitySlot; date: string } };
+/** The backend has a single "reason" field; the selected reason and any notes go into it together. */
+const composeReason = (d: AppointmentFormData) => {
+  const reason = reasonForBackend(d.reasonForVisit);
+  const notes = (d.additionalMessage ?? '').trim();
+  return notes ? `${reason}. Notes: ${notes}` : reason;
+};
+
+/** A message kept in state is rendered in the language shown at render time (the visitor may switch). */
+type Msg = (l: Pick<ReturnType<typeof useLang>, 't' | 'formatDate'>) => string;
+type SubmitError = { kind: 'plain' | 'call' | 'retry'; message: Msg };
+type SlotNotice = { message: Msg; offer?: { slot: AvailabilitySlot; date: string } };
 
 const labelClass = 'block text-xs font-semibold text-navy uppercase tracking-wider mb-1.5';
 
 export const AppointmentSection: React.FC = () => {
+  const l10n = useLang();
+  const { t, lang, formatDate } = l10n;
+  const doctor = useDoctor();
   const { branchId, setBranch, clinic } = useBranch();
   const locations = useLocations();
+  // Website-booking offer (Campaigns tab): badge by the submit button while it runs
+  const offer = offerCampaign(useCampaigns());
+  const offerActive = !!offer?.offerActive;
   const availability = useAvailability(branchId);
   const { refresh, lastFetchedAt } = availability;
 
@@ -111,7 +142,8 @@ export const AppointmentSection: React.FC = () => {
   const formRef = useRef(formData);
   formRef.current = formData;
 
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, Msg>>({});
+  const errorText = (key: string) => errors[key]?.(l10n);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const [submitError, setSubmitError] = useState<SubmitError | null>(null);
@@ -122,17 +154,28 @@ export const AppointmentSection: React.FC = () => {
   const [submittedData, setSubmittedData] = useState<AppointmentFormData | null>(null);
   const [result, setResult] = useState<BookingResult | null>(null);
 
-  // ---- Branch details from the backend (names, hours), falling back to clinicData ----------------
+  // ---- Branch names from clinicData (in the visitor's language); hours and closed days from the backend ----
   const locationFor = (id: string) => locations.data?.locations.find(l => l.id === id);
-  const branchName = (id: BranchId) => locationFor(id)?.name ?? `${BRANCHES[id].name}, ${BRANCHES[id].area}`;
+  const branchName = (id: BranchId) => {
+    const c = clinicFor(id, lang);
+    return t('booking.branchName', { name: c.name, area: c.area });
+  };
   const hoursFor = (id: string) => {
     const loc = locationFor(id);
-    return loc?.startLabel && loc?.endLabel ? `${loc.startLabel} – ${loc.endLabel}` : null;
+    return loc?.startLabel && loc?.endLabel ? t('schedule.hours', { start: loc.startLabel, end: loc.endLabel }) : null;
   };
   const currentHours = hoursFor(branchId);
+  const currentClosed = locationFor(branchId)?.closedDays;
+  const currentDays = currentClosed ? describeDays(currentClosed, t) : null;
   const whatsappFor = (c: { whatsappNumber?: string }) => c.whatsappNumber || locations.data?.clinicWhatsApp || '';
   const callHref = `tel:${clinic.phones[0].raw}`;
-  const callLabel = `Call clinic: ${clinic.phones[0].number}`;
+  const callLabel = t('booking.callClinic', { number: clinic.phones[0].number });
+
+  // English texts (for the reason sent to reception) load in the background once the page is idle
+  useEffect(() => {
+    const timer = window.setTimeout(() => void loadLanguage('en').catch(() => {}), 4000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // ---- Symptom checklist pre-fill -------------------------------------------------------------
   useEffect(() => {
@@ -173,7 +216,7 @@ export const AppointmentSection: React.FC = () => {
     if (date === prev.preferredDate && (keepSlot || !prev.preferredTime)) return;
     if (prev.preferredTime && !keepSlot) {
       // A more specific message (set after a failed booking) wins over this generic one.
-      setSlotNotice(n => n ?? { message: 'The time you picked is no longer available. Please choose another slot.' });
+      setSlotNotice(n => n ?? { message: l => l.t('booking.notice.slotGone') });
     }
     setFormData(p => ({
       ...p,
@@ -244,27 +287,27 @@ export const AppointmentSection: React.FC = () => {
   };
 
   const validate = (d: AppointmentFormData) => {
-    const e: Record<string, string> = {};
+    const e: Record<string, Msg> = {};
     const name = cleanName(d.patientName);
-    if (!name) e.patientName = 'Please enter patient name.';
-    else if (name.length < 2 || name.length > 60) e.patientName = 'Please enter the patient name (2 to 60 characters).';
-    else if (!NAME_RE.test(name)) e.patientName = 'Please use only letters, spaces, dots, hyphens or apostrophes in the name.';
+    if (!name) e.patientName = l => l.t('booking.validation.nameRequired');
+    else if (name.length < 2 || name.length > 60) e.patientName = l => l.t('booking.validation.nameLength');
+    else if (!NAME_RE.test(name)) e.patientName = l => l.t('booking.validation.nameChars');
 
     const age = (d.age ?? '').trim();
-    if (!age) e.age = "Please enter the patient's age.";
-    else if (!/^\d{1,3}$/.test(age) || Number(age) > 120) e.age = 'Please enter the age as a whole number from 0 to 120.';
+    if (!age) e.age = l => l.t('booking.validation.ageRequired');
+    else if (!/^\d{1,3}$/.test(age) || Number(age) > 120) e.age = l => l.t('booking.validation.ageInvalid');
 
     if (!d.phoneNumber.trim()) {
-      e.phoneNumber = 'Please enter your phone number.';
+      e.phoneNumber = l => l.t('booking.validation.phoneRequired');
     } else if (!validatePhone(d.phoneNumber)) {
-      e.phoneNumber = 'Please enter a valid 10-digit Indian phone number (starting with 6, 7, 8, or 9).';
+      e.phoneNumber = l => l.t('booking.validation.phoneInvalid');
     }
 
-    if (!d.preferredDate || !d.preferredTime) e.slot = 'Please choose a date and an available time slot.';
+    if (!d.preferredDate || !d.preferredTime) e.slot = l => l.t('booking.validation.slotRequired');
     if (composeReason(d).length > REASON_MAX) {
-      e.additionalMessage = `Please shorten your notes (maximum ${REASON_MAX} characters including the reason).`;
+      e.additionalMessage = l => l.t('booking.validation.notesTooLong', { max: REASON_MAX });
     }
-    if (!d.consent) e.consent = 'Your consent is required to contact you regarding this appointment.';
+    if (!d.consent) e.consent = l => l.t('booking.validation.consentRequired');
     return e;
   };
 
@@ -280,7 +323,7 @@ export const AppointmentSection: React.FC = () => {
     ...(d.age && d.age.trim() ? { age: d.age.trim() } : {}),
   });
 
-  const focusFirstError = (errs: Record<string, string>) => {
+  const focusFirstError = (errs: Record<string, unknown>) => {
     const key = ['patientName', 'age', 'phoneNumber', 'additionalMessage', 'consent'].find(k => errs[k]);
     if (key) document.getElementById(ERROR_FOCUS_ID[key])?.focus();
   };
@@ -289,9 +332,11 @@ export const AppointmentSection: React.FC = () => {
   const handleFailure = async (res: ApiError, payload: BookingPayload) => {
     // Always refetch after a failed booking; a failed refetch keeps the current slots on screen.
     const fresh = await refresh({ silent: true });
+    // Text chosen by error code (never the backend's English message), in the language at render time
+    const message: Msg = l => apiErrorMessage(res, l.t, { name: payload.name, date: l.formatDate(payload.date) });
 
     if (res.code === 'NETWORK' || res.code === 'BUSY') {
-      setSubmitError({ kind: 'retry', message: res.error });
+      setSubmitError({ kind: 'retry', message });
       return;
     }
     if (res.code === 'SLOT_FULL') {
@@ -299,29 +344,29 @@ export const AppointmentSection: React.FC = () => {
       setSlotNotice(
         slot && slotMode(slot) === 'waitlist'
           ? {
-              message: `${slot.label} was just booked by someone else. You can join its waitlist, or pick another time.`,
+              message: l => l.t('booking.notice.justBookedWaitlist', { time: slot.label }),
               offer: { slot, date: payload.date },
             }
-          : { message: 'That time was just booked by someone else. Please pick another slot.' }
+          : { message: l => l.t('booking.notice.justBooked') }
       );
       return;
     }
     if (SLOT_ERROR_CODES.includes(res.code) || (res.field && SLOT_FIELDS.includes(res.field))) {
-      setSlotNotice({ message: res.error });
+      setSlotNotice({ message });
       return;
     }
     if (res.code === 'PHONE_DAILY_LIMIT' || res.code === 'RATE_LIMIT' || res.code === 'NOT_CONFIGURED') {
-      setSubmitError({ kind: 'call', message: res.error });
+      setSubmitError({ kind: 'call', message });
       return;
     }
     const input = res.code === 'VALIDATION' && res.field ? FIELD_TO_INPUT[res.field] : undefined;
     if (input) {
-      setErrors(prev => ({ ...prev, [input]: res.error }));
-      focusFirstError({ [input]: res.error });
+      setErrors(prev => ({ ...prev, [input]: message }));
+      focusFirstError({ [input]: message });
       return;
     }
-    // DUPLICATE_PATIENT and anything else: show the backend's message, keep the form as it is.
-    setSubmitError({ kind: 'plain', message: res.error });
+    // DUPLICATE_PATIENT and anything else: show the message for its code, keep the form as it is.
+    setSubmitError({ kind: 'plain', message });
   };
 
   const submitBooking = async (payload: BookingPayload, snapshot: AppointmentFormData) => {
@@ -349,9 +394,10 @@ export const AppointmentSection: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submittingRef.current) return;
+    await loadLanguage('en').catch(() => {}); // English reason for reception (usually preloaded already)
     const d = formRef.current;
     const errs = validate(d);
     setErrors(errs);
@@ -416,21 +462,27 @@ export const AppointmentSection: React.FC = () => {
   };
 
   // ---- Confirmation details -----------------------------------------------------------------
-  const bookedClinic = result && isBranchId(result.locationId) ? clinicFor(result.locationId) : clinic;
+  const bookedClinic = result && isBranchId(result.locationId) ? clinicFor(result.locationId, lang) : clinic;
+  const bookedClinicName = t('booking.branchName', { name: bookedClinic.name, area: bookedClinic.area });
   const waNumber = whatsappFor(bookedClinic);
   const waDisplay = bookedClinic.phones.find(p => p.raw.replace(/\D/g, '') === waNumber)?.number ?? `+${waNumber}`;
   const isWaitlisted = result?.status === 'Waitlisted';
-  const statusText = isWaitlisted ? `Waitlisted #${result?.waitlistPos ?? ''}` : 'Confirmed';
+  const statusText = isWaitlisted
+    ? t('confirmation.status.waitlisted', { pos: result?.waitlistPos ?? '' })
+    : t('confirmation.status.confirmed');
+  const bookedDate = result ? formatDate(result.date, { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+  // Message to the clinic in the patient's language, with the clinic name in that language
   const whatsAppLink =
     result && submittedData
       ? `https://wa.me/${waNumber}?text=${encodeURIComponent(
-          `Hello, I have booked an appointment at ${bookedClinic.name}, ${bookedClinic.area}.\n` +
-            `Booking ID: ${result.bookingId}\n` +
-            `Name: ${submittedData.patientName}\n` +
-            `Branch: ${result.locationName}\n` +
-            `Date: ${result.dateLabel}\n` +
-            `Time: ${result.slotLabel}\n` +
-            `Status: ${statusText}`
+          t('confirmation.whatsapp.message', {
+            bookingId: result.bookingId,
+            name: submittedData.patientName,
+            clinic: bookedClinicName,
+            date: bookedDate,
+            time: result.slotLabel,
+            status: statusText,
+          }) + (result.offer ? `\n${t('confirmation.whatsapp.offerLine')}` : '')
         )}`
       : '';
 
@@ -443,17 +495,17 @@ export const AppointmentSection: React.FC = () => {
     <div className="p-3 rounded-xl bg-teal-subtle border border-teal/30 text-sm text-navy space-y-2.5">
       <p className="flex items-start gap-2">
         <AlertCircle className="w-4 h-4 text-teal shrink-0 mt-0.5" aria-hidden="true" />
-        <span>{slotNotice.message}</span>
+        <span>{slotNotice.message(l10n)}</span>
       </p>
       {slotNotice.offer && (
         <button
           type="button"
           onClick={joinOfferedWaitlist}
           disabled={submitting}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-navy hover:bg-navy-light text-white font-semibold text-xs disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal hover:bg-teal-hover text-white font-semibold text-xs text-left disabled:opacity-60"
         >
-          <Hourglass className="w-3.5 h-3.5" aria-hidden="true" />
-          Join waitlist for {slotNotice.offer.slot.label}
+          <Hourglass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          {t('booking.notice.joinWaitlistFor', { time: slotNotice.offer.slot.label })}
         </button>
       )}
     </div>
@@ -463,7 +515,7 @@ export const AppointmentSection: React.FC = () => {
     <section
       id="appointment"
       ref={sectionRef}
-      className="py-16 sm:py-24 bg-gradient-to-b from-teal-dark via-navy to-navy-dark text-white relative overflow-hidden"
+      className="py-16 sm:py-24 bg-gradient-to-b from-surface-light to-white relative overflow-hidden"
       aria-labelledby="appointment-heading"
     >
       {/* Subtle organic light accent */}
@@ -478,55 +530,56 @@ export const AppointmentSection: React.FC = () => {
           <div className="lg:col-span-5 text-left">
             <div className="inline-flex items-center gap-2 mb-3">
               <span className="w-5 h-px bg-gold" aria-hidden="true"></span>
-              <span className="text-xs font-semibold tracking-wider uppercase text-gold-light">
-                Direct Appointment Request
+              <span className="text-xs font-semibold tracking-wider uppercase text-teal">
+                {t('booking.intro.eyebrow')}
               </span>
             </div>
 
             <h2
               id="appointment-heading"
-              className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight leading-tight mb-5"
+              className={`font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-navy leading-tight mb-5 ${
+                lang === 'hi' ? '' : 'tracking-tight'
+              }`}
             >
-              Plan Your Consultation with Dr. Deepa Tewari.
+              {t('booking.intro.title', { doctor: doctor.name })}
             </h2>
 
-            <p className="text-steel-subtle text-base leading-relaxed mb-8">
-              Choose your clinic, a date and an open time slot to book your consultation. Slots are shown live, and
-              you get a Booking ID as soon as you submit.
+            <p className="text-ink text-base leading-relaxed mb-8">
+              {t('booking.intro.text')}
             </p>
 
             {/* Quick Contact & Timings Card */}
-            <div className="glass-dark p-6 rounded-2xl border border-white/15 space-y-4 mb-8">
+            <div className="glass-dark p-6 rounded-2xl border border-warm-border space-y-4 mb-8">
               <div className="flex items-start gap-3">
                 <Clock className="w-5 h-5 text-gold shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-sm font-semibold text-white">Consultation Hours · {branchName(branchId)}</h3>
-                  <p className="text-xs text-steel-subtle mt-0.5">
-                    Monday to Saturday:{' '}
-                    <span className="text-gold-light font-medium">
-                      {currentHours ?? (locations.error ? 'please call the clinic' : 'loading…')}
+                  <h3 className="text-sm font-semibold text-navy">{t('booking.hours.title', { clinic: branchName(branchId) })}</h3>
+                  <p className="text-xs text-ink mt-0.5">
+                    {currentDays && `${currentDays.short}: `}
+                    <span className="text-teal font-medium">
+                      {currentHours ?? (locations.error ? t('booking.hours.callClinic') : t('booking.hours.loading'))}
                     </span>
-                    <span className="block mt-0.5">Sunday: closed</span>
+                    {currentDays?.closedText && <span className="block mt-0.5">{currentDays.closedText}</span>}
                   </p>
-                  <p className="text-xs text-steel-light mt-1">
-                    * Doctor timings subject to clinic confirmation on consultation day.
+                  <p className="text-xs text-steel mt-1">
+                    {t('booking.hours.note')}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 pt-3 border-t border-white/10">
-                <Phone className="w-5 h-5 text-teal-light shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 pt-3 border-t border-warm-border">
+                <Phone className="w-5 h-5 text-teal shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-sm font-semibold text-white">Prefer to Call Directly?</h3>
-                  <p className="text-xs text-steel-subtle mt-0.5">
-                    Speak with our clinic reception directly for immediate slot queries.
+                  <h3 className="text-sm font-semibold text-navy">{t('booking.callCard.title')}</h3>
+                  <p className="text-xs text-ink mt-0.5">
+                    {t('booking.callCard.text')}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2 text-xs">
                     {clinic.phones.map(p => (
                       <a
                         key={p.raw}
                         href={`tel:${p.raw}`}
-                        className="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-white font-medium transition-colors"
+                        className="px-2.5 py-1 rounded-md bg-white hover:bg-surface-light border border-warm-border text-navy font-medium transition-colors"
                       >
                         {p.number}
                       </a>
@@ -536,9 +589,9 @@ export const AppointmentSection: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-steel-subtle">
+            <div className="flex items-center gap-2 text-xs text-ink">
               <ShieldCheck className="w-4 h-4 text-gold" />
-              <span>We respect patient privacy. Your information is never shared or stored insecurely.</span>
+              <span>{t('booking.privacy')}</span>
             </div>
           </div>
 
@@ -549,16 +602,16 @@ export const AppointmentSection: React.FC = () => {
                 <form onSubmit={handleSubmit} noValidate>
                   <fieldset disabled={submitting} className="space-y-5 min-w-0 border-0 p-0 m-0">
                     <div className="border-b border-steel/15 pb-4 mb-2">
-                      <h3 className="font-display font-bold text-xl text-navy">Book Your Consultation Slot</h3>
+                      <h3 className="font-display font-bold text-xl text-navy">{t('booking.form.title')}</h3>
                       <p className="text-xs text-charcoal-muted mt-1">
-                        Complete this form to book your appointment with Dr. Deepa Tewari.
+                        {t('booking.form.subtitle', { doctor: doctor.name })}
                       </p>
                     </div>
 
                     {/* Branch */}
                     <div role="group" aria-labelledby="branch-label">
                       <span id="branch-label" className={labelClass}>
-                        Clinic Branch <span className="text-red-500">*</span>
+                        {t('booking.fields.branch')} <span className="text-red-500">*</span>
                       </span>
                       <div className="grid grid-cols-2 gap-2">
                         {BRANCH_IDS.map(id => {
@@ -602,7 +655,7 @@ export const AppointmentSection: React.FC = () => {
                       joinWaitlist={formData.joinWaitlist}
                       onSelectDate={selectDate}
                       onSelectSlot={selectSlot}
-                      fieldError={errors.slot}
+                      fieldError={errorText('slot')}
                       notice={slotNoticeNode}
                       callHref={callHref}
                       callLabel={callLabel}
@@ -611,7 +664,7 @@ export const AppointmentSection: React.FC = () => {
                     {/* Patient Name */}
                     <div>
                       <label htmlFor="patientName" className={labelClass}>
-                        Patient Full Name <span className="text-red-500">*</span>
+                        {t('booking.fields.name.label')} <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-steel">
@@ -625,7 +678,7 @@ export const AppointmentSection: React.FC = () => {
                           autoComplete="name"
                           value={formData.patientName}
                           onChange={handleChange}
-                          placeholder="e.g. Ramesh Chandra Sharma"
+                          placeholder={t('booking.fields.name.placeholder')}
                           className={inputClass(!!errors.patientName)}
                           aria-invalid={!!errors.patientName}
                           aria-describedby={errors.patientName ? 'patientName-error' : undefined}
@@ -634,7 +687,7 @@ export const AppointmentSection: React.FC = () => {
                       {errors.patientName && (
                         <p id="patientName-error" role="alert" className="mt-1 text-xs text-red-600 flex items-center gap-1">
                           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>{errors.patientName}</span>
+                          <span>{errorText('patientName')}</span>
                         </p>
                       )}
                     </div>
@@ -642,7 +695,7 @@ export const AppointmentSection: React.FC = () => {
                     {/* Patient Age */}
                     <div>
                       <label htmlFor="age" className={labelClass}>
-                        Patient age (years) <span className="text-red-500">*</span>
+                        {t('booking.fields.age.label')} <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="text"
@@ -654,7 +707,7 @@ export const AppointmentSection: React.FC = () => {
                         autoComplete="off"
                         value={formData.age ?? ''}
                         onChange={handleChange}
-                        placeholder="e.g. 58"
+                        placeholder={t('booking.fields.age.placeholder')}
                         className={`${inputClass(!!errors.age)} !pl-4 max-w-[8rem]`}
                         aria-invalid={!!errors.age}
                         aria-describedby={errors.age ? 'age-error' : undefined}
@@ -662,7 +715,7 @@ export const AppointmentSection: React.FC = () => {
                       {errors.age && (
                         <p id="age-error" role="alert" className="mt-1 text-xs text-red-600 flex items-center gap-1">
                           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>{errors.age}</span>
+                          <span>{errorText('age')}</span>
                         </p>
                       )}
                     </div>
@@ -670,7 +723,7 @@ export const AppointmentSection: React.FC = () => {
                     {/* Phone Number */}
                     <div>
                       <label htmlFor="phoneNumber" className={labelClass}>
-                        Phone Number (for confirmation) <span className="text-red-500">*</span>
+                        {t('booking.fields.phone.label')} <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-steel">
@@ -684,7 +737,7 @@ export const AppointmentSection: React.FC = () => {
                           inputMode="tel"
                           value={formData.phoneNumber}
                           onChange={handleChange}
-                          placeholder="e.g. 9876543210 or +91 94540 77294"
+                          placeholder={t('booking.fields.phone.placeholder')}
                           className={inputClass(!!errors.phoneNumber)}
                           aria-invalid={!!errors.phoneNumber}
                           aria-describedby={errors.phoneNumber ? 'phoneNumber-error' : undefined}
@@ -693,7 +746,7 @@ export const AppointmentSection: React.FC = () => {
                       {errors.phoneNumber && (
                         <p id="phoneNumber-error" role="alert" className="mt-1 text-xs text-red-600 flex items-center gap-1">
                           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>{errors.phoneNumber}</span>
+                          <span>{errorText('phoneNumber')}</span>
                         </p>
                       )}
                     </div>
@@ -701,7 +754,7 @@ export const AppointmentSection: React.FC = () => {
                     {/* Reason for Visit */}
                     <div>
                       <label htmlFor="reason-select" className={labelClass}>
-                        Reason for Consultation
+                        {t('booking.fields.reason.label')}
                       </label>
                       <select
                         id="reason-select"
@@ -711,18 +764,18 @@ export const AppointmentSection: React.FC = () => {
                         className="w-full px-4 py-2.5 rounded-xl border border-steel/30 text-sm text-navy bg-warm-ivory/50 focus:bg-white focus:border-teal transition-all"
                       >
                         {SERVICES_DATA.map(s => (
-                          <option key={s.id} value={s.title}>
-                            {s.title}
+                          <option key={s.id} value={s.id}>
+                            {t(`services.items.${s.id}.title`)}
                           </option>
                         ))}
-                        <option value="Other Eye Consultation">Other Eye Consultation</option>
+                        <option value={OTHER_REASON}>{t('booking.fields.reason.other')}</option>
                       </select>
                     </div>
 
                     {/* Additional Message / Symptoms */}
                     <div>
                       <label htmlFor="additional-message" className={labelClass}>
-                        Symptoms / Notes (Optional)
+                        {t('booking.fields.notes.label')}
                       </label>
                       <textarea
                         id="additional-message"
@@ -730,7 +783,7 @@ export const AppointmentSection: React.FC = () => {
                         rows={2}
                         value={formData.additionalMessage}
                         onChange={handleChange}
-                        placeholder="Mention any specific visual difficulties (e.g. night glare, blurred distance, prior eye surgery)..."
+                        placeholder={t('booking.fields.notes.placeholder')}
                         className={`w-full px-4 py-2.5 rounded-xl border text-sm text-navy bg-warm-ivory/50 focus:bg-white transition-all resize-none ${
                           errors.additionalMessage ? 'border-red-500' : 'border-steel/30 focus:border-teal'
                         }`}
@@ -740,7 +793,7 @@ export const AppointmentSection: React.FC = () => {
                       {errors.additionalMessage && (
                         <p id="additional-message-error" role="alert" className="mt-1 text-xs text-red-600 flex items-center gap-1">
                           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>{errors.additionalMessage}</span>
+                          <span>{errorText('additionalMessage')}</span>
                         </p>
                       )}
                     </div>
@@ -773,13 +826,13 @@ export const AppointmentSection: React.FC = () => {
                           aria-describedby={errors.consent ? 'consent-error' : undefined}
                         />
                         <span className="text-xs text-charcoal-muted leading-snug">
-                          I consent to {clinic.name} contacting me via phone call or WhatsApp regarding this appointment.
+                          {t('booking.fields.consent', { clinic: clinic.name })}
                         </span>
                       </label>
                       {errors.consent && (
                         <p id="consent-error" role="alert" className="mt-1 text-xs text-red-600 flex items-center gap-1">
                           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>{errors.consent}</span>
+                          <span>{errorText('consent')}</span>
                         </p>
                       )}
                     </div>
@@ -790,7 +843,7 @@ export const AppointmentSection: React.FC = () => {
                         <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 space-y-3">
                           <p className="flex items-start gap-2">
                             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-                            <span>{submitError.message}</span>
+                            <span>{submitError.message(l10n)}</span>
                           </p>
                           {submitError.kind === 'retry' && (
                             <button
@@ -799,7 +852,7 @@ export const AppointmentSection: React.FC = () => {
                               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-red-200 text-red-700 font-semibold text-xs hover:bg-red-100"
                             >
                               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-                              Retry
+                              {t('booking.retry')}
                             </button>
                           )}
                           {submitError.kind === 'call' && (
@@ -808,7 +861,7 @@ export const AppointmentSection: React.FC = () => {
                               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-steel/30 text-navy font-semibold text-xs hover:border-teal"
                             >
                               <Phone className="w-3.5 h-3.5 text-teal" aria-hidden="true" />
-                              Call clinic: {clinic.phones[0].number}
+                              {callLabel}
                             </a>
                           )}
                         </div>
@@ -817,6 +870,19 @@ export const AppointmentSection: React.FC = () => {
 
                     {/* Submit Button */}
                     <div className="pt-2">
+                      {offerActive && (
+                        <p className="mb-2 flex justify-center">
+                          <span className="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold text-center">
+                            <Gift className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            {t('booking.offer.badge')}
+                            {offer?.endDate && (
+                              <span className="font-normal">
+                                · {t('booking.offer.until', { date: formatDate(offer.endDate, { day: 'numeric', month: 'long' }) })}
+                              </span>
+                            )}
+                          </span>
+                        </p>
+                      )}
                       <button
                         type="submit"
                         aria-busy={submitting}
@@ -825,17 +891,17 @@ export const AppointmentSection: React.FC = () => {
                         {submitting ? (
                           <>
                             <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                            <span>Booking your slot…</span>
+                            <span>{t('booking.submit.busy')}</span>
                           </>
                         ) : (
                           <>
                             {formData.joinWaitlist ? <Hourglass className="w-4 h-4" /> : <Send className="w-4 h-4" />}
-                            <span>{formData.joinWaitlist ? 'Join Waitlist' : 'Confirm Appointment'}</span>
+                            <span>{formData.joinWaitlist ? t('booking.submit.waitlist') : t('booking.submit.confirm')}</span>
                           </>
                         )}
                       </button>
                       <p className="text-xs text-steel text-center mt-2">
-                        Your slot is reserved as soon as you submit. You will get a Booking ID on the next screen.
+                        {t('booking.submit.note')}
                       </p>
                     </div>
                   </fieldset>
@@ -854,39 +920,61 @@ export const AppointmentSection: React.FC = () => {
 
                     <div aria-live="polite">
                       <h3 className="font-display font-bold text-2xl text-navy">
-                        {isWaitlisted ? `You're on the Waitlist (#${result.waitlistPos})` : 'Your Appointment is Confirmed'}
+                        {isWaitlisted
+                          ? t('confirmation.titleWaitlisted', { pos: result.waitlistPos ?? '' })
+                          : t('confirmation.titleConfirmed')}
                       </h3>
                       <p className="text-sm text-charcoal-muted mt-2 max-w-md mx-auto leading-relaxed">
+                        {/* Trans escapes {{values}} before reading the <b> tags, so the name is never parsed as markup */}
                         {isWaitlisted ? (
-                          <>
-                            Thank you, <strong className="text-navy">{submittedData.patientName}</strong>. You are{' '}
-                            <strong className="text-navy">#{result.waitlistPos}</strong> on the waitlist for {result.slotLabel} on{' '}
-                            {result.dateLabel}. The clinic will contact you if this slot opens up.
-                          </>
+                          <Trans
+                            t={t}
+                            i18nKey="confirmation.textWaitlisted"
+                            values={{
+                              name: submittedData.patientName,
+                              pos: result.waitlistPos ?? '',
+                              time: result.slotLabel,
+                              date: bookedDate,
+                            }}
+                            components={{ b: <strong className="text-navy" /> }}
+                          />
                         ) : (
-                          <>
-                            Thank you, <strong className="text-navy">{submittedData.patientName}</strong>. Please arrive 10
-                            minutes early.
-                          </>
+                          <Trans
+                            t={t}
+                            i18nKey="confirmation.textConfirmed"
+                            values={{ name: submittedData.patientName }}
+                            components={{ b: <strong className="text-navy" /> }}
+                          />
                         )}
                       </p>
                     </div>
 
+                    {/* Website offer: tell them clearly the check-up is free */}
+                    {result.offer && (
+                      <div role="status" className="p-4 rounded-xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900">
+                        <p className="flex items-center justify-center gap-2 font-display font-bold text-lg">
+                          <Gift className="w-5 h-5 text-emerald-600" aria-hidden="true" />
+                          <span>{t('confirmation.offer.title')}</span>
+                        </p>
+                        <p className="text-sm font-semibold mt-0.5">{t('confirmation.offer.text')}</p>
+                      </div>
+                    )}
+
                     {/* Booking Summary Box */}
                     <div className="p-4 rounded-xl bg-white/60 border border-white text-left text-xs space-y-2">
                       {[
-                        ['Booking ID:', result.bookingId],
-                        ['Patient:', submittedData.patientName],
-                        ['Branch:', result.locationName],
-                        ['Date:', result.dateLabel],
-                        ['Time:', result.slotLabel],
-                        ['Status:', statusText],
-                      ].map(([label, value]) => (
-                        <div key={label} className="flex justify-between gap-3">
+                        { key: 'id', label: t('confirmation.summary.bookingId'), value: result.bookingId },
+                        { key: 'patient', label: t('confirmation.summary.patient'), value: submittedData.patientName },
+                        { key: 'clinic', label: t('confirmation.summary.clinic'), value: bookedClinicName },
+                        { key: 'date', label: t('confirmation.summary.date'), value: bookedDate },
+                        { key: 'time', label: t('confirmation.summary.time'), value: result.slotLabel },
+                        { key: 'status', label: t('confirmation.summary.status'), value: statusText },
+                      ].map(({ key, label, value }) => (
+                        <div key={key} className="flex justify-between gap-3">
                           <span className="text-steel shrink-0">{label}</span>
                           <span
                             className={`font-semibold text-navy text-right ${
-                              label === 'Booking ID:' ? 'font-mono text-sm tracking-wide select-all' : ''
+                              key === 'id' ? 'font-mono text-sm tracking-wide select-all' : ''
                             }`}
                           >
                             {value}
@@ -894,7 +982,7 @@ export const AppointmentSection: React.FC = () => {
                         </div>
                       ))}
                       {!isWaitlisted && (
-                        <p className="pt-2 border-t border-warm-border text-charcoal">Please arrive 10 minutes early.</p>
+                        <p className="pt-2 border-t border-warm-border text-charcoal">{t('confirmation.arriveEarly')}</p>
                       )}
                     </div>
 
@@ -908,7 +996,7 @@ export const AppointmentSection: React.FC = () => {
                           className="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-semibold text-sm transition-all shadow-md active:scale-[0.99] group"
                         >
                           <WhatsAppIcon variant="brand" className="w-5 h-5 shrink-0 shadow-sm" />
-                          <span>Send Details to Clinic WhatsApp ({waDisplay})</span>
+                          <span className="text-center">{t('confirmation.sendWhatsApp', { number: waDisplay })}</span>
                         </a>
                       )}
 
@@ -917,7 +1005,7 @@ export const AppointmentSection: React.FC = () => {
                         className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white border border-steel/30 hover:border-teal text-navy font-medium text-xs transition-all"
                       >
                         <Phone className="w-3.5 h-3.5 text-teal" />
-                        <span>Or Call Clinic Directly: {bookedClinic.phones[0].number}</span>
+                        <span className="text-center">{t('confirmation.callDirect', { number: bookedClinic.phones[0].number })}</span>
                       </a>
 
                       <button
@@ -926,7 +1014,7 @@ export const AppointmentSection: React.FC = () => {
                         className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-teal-subtle border border-teal/30 hover:bg-white text-teal-dark font-semibold text-xs transition-all"
                       >
                         <Users className="w-3.5 h-3.5" />
-                        <span>Book for another family member</span>
+                        <span className="text-center">{t('confirmation.bookFamily')}</span>
                       </button>
                     </div>
 
@@ -937,7 +1025,7 @@ export const AppointmentSection: React.FC = () => {
                         className="inline-flex items-center gap-1.5 text-xs text-steel hover:text-navy underline underline-offset-2"
                       >
                         <RotateCcw className="w-3 h-3" />
-                        <span>Start a new booking</span>
+                        <span>{t('confirmation.newBooking')}</span>
                       </button>
                     </div>
                   </div>

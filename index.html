@@ -1,41 +1,58 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="hi" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
     <!-- Primary Meta Tags -->
-    <title>Anmol Eye Clinic | Dr. Deepa Tewari | Yashoda Nagar, Kanpur</title>
-    <meta name="title" content="Anmol Eye Clinic | Dr. Deepa Tewari | Yashoda Nagar, Kanpur" />
-    <meta name="description" content="Anmol Eye Clinic in Yashoda Nagar, Kanpur. Ophthalmology consultations, cataract care, and phacoemulsification evaluation led by Dr. Deepa Tewari (MBBS, DNB)." />
+    <title>Dr. Deepa Tewari | Eye Surgeon, Phaco (Cataract) &amp; Refractive Specialist | Kanpur</title>
+    <meta name="title" content="Dr. Deepa Tewari | Eye Surgeon | Kanpur" />
+    <meta name="description" content="Dr. Deepa Tewari (MBBS, DNB), Eye Surgeon in Kanpur: phaco cataract surgery, computerised eye testing, glaucoma, retina and squint care at Anmol Eye Clinic, Yashoda Nagar and Hemlata Clinic, Kidwai Nagar." />
     <meta name="keywords" content="Anmol Eye Clinic, Dr Deepa Tewari, Eye Specialist Kanpur, Cataract surgery consultation Kanpur, Yashoda Nagar Eye Clinic, Phacoemulsification Kanpur, Ophthalmologist Kanpur" />
     <meta name="author" content="Anmol Eye Clinic" />
-    <meta name="theme-color" content="#050505" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <!-- Always the light theme, also on phones set to dark mode -->
+    <meta name="color-scheme" content="light" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="medical.business" />
     <meta property="og:url" content="https://anmoleyeclinic-kanpur.in/" />
-    <meta property="og:title" content="Anmol Eye Clinic | Dr. Deepa Tewari | Yashoda Nagar, Kanpur" />
-    <meta property="og:description" content="Dedicated eye care, cataract evaluations, and comprehensive vision consultations in Yashoda Nagar, Kanpur by Dr. Deepa Tewari (MBBS, DNB)." />
+    <meta property="og:title" content="Dr. Deepa Tewari | Eye Surgeon | Kanpur" />
+    <meta property="og:description" content="Phaco (cataract) and refractive eye care by Dr. Deepa Tewari (MBBS, DNB) at two clinics in Kanpur: Yashoda Nagar and Kidwai Nagar." />
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
     
-    <!-- Preload only the selected branch's logo (the other loads when the branch changes).
-         Must match BranchLogo.tsx and the "clinic-branch" key in BranchContext.tsx. -->
+    <!-- Language before first paint (Hindi by default), so the Devanagari font and line heights apply
+         at once. Must match STORAGE_KEY / HTML_LANG in src/lib/i18n.ts. -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        if (location.pathname.indexOf('/dashboard') === 0) { root.lang = 'en'; return; }
+        var lang = 'hi';
+        try { lang = localStorage.getItem('aec-lang') || 'hi'; } catch (e) {}
+        root.lang = lang === 'en' ? 'en' : lang === 'hinglish' ? 'hi-Latn' : 'hi';
+        if (root.lang === 'hi') root.classList.add('lang-hi');
+      })();
+    </script>
+
+    <!-- Preload the selected branch's first photo (the hero image). Must match BRANCHES[..].photos[0]
+         in src/data/clinicData.ts and the "clinic-branch" key in BranchContext.tsx. -->
     <script>
       (function () {
         try {
           if (location.pathname.indexOf('/dashboard') === 0) return;
-          var file = localStorage.getItem('clinic-branch') === 'kidwai' ? 'hemlata' : 'anmol';
-          var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var b = localStorage.getItem('clinic-branch') === 'kidwai' ? 'kidwai' : 'yashoda';
+          var base = '/clinics/' + b + '/' + b + '-1-';
           var link = document.createElement('link');
           link.rel = 'preload';
           link.as = 'image';
-          link.href = '/brand/' + file + (still ? '-logo.png' : '-logo-blink.webp');
-          link.type = still ? 'image/png' : 'image/webp';
+          link.type = 'image/webp';
+          link.href = base + '800.webp';
+          link.setAttribute('imagesrcset', base + '800.webp 800w, ' + base + '1600.webp 1600w');
+          link.setAttribute('imagesizes', '(min-width: 1024px) 40vw, 100vw');
           document.head.appendChild(link);
         } catch (e) {}
       })();
@@ -56,7 +73,7 @@
           "@type": "Physician",
           "@id": "https://anmoleyeclinic-kanpur.in/#dr-deepa-tewari",
           "name": "Dr. Deepa Tewari",
-          "jobTitle": "Ophthalmologist",
+          "jobTitle": "Eye Surgeon",
           "honorificPrefix": "Dr.",
           "honorificSuffix": "MBBS, DNB",
           "medicalSpecialty": "Ophthalmology"
@@ -64,9 +81,9 @@
         {
           "@type": "MedicalClinic",
           "name": "Anmol Eye Clinic",
-          "description": "Ophthalmology consultations, cataract care, and phacoemulsification assessment led by Dr. Deepa Tewari (MBBS, DNB).",
+          "description": "Eye clinic of Dr. Deepa Tewari (MBBS, DNB), Eye Surgeon and Phaco (Cataract) & Refractive Specialist, in Yashoda Nagar, Kanpur.",
           "url": "https://anmoleyeclinic-kanpur.in",
-          "telephone": ["+919454077294", "+919054763969"],
+          "telephone": "+919454077294",
           "address": {
             "@type": "PostalAddress",
             "streetAddress": "R-26, Near Shukla Bakery, Shankaracharya Nagar",
@@ -89,9 +106,9 @@
         {
           "@type": "MedicalClinic",
           "name": "Hemlata Clinic",
-          "description": "Ophthalmology consultations with Dr. Deepa Tewari (MBBS, DNB) in Kidwai Nagar, Kanpur.",
+          "description": "Eye clinic of Dr. Deepa Tewari (MBBS, DNB), Eye Surgeon and Phaco (Cataract) & Refractive Specialist, in Kidwai Nagar, Kanpur.",
           "url": "https://anmoleyeclinic-kanpur.in",
-          "telephone": ["+919454077294", "+919054763969"],
+          "telephone": "+919454077294",
           "address": {
             "@type": "PostalAddress",
             "streetAddress": "Site No. 1, Marble Market, Chauraha Road, beside Kotak Mahindra Bank",

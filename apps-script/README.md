@@ -102,6 +102,26 @@ The `/exec` URL stays the same, so the website needs no change.
 | SessionHours | 12 | How long a reception login lasts |
 | ClinicWhatsApp | 919454077294 | Clinic WhatsApp number (country code, no `+`) |
 
+**Campaigns tab:** website banners and pop-ups. Edit the text and dates here; no code change or redeploy is needed. The website shows a campaign while **Active** is `TRUE` and today (India time) is between **StartDate** and **EndDate** (`yyyy-MM-dd`, inclusive).
+
+| Column | Meaning |
+|---|---|
+| CampaignID | Unique name, e.g. `FREE_CHECKUP_DEC` |
+| Type | `banner` (strip at the top of the site) or `popup` (shown once per visit) |
+| Active | `TRUE` / `FALSE`. Set to `FALSE` to end a campaign early |
+| StartDate, EndDate | When it is shown |
+| OfferStart | First day website bookings get the offer (blank = StartDate). The offer ends with EndDate |
+| TitleHi, TitleEn | Title in Hindi and English |
+| BodyHi, BodyEn | Pop-up text: one point per line; after a blank line, a closing note |
+| ImageURL | Optional pop-up image (replaces the list), e.g. `/clinics/cataract-campaign-poster.jpg` |
+| CtaLabelHi, CtaLabelEn | Button text |
+| TitleHinglish, BodyHinglish, CtaLabelHinglish | Text for Hinglish visitors (Hindi in Latin letters). A blank cell shows the En text instead. `setup()` adds these columns at the end of the header row |
+| OfferTag | For offers: website bookings made between OfferStart and EndDate get this tag in the Bookings **Offer** column, and reception sees a green badge. Walk-ins and phone bookings are never tagged |
+
+`setup()` adds two campaigns: `FREE_CHECKUP_DEC` (banner, shown from 2 Dec, offer for website bookings made 5–15 Dec) and `CATARACT_AWARENESS` (pop-up, 2–31 Dec). It never changes rows that already exist, with one exception: on the run that adds new columns (such as the Hinglish ones), it fills those columns for these two campaigns, in empty cells only.
+
+**Upgrading a Sheet made before the Hinglish columns:** deploy the new Code.gs, then run `setup()` once. Until then the website keeps working and Hinglish visitors see the En text. The pop-up's Hinglish text is medical, so have the doctor check it like the website's Hindi text.
+
 **BlockedSlots tab:** reception normally blocks times from the dashboard. You can also add a row here by hand. Type the date as `2026-12-25` or `25/12/2026` (day first). Leave SlotTime blank to block the whole day.
 
 **Bookings tab:** you can read it at any time. Prefer the dashboard for changes, because it handles waitlist promotion. If you edit by hand, Status must be one of `Confirmed, Waitlisted, Cancelled, Arrived, Completed, NoShow`.
@@ -130,14 +150,15 @@ Error codes: `VALIDATION`, `DUPLICATE_PATIENT`, `PHONE_DAILY_LIMIT`, `SLOT_FULL`
 |---|---|---|
 | `ping` | none | `{service, time}` |
 | `getLocations` | none | `{locations:[{id, name, startTime, endTime, startLabel, endLabel, slotMinutes, slotsPerDay, closedDays:["Sunday"]}], daysAhead, bookingCutoffMinutes, waitlistCap, clinicWhatsApp}` |
+| `getCampaigns` | none | `{campaigns:[{id, type, startDate, endDate, offerStart, offerStartLabel, offerEndLabel, offerActive, titleHi, titleEn, bodyHi, bodyEn, imageUrl, ctaLabelHi, ctaLabelEn, offerTag}]}`: active campaigns for today |
 | `getAvailability` | `locationId` | `{locationId, locationName, slotMinutes, waitlistCap, bookingCutoffMinutes, generatedAt, days:[{date, label, isToday, slots:[{time, label, status, waitlistCount, waitlistOpen}]}]}`. `status` is `available`, `full`, `blocked` or `past` |
-| `book` | `name, phone, age, locationId, date, slotTime`; optional `reason, joinWaitlist, website` (honeypot, leave empty). `age` is a whole number 0–120 | `{bookingId, status, waitlistPos, locationId, locationName, date, dateLabel, slotTime, slotLabel, source}` |
+| `book` | `name, phone, age, locationId, date, slotTime`; optional `reason, joinWaitlist, website` (honeypot, leave empty). `age` is a whole number 0–120 | `{bookingId, status, waitlistPos, locationId, locationName, date, dateLabel, slotTime, slotLabel, source, offer}`. `offer` is the campaign's OfferTag when the booking was made during an offer, else `null` |
 | `login` | `password` | `{token, expiresAt}` |
 | `logout` | `token` | `{}` |
 
 ### Reception (every call needs `token`)
 
-`booking` below means `{bookingId, createdAt, name, phone, age, reason, locationId, date, dateLabel, slotTime, slotLabel, status, waitlistPos, source, notes, updatedAt, updatedBy}`.
+`booking` below means `{bookingId, createdAt, name, phone, age, reason, locationId, date, dateLabel, slotTime, slotLabel, status, waitlistPos, source, notes, updatedAt, updatedBy, offer}`.
 
 | Action | Params | Returns |
 |---|---|---|

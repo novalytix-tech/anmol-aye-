@@ -50,7 +50,7 @@ export const BlockSlotModal: React.FC<BlockSlotModalProps> = ({ defaultLocationI
         setErrors(NO_ERRORS);
       }}
       className={`flex-1 px-3 py-2 rounded-lg border text-sm font-semibold ${
-        wholeDay === value ? 'bg-navy border-navy text-white' : 'bg-white border-steel-border text-navy hover:border-teal'
+        wholeDay === value ? 'bg-teal border-teal text-white' : 'bg-white border-steel-border text-navy hover:border-teal'
       }`}
     >
       {label}

@@ -1,32 +1,45 @@
 import React from 'react';
-import { PATIENT_GUIDELINES } from '../data/clinicData';
+import { Trans } from 'react-i18next';
+import { useDoctor } from '../context/BranchContext';
+import { useLang } from '../lib/i18n';
 import { SectionHeader } from './common/SectionHeader';
-import { 
-  FileText, 
-  HelpCircle, 
-  Eye, 
-  CheckCircle2, 
-  ShieldAlert 
+import {
+  FileText,
+  HelpCircle,
+  Eye,
+  CheckCircle2,
+  ShieldAlert
 } from 'lucide-react';
 
+interface SeekItem {
+  title: string;
+  desc: string;
+}
+
 export const PatientGuide: React.FC = () => {
+  const { t } = useLang();
+  const doctor = useDoctor();
+  const whenToSeek = t('guide.seek.items', { returnObjects: true }) as SeekItem[];
+  const whatToBring = t('guide.bring.items', { returnObjects: true }) as string[];
+  const questionsToAsk = t('guide.ask.items', { returnObjects: true }) as string[];
+
   return (
-    <section 
-      id="patient-guide" 
+    <section
+      id="patient-guide"
       className="py-16 sm:py-24 relative"
       aria-labelledby="patient-guide-title"
     >
       <div className="site-container">
-        
+
         {/* Section Header */}
         <SectionHeader
-          eyebrow="Practical Patient Guidance"
-          title="Your Eye Health Deserves Attention."
-          description="A well-prepared eye consultation helps Dr. Deepa Tewari understand your visual lifestyle and medical history to provide tailored care."
+          eyebrow={t('guide.eyebrow')}
+          title={t('guide.title')}
+          description={t('guide.description', { doctor: doctor.name })}
         />
 
         {/* 1. Critical Medical Emergency Callout Banner (Prominent & Accessible) */}
-        <div 
+        <div
           role="alert"
           className="mb-12 rounded-2xl glass-panel border-l-4 border-l-red-500 p-6 sm:p-7"
         >
@@ -36,10 +49,14 @@ export const PatientGuide: React.FC = () => {
             </div>
             <div>
               <h3 className="font-display font-bold text-base sm:text-lg text-navy mb-1.5 flex items-center gap-2">
-                When to Seek Urgent Emergency Care
+                {t('guide.emergency.title')}
               </h3>
               <p className="text-xs sm:text-sm text-charcoal-muted leading-relaxed">
-                If you experience <strong className="text-navy">sudden painless vision loss</strong>, acute severe eye pain with nausea, sudden appearance of bright light flashes, or a dense shower of new floaters, please proceed directly to an emergency eye hospital. These symptoms indicate urgent conditions that require immediate emergency intervention rather than scheduled outpatient visits.
+                <Trans
+                  t={t}
+                  i18nKey="guide.emergency.body"
+                  components={{ b: <strong className="text-navy" /> }}
+                />
               </p>
             </div>
           </div>
@@ -47,7 +64,7 @@ export const PatientGuide: React.FC = () => {
 
         {/* 2. Three Editorial Information Columns: When to Seek, What to Bring, Questions to Ask */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
+
           {/* Card 1: Common Reasons to Seek Consultation */}
           <div className="glass-panel rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
             <div>
@@ -56,15 +73,15 @@ export const PatientGuide: React.FC = () => {
               </div>
 
               <h3 className="font-display text-lg font-bold text-navy mb-3">
-                Signs You Need an Eye Exam
+                {t('guide.seek.title')}
               </h3>
-              
+
               <p className="text-xs text-steel mb-5">
-                Subtle vision changes frequently occur gradually. Schedule a check-up if you notice:
+                {t('guide.seek.intro')}
               </p>
 
               <ul className="space-y-3.5 text-xs sm:text-sm text-charcoal">
-                {PATIENT_GUIDELINES.whenToSeek.map((item, idx) => (
+                {whenToSeek.map((item, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-teal shrink-0 mt-2" />
                     <div>
@@ -77,7 +94,7 @@ export const PatientGuide: React.FC = () => {
             </div>
 
             <div className="mt-6 pt-4 border-t border-steel/15 text-xs text-steel">
-              Regular annual check-ups are advised for patients over 40.
+              {t('guide.seek.footer')}
             </div>
           </div>
 
@@ -89,15 +106,15 @@ export const PatientGuide: React.FC = () => {
               </div>
 
               <h3 className="font-display text-lg font-bold text-navy mb-3">
-                What to Bring to the Clinic
+                {t('guide.bring.title')}
               </h3>
-              
+
               <p className="text-xs text-steel mb-5">
-                Carrying your prior ophthalmic and medical history ensures a comprehensive evaluation:
+                {t('guide.bring.intro')}
               </p>
 
               <div className="space-y-3">
-                {PATIENT_GUIDELINES.whatToBring.map((item, idx) => (
+                {whatToBring.map((item, idx) => (
                   <div key={idx} className="flex items-start gap-3 p-3 rounded-xl bg-white/60 border border-white">
                     <CheckCircle2 className="w-4 h-4 text-teal shrink-0 mt-0.5" />
                     <span className="text-xs sm:text-sm text-charcoal font-medium">{item}</span>
@@ -107,7 +124,7 @@ export const PatientGuide: React.FC = () => {
             </div>
 
             <div className="mt-6 pt-4 border-t border-steel/15 text-xs text-steel">
-              If your pupils are dilated during the exam, bring dark sunglasses for comfort afterwards.
+              {t('guide.bring.footer')}
             </div>
           </div>
 
@@ -119,15 +136,15 @@ export const PatientGuide: React.FC = () => {
               </div>
 
               <h3 className="font-display text-lg font-bold text-navy mb-3">
-                Questions for Your Doctor
+                {t('guide.ask.title')}
               </h3>
-              
+
               <p className="text-xs text-steel mb-5">
-                We encourage questions. Here are meaningful topics to discuss during your consultation:
+                {t('guide.ask.intro')}
               </p>
 
               <ul className="space-y-3 text-xs sm:text-sm text-charcoal-muted">
-                {PATIENT_GUIDELINES.questionsToAsk.map((q, idx) => (
+                {questionsToAsk.map((q, idx) => (
                   <li key={idx} className="flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-warm-ivory transition-colors">
                     <span className="font-mono text-xs font-semibold text-teal shrink-0">0{idx + 1}.</span>
                     <span className="leading-snug">{q}</span>
@@ -137,7 +154,7 @@ export const PatientGuide: React.FC = () => {
             </div>
 
             <div className="mt-6 pt-4 border-t border-steel/15 text-xs text-steel">
-              Our clinic strives to answer all your questions thoroughly without rushing.
+              {t('guide.ask.footer')}
             </div>
           </div>
 

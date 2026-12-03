@@ -66,7 +66,7 @@ export const Modal: React.FC<ModalProps> = ({ title, onClose, children, footer, 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-navy/50 backdrop-blur-[2px] sm:p-4 print:hidden"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-navy/30 backdrop-blur-[2px] sm:p-4 print:hidden"
       onMouseDown={e => {
         if (e.target === e.currentTarget) onClose();
       }}
