@@ -11,6 +11,7 @@
     "medical-review": "node scripts/medical-review.mjs"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "clsx": "^2.1.1",
     "i18next": "^27.2.10",
     "lucide-react": "^1.16.0",

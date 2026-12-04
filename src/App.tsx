@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { AboutDoctor } from './components/AboutDoctor';
@@ -65,6 +66,9 @@ export const App: React.FC = () => {
 
       {/* December offer pop-up (only while a campaign is active, once per session) */}
       <CampaignCard />
+
+      {/* Vercel Web Analytics: production builds only, so local development sends no traffic */}
+      {import.meta.env.PROD && <Analytics />}
     </div>
     </BranchProvider>
   );
