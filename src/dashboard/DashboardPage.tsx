@@ -211,7 +211,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
   );
 
   const ctx: DashboardContextValue = useMemo(
-    () => ({ admin, locations, waitlistCap: locationsData?.waitlistCap ?? 3, daysAhead: locationsData?.daysAhead ?? 3, today, nowMin, toast, locationName }),
+    () => ({ admin, locations, waitlistCap: locationsData?.waitlistCap ?? 3, daysAhead: locationsData?.daysAhead ?? 7, today, nowMin, toast, locationName }),
     [admin, locations, locationsData, today, nowMin, toast, locationName]
   );
 
@@ -308,7 +308,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ admin, onLogout })
   };
 
   // Main date selector: today plus the selected branch's next open days; nothing after that window.
-  const daysAhead = locationsData?.daysAhead ?? 3;
+  const daysAhead = locationsData?.daysAhead ?? 7;
   const bookingWindow = openWindow(today, closedWeekdays(locations.find(l => l.id === branch)?.closedDays), daysAhead);
   const quickDates = [today, ...bookingWindow.filter(d => d !== today)];
   const maxDate = bookingWindow[bookingWindow.length - 1] ?? today;

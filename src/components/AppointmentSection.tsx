@@ -14,7 +14,8 @@ import { useLang } from '../lib/i18n';
 import { WhatsAppIcon } from './common/WhatsAppIcon';
 import { DateStrip } from './booking/DateStrip';
 import { TimeGrid } from './booking/TimeGrid';
-import { AlertCircle, Clock, Gift, Hourglass, Loader2, Phone, RefreshCw, ShieldCheck, CalendarPlus } from 'lucide-react';
+import { AnalogClock } from './booking/AnalogClock';
+import { AlertCircle, Check, Gift, Hourglass, Loader2, MapPin, Phone, RefreshCw, ShieldCheck, CalendarPlus } from 'lucide-react';
 
 const BRANCH_IDS: BranchId[] = ['yashoda', 'kidwai'];
 /** Same rule as the backend: letters (any script), spaces, dots, hyphens, apostrophes */
@@ -76,7 +77,9 @@ const phoneError = (v: string): Msg | null => {
   return null;
 };
 
-const SECTION_LABEL = 'block text-[15px] font-semibold text-navy mb-2.5';
+const SECTION_LABEL = 'block text-[16px] font-bold text-navy mb-2.5';
+/** Light panel that sets the date and time steps apart from the rest of the form */
+const STEP_PANEL = 'rounded-2xl bg-[#F8FAFD] border border-[#E2EAF4] p-3 sm:p-4';
 const FIELD_LABEL = 'block text-[15px] font-semibold text-navy mb-1.5';
 const inputClass = (hasError: boolean) =>
   `w-full h-[52px] px-4 rounded-xl border bg-white text-[16px] text-navy placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-blue/20 transition-colors ${
@@ -394,7 +397,7 @@ export const AppointmentSection: React.FC = () => {
                     <span id={ids.clinicLabel} className={SECTION_LABEL}>
                       {t('booking.steps.clinic')}
                     </span>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                       {BRANCH_IDS.map(id => {
                         const selected = id === branchId;
                         const c = clinicFor(id, lang);
@@ -404,23 +407,42 @@ export const AppointmentSection: React.FC = () => {
                             type="button"
                             aria-pressed={selected}
                             onClick={() => selectBranch(id)}
-                            className={`min-h-[60px] px-3 py-2.5 rounded-xl border text-left transition-colors ${
-                              selected ? 'bg-blue border-blue text-white' : 'bg-white border-[#E5EAF1] text-navy hover:border-blue'
+                            className={`bk-ease bk-lift relative min-h-[96px] p-3 sm:p-3.5 rounded-2xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769E8]/45 focus-visible:ring-offset-2 ${
+                              selected ? 'bk-glass bk-chosen text-navy' : 'bk-glass text-navy hover:border-[#9DBBE6]'
                             }`}
                           >
-                            <span className="block text-[15px] font-semibold leading-snug">{c.area}</span>
-                            <span className={`block text-[13px] mt-0.5 ${selected ? 'text-white/90' : 'text-muted'}`}>{hoursFor(id)}</span>
+                            <span className="flex items-start justify-between gap-2">
+                              <span
+                                className={`bk-ease grid place-items-center w-9 h-9 rounded-xl ${
+                                  selected ? 'bg-[#1769E8] text-white shadow-[0_4px_10px_-4px_rgba(23,105,232,0.6)]' : 'bg-[#EAF3FF] text-[#1769E8]'
+                                }`}
+                                aria-hidden="true"
+                              >
+                                <MapPin className="w-[18px] h-[18px]" strokeWidth={2.2} />
+                              </span>
+                              {/* Checkmark: the chosen clinic is marked by shape as well as colour */}
+                              {selected ? (
+                                <span className="bk-settle grid place-items-center w-6 h-6 rounded-full bg-[#1769E8] text-white ring-2 ring-white" aria-hidden="true">
+                                  <Check className="w-3.5 h-3.5" strokeWidth={3} />
+                                </span>
+                              ) : (
+                                <span className="w-6 h-6 rounded-full border-2 border-[#C9D7EA] bg-white/70" aria-hidden="true" />
+                              )}
+                            </span>
+                            <span className="block mt-2 text-[15px] sm:text-[16px] font-bold leading-snug">{c.area}</span>
+                            <span className={`block text-[13px] mt-0.5 leading-snug ${selected ? 'text-[#1F4E9E] font-medium' : 'text-[#4A5B75]'}`}>{hoursFor(id)}</span>
                           </button>
                         );
                       })}
                     </div>
                   </div>
 
-                  <div id={ids.dates} tabIndex={-1} className="focus:outline-none">
+                  <div id={ids.dates} tabIndex={-1} className={`${STEP_PANEL} focus:outline-none`}>
                     <span id={ids.dateLabel} className={SECTION_LABEL}>
                       {t('booking.slots.dateLabel')}
                     </span>
                     <DateStrip
+                      locationId={branchId}
                       data={availability.data?.locationId === branchId ? availability.data : null}
                       status={availability.status}
                       loadError={availability.error}
@@ -433,11 +455,12 @@ export const AppointmentSection: React.FC = () => {
                     />
                   </div>
 
-                  <div>
+                  <div className={STEP_PANEL}>
                     <span id={ids.timeLabel} className={SECTION_LABEL}>
                       {t('booking.slots.timeLabel')}
                     </span>
                     <TimeGrid
+                      key={`${branchId}-${formData.preferredDate}`}
                       day={day}
                       selectedTime={formData.preferredTime}
                       joinWaitlist={formData.joinWaitlist}
@@ -472,40 +495,34 @@ export const AppointmentSection: React.FC = () => {
 
                 {/* Patient details and confirm */}
                 <div className="min-w-0 space-y-5 lg:border-l lg:border-[#E5EAF1] lg:pl-10">
-                  {/* The chosen time stays in view while the details are filled in */}
+                  {/* Appointment summary: stays in view while the details are filled in. The clock shows the
+                      chosen APPOINTMENT time (hands move to each newly picked slot), not the current time. */}
                   <div
                     aria-live="polite"
-                    className={`flex items-center gap-3 p-3.5 rounded-2xl border transition-colors duration-300 ${
-                      chosenSlot ? 'bg-[#EAF3FF] border-[#C5DAF7]' : 'bg-[#F5F8FC] border-[#E5EAF1]'
+                    className={`rounded-2xl border transition-colors duration-300 ${
+                      chosenSlot ? 'bg-[#EAF3FF] border-[#B9D3F5] p-4' : 'bg-[#F5F9FF] border-dashed border-[#B9CBE3] p-4'
                     }`}
                   >
-                    <span
-                      className={`grid place-items-center w-11 h-11 shrink-0 rounded-full transition-colors duration-300 ${
-                        chosenSlot ? 'bg-white text-blue shadow-[0_2px_8px_rgba(8,102,233,0.15)]' : 'bg-white text-[#A3AEBF]'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <Clock className="w-5 h-5" />
-                    </span>
                     {chosenSlot ? (
-                      // key: re-runs the short fade whenever another slot or date is chosen
-                      <span key={`${formData.preferredDate} ${formData.preferredTime}`} className="selected-time-in min-w-0">
-                        <span className="block text-[13px] font-medium text-[#52647D]">{t('booking.selectedTime')}</span>
-                        <span className="block mt-0.5 text-navy">
-                          <strong className="text-[19px] font-bold">{chosenSlot.label}</strong>
-                          <span className="text-[15px] font-medium">
-                            {' · '}
+                      <div className="flex items-center gap-4">
+                        <AnalogClock time={chosenSlot.time} className="w-[84px] h-[84px] sm:w-24 sm:h-24 shrink-0 drop-shadow-[0_4px_10px_rgba(8,102,233,0.18)]" />
+                        {/* key: re-runs the short fade whenever another slot or date is chosen */}
+                        <div key={`${formData.preferredDate} ${formData.preferredTime}`} className="selected-time-in min-w-0">
+                          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-blue">{t('booking.summary.heading')}</p>
+                          <p className="mt-0.5 font-display text-[30px] sm:text-[32px] font-bold text-navy leading-none tabular-nums">{chosenSlot.label}</p>
+                          <p className="mt-1.5 text-[15px] font-semibold text-[#2B3D5A]">
                             {formatDate(formData.preferredDate, { weekday: 'long', day: 'numeric', month: 'long' })}
-                          </span>
-                        </span>
-                        {formData.joinWaitlist && (
-                          <span className="block mt-1 text-[14px] text-muted">
-                            {t('booking.slots.waitlistHint', { pos: chosenSlot.waitlistCount + 1 })}
-                          </span>
-                        )}
-                      </span>
+                          </p>
+                          {formData.joinWaitlist && (
+                            <p className="mt-1 text-[14px] text-[#5A4500]">{t('booking.slots.waitlistHint', { pos: chosenSlot.waitlistCount + 1 })}</p>
+                          )}
+                        </div>
+                      </div>
                     ) : (
-                      <span className="text-[15px] text-muted">{t('booking.noTimeYet')}</span>
+                      <div className="flex items-center gap-3.5">
+                        <AnalogClock time="10:10" ticking={false} className="w-14 h-14 shrink-0 opacity-45 grayscale" />
+                        <p className="text-[15px] font-semibold text-[#2B3D5A]">{t('booking.summary.prompt')}</p>
+                      </div>
                     )}
                   </div>
 

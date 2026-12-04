@@ -171,7 +171,9 @@
         "blocked": "{{time}} – Unavailable"
       },
       "waitlistHint": "This time is full. You will join the waitlist at number {{pos}}.",
-      "pickDateFirst": "Choose a date to see the available times."
+      "pickDateFirst": "Choose a date to see the available times.",
+      "choose": "Choose appointment time",
+      "waitlistTag": "Waitlist"
     },
     "notice": {
       "slotGone": "The time you picked is no longer available. Please choose another slot.",
@@ -190,7 +192,15 @@
     },
     "progress": "Booking progress",
     "selectedTime": "Selected Appointment Time",
-    "noTimeYet": "No time selected yet"
+    "noTimeYet": "No time selected yet",
+    "summary": {
+      "heading": "Your appointment is at",
+      "prompt": "Select a date and a time to see your appointment here."
+    },
+    "calendar": {
+      "closedAria": "clinic closed",
+      "notOpenAria": "not open for booking yet"
+    }
   },
   "errors": {
     "generic": "Something went wrong. Please try again, or call the clinic.",
@@ -694,7 +704,8 @@
     "call": "Call Clinic",
     "bookAria": "Go to the appointment form",
     "book": "Book",
-    "top": "Scroll to top of page"
+    "top": "Scroll to top of page",
+    "callClinic": "Call clinic"
   },
   "tabs": {
     "label": "Quick actions",

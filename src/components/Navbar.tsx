@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useSyncExternalStore } from 'react';
 import { WhatsAppIcon } from './common/WhatsAppIcon';
 import { DoctorBrand } from './common/DoctorBrand';
 import { BranchSelector } from './common/BranchSelector';
@@ -14,6 +14,18 @@ import { BOOKING_HREF, hrefFor, linkTo, navigate, type PageId } from '../lib/rou
 import { Phone, Calendar, X, ChevronRight, Menu } from 'lucide-react';
 
 export const MENU_ID = 'site-menu';
+
+/** True at desktop width (>= 1024px, Tailwind's lg), kept in sync as the window is resized */
+const DESKTOP_QUERY = '(min-width: 1024px)';
+const useIsDesktop = () =>
+  useSyncExternalStore(
+    onChange => {
+      const mq = window.matchMedia(DESKTOP_QUERY);
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    },
+    () => window.matchMedia(DESKTOP_QUERY).matches
+  );
 
 /** Header links (desktop): one per page; the brand links home (addresses are in the hero) */
 const HEADER_LINKS: { page: PageId; key: string }[] = [
@@ -77,6 +89,7 @@ export const Navbar: React.FC<NavbarProps> = ({ menuOpen, onMenuChange, page }) 
     setTimeout(() => navigate(to, section), 60);
   };
 
+  const isDesktop = useIsDesktop();
   const whatsappInquiryUrl = `https://wa.me/${clinic.whatsappNumber}?text=${encodeURIComponent(
     t('nav.whatsappInquiry', { clinic: clinic.name, doctor: clinic.doctor.name })
   )}`;
@@ -145,16 +158,20 @@ export const Navbar: React.FC<NavbarProps> = ({ menuOpen, onMenuChange, page }) 
               <CalendarIcon size={18} className="shrink-0 text-white" />
               <span>{t('nav.book')}</span>
             </a>
-            <a
-              href={whatsappInquiryUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t('nav.chatWhatsApp')}
-              title={t('nav.chatWhatsApp')}
-              className="hidden lg:inline-flex icon-wa-badge w-10 h-10 xl:w-11 xl:h-11 border-2 border-[#25D366]"
-            >
-              <WhatsAppIcon variant="current" className="w-[21px] h-[21px] text-white" />
-            </a>
+            {/* Desktop only, and not rendered at all below 1024px. A CSS "hidden" cannot hide it:
+                .icon-wa-badge sets display after Tailwind's utilities. Phones reach WhatsApp from the bottom bar and the menu. */}
+            {isDesktop && (
+              <a
+                href={whatsappInquiryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t('nav.chatWhatsApp')}
+                title={t('nav.chatWhatsApp')}
+                className="icon-wa-badge w-10 h-10 xl:w-11 xl:h-11 border-2 border-[#25D366]"
+              >
+                <WhatsAppIcon variant="current" className="w-[21px] h-[21px] text-white" />
+              </a>
+            )}
           </div>
         </div>
       </header>

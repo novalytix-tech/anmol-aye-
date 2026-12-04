@@ -97,7 +97,7 @@ The `/exec` URL stays the same, so the website needs no change.
 
 | Key | Default | Meaning |
 |---|---|---|
-| DaysAhead | 3 | Bookable days, counting today |
+| DaysAhead | 7 | Bookable open days, counting today (the website shows a 7-day date row) |
 | BookingCutoffMinutes | 30 | Online booking closes this long before a slot starts |
 | WaitlistCapPerSlot | 3 | Maximum waitlisted patients per slot |
 | SessionHours | 12 | How long a reception login lasts |
@@ -181,7 +181,7 @@ Error codes: `VALIDATION`, `DUPLICATE_PATIENT`, `PHONE_DAILY_LIMIT`, `SLOT_FULL`
   - **Where the rules apply:** both rules also apply when reception changes a booking's name or phone, or moves it to another date.
   - **Reception exception:** reception walk-ins may go over the 3-per-phone limit, but can never double-book the same patient.
 - **Weekly closed days.** On a branch's ClosedDays (Sunday by default), `book`, `addWalkIn` and `reschedule` are rejected with `CLOSED_DAY`. `listBookings` marks the day `closed: true` and still lists any existing bookings.
-- **Booking window.** Online bookings are only for the next 3 **open** days (closed days are skipped, so on a Saturday the window is Saturday, Monday and Tuesday), and close 30 minutes before the slot. Reception walk-ins and reschedules use the same 3 open days (anything later returns `OUTSIDE_WINDOW`), and on today may use any slot whose end time (start + SlotMinutes) is still in the future, including the one running now. Slots that have ended return `SLOT_ENDED`; `listBookings` marks them `ended: true`. Past days are rejected (`PAST_DATE`). Blocking works from today up to 30 days ahead. `listBookings` works for any date, so history stays viewable.
+- **Booking window.** Online bookings are only for the next `DaysAhead` **open** days (default 7; closed days are skipped, so with 3 on a Saturday the window is Saturday, Monday and Tuesday), and close 30 minutes before the slot. The website's date row always shows today and the next six calendar days; days outside the window or closed are greyed out. Reception walk-ins and reschedules use the same window (anything later returns `OUTSIDE_WINDOW`), and on today may use any slot whose end time (start + SlotMinutes) is still in the future, including the one running now. Slots that have ended return `SLOT_ENDED`; `listBookings` marks them `ended: true`. Past days are rejected (`PAST_DATE`). Blocking works from today up to 30 days ahead. `listBookings` works for any date, so history stays viewable.
 - **Age.** Not part of booking. Online bookings (`book`) ignore any age, so the Age cell stays blank and the dashboard shows no age; the website can never get an age error. Reception may note an age on a walk-in (`addWalkIn`) or an edit (`updateBooking`): optional, and when given it must be a whole number from 0 to 120 (`VALIDATION`, field `age`). The Age column stays in the sheet (same position), so older bookings keep their ages and no other column moves.
 - **Abuse protection.** No more than 8 online booking attempts per mobile number per hour, counting successful and failed ones, so a family booking 3 people has room for mistakes. Bots that fill the hidden `website` field are rejected.
 - **Blocking.** Blocking a slot or day does not cancel existing bookings (`blockSlot` returns them as `affectedBookings`). When a confirmed patient is moved out of or cancelled from a blocked slot, nobody is promoted into it from the waitlist; the waitlist is only renumbered.

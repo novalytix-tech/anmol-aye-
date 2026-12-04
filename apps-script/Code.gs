@@ -125,7 +125,7 @@ const DEFAULT_CAMPAIGNS = [
 ];
 
 const DEFAULT_CONFIG = [
-  ['DaysAhead', 3, 'Bookable days, counting today (3 = today + next 2 days)'],
+  ['DaysAhead', 7, 'Bookable open days, counting today (7 = today + the next 6 open days)'],
   ['BookingCutoffMinutes', 30, 'Online booking closes this many minutes before a slot starts'],
   ['WaitlistCapPerSlot', 3, 'Maximum waitlisted patients per slot'],
   ['SessionHours', 12, 'How long a reception login stays valid'],
@@ -1567,8 +1567,12 @@ function deleteTestBookings() {
 function testAll() {
   const ctx = makeCtx_(new Date('2099-01-05T07:00:00+05:30'));
   ctx.test = true; // skips the per-phone rate limit
-  // The tests assume both clinics close on Sunday, whatever the Settings tab currently says.
-  const sundayClosed = c => c.locations.forEach(l => { l.closedDays = [0]; });
+  // The tests assume both clinics close on Sunday and a 3-open-day booking window, whatever the Settings
+  // and Config tabs currently say (the window checks below name exact dates for 3 days).
+  const sundayClosed = c => {
+    c.locations.forEach(l => { l.closedDays = [0]; });
+    c.cfg.DaysAhead = 3;
+  };
   sundayClosed(ctx);
   const active = ctx.locations.filter(l => l.active);
   const loc = active[0];

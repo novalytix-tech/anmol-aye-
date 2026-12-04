@@ -171,7 +171,9 @@
         "blocked": "{{time}} – Uplabdh nahi (Unavailable)"
       },
       "waitlistHint": "Yeh time bhara hua hai. Aap waitlist mein {{pos}} number par judenge.",
-      "pickDateFirst": "Samay dekhne ke liye pehle date chunein."
+      "pickDateFirst": "Samay dekhne ke liye pehle date chunein.",
+      "choose": "Appointment ka samay chunein",
+      "waitlistTag": "Waitlist"
     },
     "notice": {
       "slotGone": "Aapka chuna hua time ab khaali nahi hai. Kripya koi aur slot chunein.",
@@ -190,7 +192,15 @@
     },
     "progress": "Booking ki progress",
     "selectedTime": "Chuna gaya appointment samay",
-    "noTimeYet": "Abhi koi samay nahi chuna gaya"
+    "noTimeYet": "Abhi koi samay nahi chuna gaya",
+    "summary": {
+      "heading": "Aapke appointment ka samay",
+      "prompt": "Apna appointment yahan dekhne ke liye date aur time chunein."
+    },
+    "calendar": {
+      "closedAria": "clinic band hai",
+      "notOpenAria": "abhi booking shuru nahi hui"
+    }
   },
   "errors": {
     "generic": "Kuch gadbad ho gayi. Kripya phir se try karein, ya clinic ko call karein.",
@@ -694,7 +704,8 @@
     "call": "Call karein",
     "bookAria": "Appointment form par jaayein",
     "book": "Book karein",
-    "top": "Page mein sabse upar jaayein"
+    "top": "Page mein sabse upar jaayein",
+    "callClinic": "Clinic ko call karein"
   },
   "tabs": {
     "label": "Quick actions",

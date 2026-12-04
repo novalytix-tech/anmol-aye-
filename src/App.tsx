@@ -9,6 +9,7 @@ import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { FloatingQuickContact } from './components/FloatingQuickContact';
 import { BottomTabBar } from './components/BottomTabBar';
+import { FloatingCallButton } from './components/FloatingCallButton';
 import { CampaignCard } from './components/campaign/CampaignCard';
 import { GalleryPage } from './components/pages/GalleryPage';
 import { ContactPage } from './components/pages/ContactPage';
@@ -58,6 +59,8 @@ export const App: React.FC = () => {
 
       {/* Desktop: floating Call / WhatsApp / Book; phones use the tab bar instead */}
       <FloatingQuickContact />
+      {/* Phones/tablets: round call button just above the tab bar */}
+      <FloatingCallButton />
       <BottomTabBar page={page} />
 
       {/* December offer pop-up (only while a campaign is active, once per session) */}

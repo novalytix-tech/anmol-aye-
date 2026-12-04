@@ -196,7 +196,7 @@ export const Hero: React.FC = () => {
                   rel="noopener noreferrer"
                   aria-label={t('nav.chatWhatsApp')}
                   title={t('nav.chatWhatsApp')}
-                  className={`${HERO_CIRCLE} icon-wa-badge border-[#25D366] text-white anim-wa-glow`}
+                  className={`${HERO_CIRCLE} icon-wa-badge max-lg:!hidden border-[#25D366] text-white anim-wa-glow`}
                 >
                   <WhatsAppIcon variant="current" className="w-[26px] h-[26px] sm:w-[28px] sm:h-[28px] text-white" />
                 </a>
