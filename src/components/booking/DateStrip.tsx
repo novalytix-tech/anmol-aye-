@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertCircle, CalendarDays, Phone, RefreshCw } from 'lucide-react';
+import { AlertCircle, Phone, RefreshCw } from 'lucide-react';
 import type { ApiError, AvailabilityData } from '../../types';
 import { bookableCount } from '../../lib/slots';
 import { apiErrorMessage } from '../../lib/apiErrors';
@@ -20,6 +20,17 @@ const addDays = (ymd: string, n: number) => {
 /** 0 = Sunday, for a calendar date (no time-zone shift) */
 const weekdayOf = (ymd: string) => new Date(`${ymd}T12:00:00Z`).getUTCDay();
 
+/** First day of the strip: the backend's "today" when known (same calendar as its slots), else today in India */
+export const weekStart = (data: AvailabilityData | null) => data?.days.find(d => d.isToday)?.date ?? todayInIndia();
+
+/** "December 2026", or "December 2026 – January 2027" when the seven days run into the next month */
+export const weekHeading = (start: string, formatDate: (d: string, o: Intl.DateTimeFormatOptions) => string) => {
+  const monthOf = (d: string) => formatDate(d, { month: 'long', year: 'numeric' });
+  const first = monthOf(start);
+  const last = monthOf(addDays(start, DAYS_SHOWN - 1));
+  return first === last ? first : `${first} – ${last}`;
+};
+
 interface DateStripProps {
   /** The clinic shown (its weekly closed days come from the backend's Settings) */
   locationId: string;
@@ -37,8 +48,8 @@ interface DateStripProps {
 type DayState = 'selected' | 'open' | 'closed' | 'unavailable';
 
 /**
- * Compact week calendar: month and year, then today and the next six days under their weekday names
- * (worked out live, never hard-coded; a window that runs into the next month or year names both).
+ * Seven day cards: today and the next six days, each with its weekday, date and free times left (worked out
+ * live, never hard-coded; the month and year are in the card heading, see weekHeading).
  * A day can be picked only when the backend lists it with something bookable, so the booking window
  * (DaysAhead) is never extended. Sundays and the clinic's weekly closed days are red and cannot be picked;
  * full or not-yet-open days are grey. There is no navigation to other weeks.
@@ -58,7 +69,7 @@ export const DateStrip: React.FC<DateStripProps> = ({
   const { t, formatDate } = useLang();
   const locations = useLocationsData();
   // The backend's "today" wins when it is known (same calendar as its slots)
-  const start = data?.days.find(d => d.isToday)?.date ?? todayInIndia();
+  const start = weekStart(data);
   const dates = Array.from({ length: DAYS_SHOWN }, (_, i) => addDays(start, i));
 
   const closedNames = (locations?.locations.find(l => l.id === locationId)?.closedDays ?? []).map(d => d.trim().toLowerCase());
@@ -93,10 +104,6 @@ export const DateStrip: React.FC<DateStripProps> = ({
     );
   }
 
-  // "December 2026", or "December 2026 – January 2027" when the week runs into the next month
-  const monthOf = (d: string) => formatDate(d, { month: 'long', year: 'numeric' });
-  const heading = monthOf(dates[0]) === monthOf(dates[DAYS_SHOWN - 1]) ? monthOf(dates[0]) : `${monthOf(dates[0])} – ${monthOf(dates[DAYS_SHOWN - 1])}`;
-
   const cells = dates.map(date => {
     const day = data?.days.find(d => d.date === date);
     const bookable = day ? bookableCount(day) : 0;
@@ -116,70 +123,58 @@ export const DateStrip: React.FC<DateStripProps> = ({
   };
 
   return (
-    <div className="bk-glass rounded-2xl overflow-hidden">
-      {/* Month and year */}
-      <div className="relative flex items-center gap-2.5 px-3.5 py-2.5 bg-gradient-to-r from-[#FFF9EE] via-white/80 to-white/40">
-        <span className="grid place-items-center w-7 h-7 rounded-lg bg-[#FBEFD5] text-[#9A6B12]" aria-hidden="true">
-          <CalendarDays className="w-4 h-4" strokeWidth={2.2} />
-        </span>
-        <p className="text-[16px] font-bold tracking-tight text-navy" aria-hidden="true">
-          {heading}
-        </p>
-        {/* Champagne hairline */}
-        <span className="absolute left-3.5 right-3.5 bottom-0 h-px bg-gradient-to-r from-[#D9A441]/70 via-[#D9A441]/25 to-transparent" aria-hidden="true" />
-      </div>
-
-      <div role="group" aria-labelledby={labelId} className="grid grid-cols-7">
-        {cells.map(c => {
-          const weekday = formatDate(c.date, { weekday: 'short' });
-          const sunday = weekdayOf(c.date) === 0;
-          return (
-            <div key={c.date} className="flex flex-col items-stretch min-w-0">
-              {/* Weekday label */}
-              <span
-                className={`py-1.5 text-center text-[12px] sm:text-[13px] font-bold uppercase tracking-wide bg-[#EAF3FF]/70 border-b border-[#DCE7F5] truncate ${
-                  sunday || c.state === 'closed' ? 'text-[#B42318]' : 'text-[#3A4D6B]'
-                }`}
-                aria-hidden="true"
-              >
-                {weekday}
-              </span>
-              <button
-                type="button"
-                disabled={c.state === 'closed' || c.state === 'unavailable'}
-                aria-pressed={c.state === 'selected'}
-                aria-label={ariaFor(c)}
-                onClick={() => onSelect(c.date)}
-                className={`bk-ease group flex flex-col items-center justify-center gap-1 pt-2.5 pb-1.5 min-h-[60px] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1769E8]/50 ${
-                  c.state === 'closed' ? 'bg-[#FCEFEE]/80 cursor-not-allowed' : c.state === 'unavailable' ? 'bg-[#F2F4F8]/80 cursor-not-allowed' : 'hover:bg-[#EAF3FF]/60'
-                }`}
-              >
-                <span
-                  className={`bk-ease grid place-items-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border text-[17px] sm:text-[18px] font-bold tabular-nums ${
-                    c.state === 'selected'
-                      ? 'bk-fill bk-settle'
-                      : c.state === 'closed'
-                      ? 'border-transparent text-[#B42318] line-through decoration-2'
-                      : c.state === 'unavailable'
-                      ? 'border-transparent text-[#6B7A90]'
-                      : `bg-white/90 text-navy group-hover:bg-white group-hover:border-[#1769E8]/50 ${
-                          c.isToday ? 'border-[#D9A441] ring-2 ring-[#D9A441]/35' : 'border-[#D6E2F2]'
-                        }`
-                  }`}
-                >
-                  {formatDate(c.date, { day: 'numeric' })}
-                </span>
-                {/* Small bar under the chosen date: marked by shape as well as colour */}
-                <span
-                  className={`bk-ease block h-[3px] rounded-full ${c.state === 'selected' ? 'w-4 bg-[#1769E8]' : 'w-0 bg-transparent'}`}
-                  aria-hidden="true"
-                />
-                {!data && status === 'loading' && <span className="block h-1.5 w-6 rounded bg-[#E5EAF1] animate-pulse" aria-hidden="true" />}
-              </button>
-            </div>
-          );
-        })}
-      </div>
+    <div role="group" aria-labelledby={labelId} className="grid grid-cols-7 gap-1 min-[390px]:gap-1.5 sm:gap-2">
+      {cells.map(c => {
+        const selected = c.state === 'selected';
+        return (
+          <button
+            key={c.date}
+            type="button"
+            disabled={c.state === 'closed' || c.state === 'unavailable'}
+            aria-pressed={selected}
+            aria-label={ariaFor(c)}
+            onClick={() => onSelect(c.date)}
+            className={`bk-ease bk-spot flex flex-col items-center justify-start min-h-[84px] sm:min-h-[90px] px-0.5 pt-2 pb-1.5 rounded-xl sm:rounded-2xl border text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769E8]/50 focus-visible:ring-offset-1 ${
+              selected
+                ? 'bk-fill bk-settle'
+                : c.state === 'closed'
+                ? 'bg-[#FDEEEC] border-[#F3C5BF] text-[#B42318] cursor-not-allowed'
+                : c.state === 'unavailable'
+                ? 'bg-[#F2F4F8] border-[#E4E9F0] text-[#6B7A90] cursor-not-allowed'
+                : 'bg-[#EEF4FF] border-[#C9DAF3] text-navy hover:border-[#1769E8]/60 hover:bg-[#E6EFFF]'
+            }`}
+          >
+            <span
+              className={`text-[11px] sm:text-[12px] font-bold uppercase tracking-wide leading-none truncate max-w-full ${
+                selected ? 'text-white/90' : c.state === 'open' ? 'text-[#3A5A8C]' : ''
+              }`}
+              aria-hidden="true"
+            >
+              {formatDate(c.date, { weekday: 'short' })}
+            </span>
+            <span className="mt-1.5 text-[20px] sm:text-[24px] font-bold tabular-nums leading-none" aria-hidden="true">
+              {formatDate(c.date, { day: 'numeric' })}
+            </span>
+            {/* Free times left that day, straight from the backend (waitlist places are not counted) */}
+            <span className="mt-auto pt-1 flex flex-wrap justify-center gap-x-[3px] text-[10px] sm:text-[11.5px] font-semibold leading-tight" aria-hidden="true">
+              {c.state === 'closed' ? (
+                t('booking.calendar.closed')
+              ) : data && c.inWindow ? (
+                c.open > 0 ? (
+                  <>
+                    <span className={`tabular-nums font-bold ${selected ? 'text-white' : c.open <= 3 ? 'text-[#8A5A00]' : 'text-[#3A5A8C]'}`}>{c.open}</span>
+                    <span className={selected ? 'text-white/90' : 'text-[#4A5B75]'}>{t('booking.calendar.leftWord')}</span>
+                  </>
+                ) : (
+                  <span className={selected ? 'text-white/90' : ''}>{t('booking.calendar.full')}</span>
+                )
+              ) : !data && status === 'loading' ? (
+                <span className="block h-1.5 w-6 rounded bg-[#DCE5F2] animate-pulse" />
+              ) : null}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 };

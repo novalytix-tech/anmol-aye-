@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "{{doctor}} | Eye Surgeon | {{clinic}}, {{area}}, Kanpur"
+    "title": "Dr. Deepa Tewari | Eye Surgeon & Phaco Specialist"
   },
   "lang": {
     "label": "Language",
@@ -133,7 +133,29 @@
       "text": "Choose your clinic, a date and an open time slot to book your consultation. Slots are shown live, and you get a Booking ID as soon as you submit."
     },
     "steps": {
-      "clinic": "Clinic"
+      "clinic": "Clinic",
+      "details": "Patient details"
+    },
+    "track": {
+      "clinic": "Clinic",
+      "date": "Date",
+      "time": "Time",
+      "name": "Name",
+      "mobile": "Mobile",
+      "done": "done",
+      "todo": "not done yet"
+    },
+    "bar": {
+      "label": "Your booking",
+      "ready": "All set: tap to confirm",
+      "noTime": "No time chosen yet",
+      "need": {
+        "date": "Next: choose a date",
+        "time": "Next: choose a time",
+        "name": "Next: enter the patient's name",
+        "mobile": "Next: enter a valid mobile number",
+        "consent": "Next: tick the consent box"
+      }
     },
     "fields": {
       "name": {
@@ -142,9 +164,10 @@
       },
       "phone": {
         "label": "Mobile number",
-        "placeholder": "Enter 10-digit mobile number"
+        "placeholder": "10-digit mobile number",
+        "help": "Confirmation comes on this number by call / WhatsApp"
       },
-      "consent": "I consent to {{clinic}} contacting me via phone call or WhatsApp regarding this appointment."
+      "consent": "I agree that the clinic may contact me on the provided mobile number by phone call or WhatsApp regarding this appointment."
     },
     "validation": {
       "nameRequired": "Please enter the patient's name.",
@@ -172,8 +195,10 @@
       },
       "waitlistHint": "This time is full. You will join the waitlist at number {{pos}}.",
       "pickDateFirst": "Choose a date to see the available times.",
-      "choose": "Choose appointment time",
-      "waitlistTag": "Waitlist"
+      "waitlistTag": "Waitlist",
+      "earliest": "Earliest",
+      "swipeHint": "Swipe to see more times",
+      "pickHint": "Pick a time"
     },
     "notice": {
       "slotGone": "The time you picked is no longer available. Please choose another slot.",
@@ -199,7 +224,16 @@
     },
     "calendar": {
       "closedAria": "clinic closed",
-      "notOpenAria": "not open for booking yet"
+      "notOpenAria": "not open for booking yet",
+      "leftWord": "left",
+      "full": "Full",
+      "closed": "Closed"
+    },
+    "legend": {
+      "open": "Open",
+      "selected": "Selected",
+      "waitlist": "Waitlist",
+      "unavailable": "Unavailable"
     }
   },
   "errors": {
@@ -685,18 +719,15 @@
     }
   },
   "footer": {
-    "about": "Phaco (cataract) surgery, refractive care and complete eye check-ups by <b>{{doctor}} ({{credentials}})</b> at {{clinic}}, {{area}}, {{city}}.",
-    "badge": "Local Medical Practice · Uttar Pradesh",
-    "navigation": "Navigation",
-    "aboutDoctor": "About {{doctor}}",
-    "servicesTitle": "Clinical Services",
-    "viewAllServices": "+ View all {{count}} clinical services",
-    "addressHours": "Clinic Address & Hours",
-    "address": "{{address}}.",
+    "navigation": "Quick Links",
     "whatsapp": "WhatsApp: {{number}}",
-    "verify": "* Please confirm before visiting",
     "copyright": "© {{year}} {{doctor}}. All rights reserved.",
-    "tagline": "{{doctor}} ({{credentials}}) · {{clinic1}}, {{area1}} · {{clinic2}}, {{area2}}"
+    "doctorBlurb": "Eye surgeon and phaco specialist in Kanpur: cataract (phaco) surgery, computerised eye testing, and glaucoma, retina and squint care.",
+    "clinicTitle": "Clinic",
+    "locations": "Locations",
+    "follow": "Follow",
+    "socialAria": "{{name}} (opens in a new tab)",
+    "phone": "Phone: {{number}}"
   },
   "quick": {
     "label": "Quick contact",

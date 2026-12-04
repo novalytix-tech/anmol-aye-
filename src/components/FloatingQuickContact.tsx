@@ -33,7 +33,7 @@ export const FloatingQuickContact: React.FC = () => {
   return (
     <aside 
       aria-label={t('quick.label')}
-      className="hidden lg:flex fixed bottom-4 right-4 z-40 flex-col items-end gap-2.5 animate-in fade-in slide-in-from-bottom-3 duration-300"
+      className="hidden lg:flex fixed bottom-4 right-4 z-40 flex-col items-end gap-2.5 animate-in fade-in slide-in-from-bottom-3 duration-300 float-contact"
     >
       {/* Floating Action Pill Container - every action shares one height, icon size and gap */}
       <div className="glass-nav flex items-center gap-1.5 p-1.5 rounded-full shadow-elevated border border-line">

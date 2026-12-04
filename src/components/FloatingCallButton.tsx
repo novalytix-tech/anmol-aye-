@@ -19,7 +19,7 @@ export const FloatingCallButton: React.FC = () => {
       href={`tel:${phone.raw}`}
       aria-label={t('quick.callAria', { number: phone.number })}
       title={t('quick.callClinic')}
-      className="lg:hidden fixed z-40 grid place-items-center w-14 h-14 rounded-full bg-[#79502F] text-white border-2 border-white shadow-[0_6px_18px_rgba(121,80,47,0.45)] active:scale-95 transition-transform duration-200 print:hidden"
+      className="lg:hidden fixed z-40 grid place-items-center w-14 h-14 rounded-full bg-[#79502F] text-white border-2 border-white shadow-[0_6px_18px_rgba(121,80,47,0.45)] active:scale-95 transition-transform duration-200 print:hidden float-contact"
       style={{ bottom: 'calc(var(--tabbar-h) + 14px)', right: 'max(1rem, env(safe-area-inset-right))' }}
     >
       <Phone className="w-6 h-6 text-white anim-call-ring" strokeWidth={2.2} aria-hidden="true" />

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "{{doctor}} | Eye Surgeon | {{clinic}}, {{area}}, Kanpur"
+    "title": "Dr. Deepa Tewari | Eye Surgeon & Phaco Specialist"
   },
   "lang": {
     "label": "Bhasha",
@@ -133,7 +133,29 @@
       "text": "Apna clinic, date aur khaali time slot chunkar appointment book karein. Khaali slots live dikhte hain, aur form bhejte hi aapko Booking ID mil jaati hai."
     },
     "steps": {
-      "clinic": "Clinic"
+      "clinic": "Clinic",
+      "details": "Patient ki jaankari"
+    },
+    "track": {
+      "clinic": "Clinic",
+      "date": "Date",
+      "time": "Samay",
+      "name": "Naam",
+      "mobile": "Mobile",
+      "done": "poora",
+      "todo": "baaki"
+    },
+    "bar": {
+      "label": "Aapki booking",
+      "ready": "Sab taiyaar hai: confirm karne ke liye dabayein",
+      "noTime": "Abhi samay nahi chuna",
+      "need": {
+        "date": "Agla: date chunein",
+        "time": "Agla: samay chunein",
+        "name": "Agla: patient ka naam likhein",
+        "mobile": "Agla: sahi mobile number likhein",
+        "consent": "Agla: sahmati wale box par tick karein"
+      }
     },
     "fields": {
       "name": {
@@ -142,9 +164,10 @@
       },
       "phone": {
         "label": "Mobile number",
-        "placeholder": "10-digit mobile number likhein"
+        "placeholder": "10-digit mobile number likhein",
+        "help": "Confirmation isi number par call / WhatsApp se aayegi"
       },
-      "consent": "Main sahmati deta/deti hoon ki {{clinic}} is appointment ke baare mein mujhse phone call ya WhatsApp par sampark kar sakta hai."
+      "consent": "Main sahmati deta/deti hoon ki clinic is appointment ke baare mein mujhse diye gaye mobile number par phone call ya WhatsApp ke zariye sampark kar sakta hai."
     },
     "validation": {
       "nameRequired": "Kripya patient ka naam likhein.",
@@ -172,8 +195,10 @@
       },
       "waitlistHint": "Yeh time bhara hua hai. Aap waitlist mein {{pos}} number par judenge.",
       "pickDateFirst": "Samay dekhne ke liye pehle date chunein.",
-      "choose": "Appointment ka samay chunein",
-      "waitlistTag": "Waitlist"
+      "waitlistTag": "Waitlist",
+      "earliest": "Sabse jaldi",
+      "swipeHint": "Aur samay dekhne ke liye swipe karein",
+      "pickHint": "Samay chunein"
     },
     "notice": {
       "slotGone": "Aapka chuna hua time ab khaali nahi hai. Kripya koi aur slot chunein.",
@@ -199,7 +224,16 @@
     },
     "calendar": {
       "closedAria": "clinic band hai",
-      "notOpenAria": "abhi booking shuru nahi hui"
+      "notOpenAria": "abhi booking shuru nahi hui",
+      "leftWord": "khaali",
+      "full": "Full",
+      "closed": "Band"
+    },
+    "legend": {
+      "open": "Khaali",
+      "selected": "Chuna gaya",
+      "waitlist": "Waitlist",
+      "unavailable": "Uplabdh nahi"
     }
   },
   "errors": {
@@ -685,18 +719,15 @@
     }
   },
   "footer": {
-    "about": "<b>{{doctor}} ({{credentials}})</b> dwara {{clinic}}, {{area}}, {{city}} mein phaco (motiyabind) operation, refractive care aur aankhon ki poori jaanch.",
-    "badge": "Local clinic · Uttar Pradesh",
-    "navigation": "Links",
-    "aboutDoctor": "{{doctor}} ke baare mein",
-    "servicesTitle": "Clinic ki sevayein",
-    "viewAllServices": "+ Sabhi {{count}} sevayein dekhein",
-    "addressHours": "Clinic ka pata aur samay",
-    "address": "{{address}}.",
+    "navigation": "Quick links",
     "whatsapp": "WhatsApp: {{number}}",
-    "verify": "* Aane se pehle call karke pakka kar lein",
     "copyright": "© {{year}} {{doctor}}. All rights reserved.",
-    "tagline": "{{doctor}} ({{credentials}}) · {{clinic1}}, {{area1}} · {{clinic2}}, {{area2}}"
+    "doctorBlurb": "Kanpur mein eye surgeon aur phaco specialist: motiyabind (phaco) operation, computerised aankhon ki jaanch, aur glaucoma, retina va squint ka ilaaj.",
+    "clinicTitle": "Clinic",
+    "locations": "Locations",
+    "follow": "Follow karein",
+    "socialAria": "{{name}} (naye tab mein khulega)",
+    "phone": "Phone: {{number}}"
   },
   "quick": {
     "label": "Jaldi sampark karein",
