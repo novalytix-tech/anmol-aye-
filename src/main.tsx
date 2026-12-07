@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { initI18n } from './lib/i18n';
+import { initGa } from './lib/ga';
 import './index.css';
 
 // The reception dashboard is a separate lazy chunk, so none of its code is in the site bundle.
@@ -44,5 +45,7 @@ const render = () =>
 if (isDashboard) {
   render();
 } else {
+  // Google Analytics 4 for the public site only, and only when VITE_GA_ID is set
+  initGa();
   void initI18n().then(render);
 }
