@@ -115,14 +115,16 @@ export const BRANCHES = {
       area: "Yashoda Nagar",
       city: "Kanpur",
       state: "Uttar Pradesh",
-      pincode: "",
+      pincode: "208011",
       country: "India",
       landmark: "Near Shukla Bakery & Central Bank",
       full: "Shukla Bakery, near Central Bank, Yashoda Nagar, Kanpur"
     },
     shortAddress: "Shukla Bakery, near Central Bank, Yashoda Nagar, Kanpur",
     landmarkShort: "Near Shukla Bakery & Central Bank",
-    googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Anmol+Eye+Clinic+Shukla+Bakery+Central+Bank+Yashoda+Nagar+Kanpur",
+    googleMapsUrl: "https://www.google.com/maps/place/Anmol+Eye+Clinic/@26.4135876,80.32773,17z/data=!3m1!4b1!4m6!3m5!1s0x399c4740a80ab26f:0x94992e1675f6585!8m2!3d26.4135828!4d80.3303049!16s%2Fg%2F11qg9352wc",
+    /** Google Maps listing coordinates (confirmed by the clinic) */
+    geo: { latitude: 26.4135828, longitude: 80.3303049 },
     mapEmbedQuery: "Anmol+Eye+Clinic+Shukla+Bakery+Yashoda+Nagar+Kanpur"
   },
   kidwai: {
@@ -142,14 +144,16 @@ export const BRANCHES = {
       area: "Kidwai Nagar",
       city: "Kanpur",
       state: "Uttar Pradesh",
-      pincode: "",
+      pincode: "208011",
       country: "India",
       landmark: "Side No. 1, Kidwai Nagar",
       full: "Hemlata Clinic, Side No. 1, Kidwai Nagar, Kanpur"
     },
     shortAddress: "Hemlata Clinic, Side No. 1, Kidwai Nagar, Kanpur",
     landmarkShort: "Side No. 1, Kidwai Nagar",
-    googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Hemlata+Clinic+Side+No+1+Kidwai+Nagar+Kanpur",
+    googleMapsUrl: "https://www.google.com/maps/place/Hemlata+Clinic/@26.4360015,80.3297048,19.34z/data=!4m10!1m2!2m1!1shemlata+Eye+Clinic!3m6!1s0x399c47001d8bcbdf:0x245cc93f7a23fd8c!8m2!3d26.435886!4d80.330418!16s%2Fg%2F11lv8yqwng",
+    /** Google Maps listing coordinates (confirmed by the clinic) */
+    geo: { latitude: 26.435886, longitude: 80.330418 },
     mapEmbedQuery: "Hemlata+Clinic+Side+No+1+Kidwai+Nagar+Kanpur"
   }
 };

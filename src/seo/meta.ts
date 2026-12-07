@@ -3,8 +3,8 @@
  * scripts/prerender.mjs writes it into each page's static HTML; useRouteMeta (src/seo/useRouteMeta.ts)
  * keeps the title, description and canonical in step during in-app navigation.
  *
- * Facts come from src/data/clinicData.ts and src/lib/schedule.ts only. Unknown facts (map coordinates,
- * PIN codes) are left out rather than guessed; see TODO notes.
+ * Facts (addresses, PIN codes, map coordinates, hours) come from src/data/clinicData.ts and
+ * src/lib/schedule.ts only, never guessed.
  */
 import { BRANCHES, CLINIC_INFO, DOCTOR, type BranchId } from '../data/clinicData';
 import { SCHEDULE_FALLBACK } from '../lib/schedule';
@@ -124,6 +124,7 @@ export const ROUTE_META: Record<PageId, RouteMeta> = {
     title: 'Page not found | Dr. Deepa Tewari',
     description: 'This page does not exist. Go to the home page or book an appointment with Dr. Deepa Tewari in Kanpur.',
     crumb: 'Page not found',
+    english: true,
     noindex: true,
   },
 };
@@ -137,7 +138,7 @@ export const urlFor = (page: PageId) => SITE + (PAGE_PATHS[page] === '/' ? '/' :
 const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 export const openDays = (branch: BranchId) => WEEK.filter(d => !SCHEDULE_FALLBACK[branch].closed.includes(d));
 
-/** "Every day, 11:00 AM – 2:00 PM" / "Monday to Friday, 6:00 PM – 8:00 PM (closed Saturday and Sunday)" */
+/** "Monday to Saturday, 11:00 AM – 2:00 PM (closed Sunday)" / "Monday to Friday, 6:00 PM – 8:00 PM (closed Saturday and Sunday)" */
 export const hoursText = (branch: BranchId) => {
   const fb = SCHEDULE_FALLBACK[branch];
   const days = openDays(branch);
@@ -166,10 +167,10 @@ const clinicSchema = (b: BranchId) => {
       streetAddress: c.address.street,
       addressLocality: `${c.address.area}, ${c.address.city}`,
       addressRegion: c.address.state,
+      postalCode: c.address.pincode,
       addressCountry: 'IN',
-      // TODO: postalCode (PIN) not confirmed
     },
-    // TODO: geo (latitude / longitude) not confirmed, so it is left out
+    geo: { '@type': 'GeoCoordinates', latitude: c.geo.latitude, longitude: c.geo.longitude },
     hasMap: c.googleMapsUrl,
     openingHoursSpecification: [
       { '@type': 'OpeningHoursSpecification', dayOfWeek: openDays(b), opens: fb.start, closes: fb.end },
@@ -269,7 +270,8 @@ export const llmsTxt = () => {
   const phone = CLINIC_INFO.phones[0].number;
   const clinic = (b: BranchId) => {
     const c = BRANCHES[b];
-    const address = c.address.full.startsWith(c.name) ? c.address.full : `${c.name}, ${c.address.full}`;
+    const full = `${c.address.full} ${c.address.pincode}`;
+    const address = full.startsWith(c.name) ? full : `${c.name}, ${full}`;
     return `- ${address}. Hours: ${hoursText(b)}. Page: ${urlFor(CLINIC_PAGE_FOR[b])}`;
   };
   return [

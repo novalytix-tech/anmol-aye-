@@ -79,7 +79,9 @@ export const ClinicCard: React.FC<{ branch: BranchId; headingLevel?: 'h2' | 'h3'
       <ul className="mt-3 space-y-2.5 text-[15px] text-body">
         <li className="flex items-start gap-2.5">
           <MapPin className="w-4 h-4 mt-1 shrink-0 text-blue" aria-hidden="true" />
-          <address className="not-italic">{c.address.full}</address>
+          <address className="not-italic">
+            {c.address.full} {c.address.pincode}
+          </address>
         </li>
         <li className="flex items-start gap-2.5">
           <Clock className="w-4 h-4 mt-1 shrink-0 text-blue" aria-hidden="true" />

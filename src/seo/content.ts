@@ -45,7 +45,7 @@ export const SERVICE_CONTENT: Record<ServicePageId, ServiceContent> = {
   cataract: {
     h1: 'Cataract Surgery in Kanpur (Phaco)',
     answer:
-      'Cataract surgery with Dr. Deepa Tewari in Kanpur is done by phacoemulsification (phaco). The cloudy natural lens is broken up through a very small opening and replaced with a clear artificial lens (IOL). Dr. Tewari, an eye surgeon (MBBS, DNB), first examines your eyes to decide whether surgery is needed and when.',
+      'Cataract surgery with Dr. Deepa Tewari in Kanpur is done by phacoemulsification (phaco), in the clinic itself. The cloudy natural lens is broken up through a very small opening and replaced with a clear artificial lens (IOL). Dr. Tewari, an eye surgeon (MBBS, DNB), first examines your eyes to decide whether surgery is needed and when.',
     sections: [
       {
         heading: 'Signs of a cataract',
@@ -76,7 +76,7 @@ export const SERVICE_CONTENT: Record<ServicePageId, ServiceContent> = {
           'Tests and measurements before surgery to choose the right lens',
           'The operation is usually done under local anaesthesia (numbing), and most people go home the same day',
           'Eye drops and a few follow-up visits after surgery',
-          'Your doctor will explain where the surgery is done and how to prepare', // TODO: confirm where surgery is performed
+          'The surgery is done in the clinic itself; the clinic tells you how to prepare and what to bring on the day',
         ],
       },
     ],
@@ -86,8 +86,8 @@ export const SERVICE_CONTENT: Record<ServicePageId, ServiceContent> = {
         a: 'Surgery is usually advised when the cataract makes daily tasks like reading, driving or recognising faces difficult. The doctor decides the timing after examining your eyes; there is normally no need to wait for the cataract to become "ripe".',
       },
       {
-        q: 'What is phaco surgery?',
-        a: 'Phacoemulsification (phaco) is the modern method of cataract surgery. The cloudy lens is broken up with ultrasound through a very small opening and replaced with a clear artificial lens (IOL).',
+        q: 'Where is the cataract surgery done?',
+        a: 'In the clinic itself. Phaco (phacoemulsification) is the modern method: the cloudy lens is broken up with ultrasound through a very small opening and replaced with a clear artificial lens (IOL). The clinic tells you how to prepare.',
       },
       {
         q: 'Is cataract surgery painful?',
@@ -235,7 +235,7 @@ export const SERVICE_CONTENT: Record<ServicePageId, ServiceContent> = {
   retina: {
     h1: 'Retina and Diabetic Eye Check-up in Kanpur',
     answer:
-      'A retina check examines the back of the eye, where diabetes and high blood pressure can cause damage before you notice any change in vision. People with diabetes are generally advised to have a dilated eye check at least once a year. Dr. Deepa Tewari offers retina examinations at both Kanpur clinics.',
+      'A retina check examines the back of the eye, where diabetes and high blood pressure can cause damage before you notice any change in vision. People with diabetes are generally advised to have a dilated eye check at least once a year. At both Kanpur clinics, Dr. Deepa Tewari offers retina check-ups, diagnosis and treatment advice.',
     sections: [
       {
         heading: 'Who needs a retina check',
@@ -253,7 +253,7 @@ export const SERVICE_CONTENT: Record<ServicePageId, ServiceContent> = {
           'Drops widen (dilate) the pupil so the doctor can see the retina clearly',
           'The doctor examines the retina and the optic nerve',
           'Good control of blood sugar and blood pressure protects the eyes',
-          'If treatment such as laser or injections is needed, the doctor explains the options and, where required, refers you onward', // TODO: confirm which retina treatments are offered
+          'The doctor explains the findings and gives treatment advice; if further treatment is needed, it is arranged for you',
         ],
       },
       {
@@ -284,7 +284,7 @@ export const SERVICE_CONTENT: Record<ServicePageId, ServiceContent> = {
       },
       {
         q: 'Can diabetic eye damage be treated?',
-        a: 'Yes, early treatment can help protect vision. The doctor will explain what is needed for your eyes and, if required, refer you for further treatment.',
+        a: 'Yes, early treatment can help protect vision. The doctor will explain the findings and the treatment advice for your eyes, and arrange further treatment if it is needed.',
       },
     ],
     related: ['glaucoma', 'cataract', 'eyeTest', 'about'],
@@ -364,11 +364,11 @@ export const CLINIC_CONTENT: Record<ClinicPageId, ClinicContent> = {
     branch: 'yashoda',
     h1: 'Eye Clinic in Yashoda Nagar, Kanpur',
     intro:
-      'Anmol Eye Clinic in Yashoda Nagar, Kanpur is one of the two clinics where Dr. Deepa Tewari (MBBS, DNB), eye surgeon and phaco specialist, sees patients. Services include cataract (phaco) consultation, computerized eye testing, glaucoma, retina and squint care.',
+      'Anmol Eye Clinic in Yashoda Nagar, Kanpur is one of the two clinics where Dr. Deepa Tewari (MBBS, DNB), eye surgeon and phaco specialist, sees patients. It is listed on Google Maps as Anmol Eye Clinic. Services include cataract (phaco) consultation, computerized eye testing, glaucoma, retina and squint care.',
     faqs: [
       {
         q: 'Where is Anmol Eye Clinic in Yashoda Nagar?',
-        a: 'Near Shukla Bakery and Central Bank, Yashoda Nagar, Kanpur. Use the map link on this page for directions.',
+        a: 'Shukla Bakery, near Central Bank, Yashoda Nagar, Kanpur 208011. On Google Maps it is listed as Anmol Eye Clinic; use the directions link on this page.',
       },
       {
         q: 'Do I need an appointment?',
@@ -388,11 +388,11 @@ export const CLINIC_CONTENT: Record<ClinicPageId, ClinicContent> = {
     branch: 'kidwai',
     h1: 'Eye Clinic in Kidwai Nagar, Kanpur',
     intro:
-      'Hemlata Clinic in Kidwai Nagar, Kanpur is one of the two clinics where Dr. Deepa Tewari (MBBS, DNB), eye surgeon and phaco specialist, sees patients in the evening. Services include cataract (phaco) consultation, computerized eye testing, glaucoma, retina and squint care.',
+      'Hemlata Clinic in Kidwai Nagar, Kanpur is one of the two clinics where Dr. Deepa Tewari (MBBS, DNB), eye surgeon and phaco specialist, sees patients in the evening. It is also listed on Google Maps as Hemlata Clinic. Services include cataract (phaco) consultation, computerized eye testing, glaucoma, retina and squint care.',
     faqs: [
       {
         q: 'Where is Hemlata Clinic in Kidwai Nagar?',
-        a: 'Hemlata Clinic, Side No. 1, Kidwai Nagar, Kanpur. Use the map link on this page for directions.',
+        a: 'Hemlata Clinic, Side No. 1, Kidwai Nagar, Kanpur 208011. On Google Maps it is listed as Hemlata Clinic; use the directions link on this page.',
       },
       {
         q: 'Do I need an appointment?',

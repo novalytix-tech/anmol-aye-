@@ -27,22 +27,29 @@ const write = (file, content) => {
   console.log(`  prerendered ${file}`);
 };
 
-const pageHtml = page => {
-  const { html, head } = ssr.render(page);
-  return template.replace(SEO_BLOCK, head).replace(ROOT_DIV, `<div id="root">${html}</div>`);
+const HTML_TAG = /<html lang="[^"]*"/;
+if (!HTML_TAG.test(template)) throw new Error('dist/index.html has no <html lang="..."> tag');
+
+// <html lang> = the page's main language (en for the English pages, hi for the Hindi ones)
+const pageHtml = async page => {
+  const { html, head, lang } = await ssr.render(page);
+  return template
+    .replace(HTML_TAG, `<html lang="${lang}"`)
+    .replace(SEO_BLOCK, head)
+    .replace(ROOT_DIV, `<div id="root">${html}</div>`);
 };
 
 for (const page of ssr.PUBLIC_PAGES) {
   const path = ssr.PAGE_PATHS[page];
-  write(path === '/' ? 'index.html' : `${path.slice(1)}/index.html`, pageHtml(page));
+  write(path === '/' ? 'index.html' : `${path.slice(1)}/index.html`, await pageHtml(page));
 }
 // Vercel serves this with a 404 status for any path that has no file
-write('404.html', pageHtml('notFound'));
+write('404.html', await pageHtml('notFound'));
 
 // Reception dashboard: the same app shell, never indexed, nothing prerendered (it needs a login)
 write(
   'dashboard/index.html',
-  template.replace(
+  template.replace(HTML_TAG, '<html lang="en"').replace(
     SEO_BLOCK,
     '<title>Reception dashboard</title>\n    <meta name="robots" content="noindex, nofollow" />'
   )
