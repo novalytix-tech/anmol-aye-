@@ -38,6 +38,9 @@ export interface ServiceContent {
   };
 }
 
+/** Where cataract surgery is done (confirmed by the clinic): Anmol Eye Clinic, Yashoda Nagar */
+export const CATARACT_SURGERY_BRANCH = 'yashoda' as const;
+
 export const SERVICE_PAGES: ServicePageId[] = ['cataract', 'eyeTest', 'glaucoma', 'retina', 'squint'];
 export const CLINIC_PAGES: ClinicPageId[] = ['yashodaClinic', 'kidwaiClinic'];
 
@@ -45,7 +48,7 @@ export const SERVICE_CONTENT: Record<ServicePageId, ServiceContent> = {
   cataract: {
     h1: 'Cataract Surgery in Kanpur (Phaco)',
     answer:
-      'Cataract surgery with Dr. Deepa Tewari in Kanpur is done by phacoemulsification (phaco), in the clinic itself. The cloudy natural lens is broken up through a very small opening and replaced with a clear artificial lens (IOL). Dr. Tewari, an eye surgeon (MBBS, DNB), first examines your eyes to decide whether surgery is needed and when.',
+      'Cataract surgery with Dr. Deepa Tewari in Kanpur is done by phacoemulsification (phaco) at Anmol Eye Clinic, Yashoda Nagar. The cloudy natural lens is broken up through a very small opening and replaced with a clear artificial lens (IOL). Dr. Tewari, an eye surgeon (MBBS, DNB), first examines your eyes to decide whether surgery is needed and when.',
     sections: [
       {
         heading: 'Signs of a cataract',
@@ -76,7 +79,7 @@ export const SERVICE_CONTENT: Record<ServicePageId, ServiceContent> = {
           'Tests and measurements before surgery to choose the right lens',
           'The operation is usually done under local anaesthesia (numbing), and most people go home the same day',
           'Eye drops and a few follow-up visits after surgery',
-          'The surgery is done in the clinic itself; the clinic tells you how to prepare and what to bring on the day',
+          'Surgery is done at Anmol Eye Clinic, Yashoda Nagar; the clinic tells you how to prepare and what to bring on the day',
         ],
       },
     ],
@@ -87,7 +90,7 @@ export const SERVICE_CONTENT: Record<ServicePageId, ServiceContent> = {
       },
       {
         q: 'Where is the cataract surgery done?',
-        a: 'In the clinic itself. Phaco (phacoemulsification) is the modern method: the cloudy lens is broken up with ultrasound through a very small opening and replaced with a clear artificial lens (IOL). The clinic tells you how to prepare.',
+        a: 'Surgery is done at Anmol Eye Clinic, Yashoda Nagar. Consultations are also available at Hemlata Clinic, Kidwai Nagar. Phaco (phacoemulsification) is the modern method: the cloudy lens is broken up with ultrasound through a very small opening and replaced with a clear artificial lens (IOL). The clinic tells you how to prepare.',
       },
       {
         q: 'Is cataract surgery painful?',
@@ -364,7 +367,7 @@ export const CLINIC_CONTENT: Record<ClinicPageId, ClinicContent> = {
     branch: 'yashoda',
     h1: 'Eye Clinic in Yashoda Nagar, Kanpur',
     intro:
-      'Anmol Eye Clinic in Yashoda Nagar, Kanpur is one of the two clinics where Dr. Deepa Tewari (MBBS, DNB), eye surgeon and phaco specialist, sees patients. It is listed on Google Maps as Anmol Eye Clinic. Services include cataract (phaco) consultation, computerized eye testing, glaucoma, retina and squint care.',
+      'Anmol Eye Clinic in Yashoda Nagar, Kanpur is one of the two clinics where Dr. Deepa Tewari (MBBS, DNB), eye surgeon and phaco specialist, sees patients. It is listed on Google Maps as Anmol Eye Clinic. Cataract (phaco) surgery is done here. Services also include computerized eye testing, glaucoma, retina and squint care.',
     faqs: [
       {
         q: 'Where is Anmol Eye Clinic in Yashoda Nagar?',
@@ -379,6 +382,10 @@ export const CLINIC_CONTENT: Record<ClinicPageId, ClinicContent> = {
         a: 'Dr. Deepa Tewari (MBBS, DNB), eye surgeon and phaco specialist.',
       },
       {
+        q: 'Is cataract surgery done at this clinic?',
+        a: 'Yes. Cataract (phaco) surgery is done at Anmol Eye Clinic, Yashoda Nagar, after an eye examination.',
+      },
+      {
         q: 'Is CGHS or mediclaim accepted?',
         a: 'Yes. CGHS and all TPA (mediclaim) are accepted.',
       },
@@ -388,7 +395,7 @@ export const CLINIC_CONTENT: Record<ClinicPageId, ClinicContent> = {
     branch: 'kidwai',
     h1: 'Eye Clinic in Kidwai Nagar, Kanpur',
     intro:
-      'Hemlata Clinic in Kidwai Nagar, Kanpur is one of the two clinics where Dr. Deepa Tewari (MBBS, DNB), eye surgeon and phaco specialist, sees patients in the evening. It is also listed on Google Maps as Hemlata Clinic. Services include cataract (phaco) consultation, computerized eye testing, glaucoma, retina and squint care.',
+      'Hemlata Clinic in Kidwai Nagar, Kanpur is one of the two clinics where Dr. Deepa Tewari (MBBS, DNB), eye surgeon and phaco specialist, sees patients in the evening. It is also listed on Google Maps as Hemlata Clinic. Services include cataract (phaco) consultation, with surgery at Anmol Eye Clinic, Yashoda Nagar, as well as computerized eye testing, glaucoma, retina and squint care.',
     faqs: [
       {
         q: 'Where is Hemlata Clinic in Kidwai Nagar?',
@@ -401,6 +408,10 @@ export const CLINIC_CONTENT: Record<ClinicPageId, ClinicContent> = {
       {
         q: 'Which doctor sees patients here?',
         a: 'Dr. Deepa Tewari (MBBS, DNB), eye surgeon and phaco specialist.',
+      },
+      {
+        q: 'Is cataract surgery done at this clinic?',
+        a: 'Cataract consultation is available here. The surgery itself is done at Anmol Eye Clinic, Yashoda Nagar.',
       },
       {
         q: 'Is CGHS or mediclaim accepted?',

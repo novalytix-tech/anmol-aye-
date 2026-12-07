@@ -7,9 +7,9 @@
  * src/lib/schedule.ts only, never guessed.
  */
 import { BRANCHES, CLINIC_INFO, DOCTOR, type BranchId } from '../data/clinicData';
-import { SCHEDULE_FALLBACK } from '../lib/schedule';
+import { SCHEDULE_FALLBACK, openRuns } from '../lib/schedule';
 import { PAGE_PATHS, type PageId } from '../lib/router';
-import { CLINIC_CONTENT, SERVICE_CONTENT, SERVICE_PAGES, type Faq, type ServicePageId } from './content';
+import { CATARACT_SURGERY_BRANCH, CLINIC_CONTENT, SERVICE_CONTENT, SERVICE_PAGES, type Faq, type ServicePageId } from './content';
 
 export const SITE = 'https://www.drdeepatewari.com';
 const SITE_NAME = 'Dr. Deepa Tewari';
@@ -138,11 +138,14 @@ export const urlFor = (page: PageId) => SITE + (PAGE_PATHS[page] === '/' ? '/' :
 const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 export const openDays = (branch: BranchId) => WEEK.filter(d => !SCHEDULE_FALLBACK[branch].closed.includes(d));
 
-/** "Monday to Saturday, 11:00 AM – 2:00 PM (closed Sunday)" / "Monday to Friday, 6:00 PM – 8:00 PM (closed Saturday and Sunday)" */
+/** "Saturday to Thursday, 11:00 AM – 2:00 PM (closed Friday)" / "Monday to Friday, 6:00 PM – 8:00 PM (closed Saturday and Sunday)" */
 export const hoursText = (branch: BranchId) => {
   const fb = SCHEDULE_FALLBACK[branch];
-  const days = openDays(branch);
-  const range = days.length === 7 ? 'Every day' : `${days[0]} to ${days[days.length - 1]}`;
+  const runs = openRuns(fb.closed);
+  const range =
+    fb.closed.length === 0
+      ? 'Every day'
+      : runs.map(r => (r.length === 1 ? r[0] : r.length === 2 ? `${r[0]} and ${r[1]}` : `${r[0]} to ${r[r.length - 1]}`)).join(', ');
   const closed = fb.closed.length ? ` (closed ${fb.closed.join(' and ')})` : '';
   return `${range}, ${fb.startLabel} – ${fb.endLabel}${closed}`;
 };
@@ -152,6 +155,8 @@ export const CLINIC_PAGE_FOR: Record<BranchId, PageId> = { yashoda: 'yashodaClin
 // ---- JSON-LD -----------------------------------------------------------------------------------------
 const PHYSICIAN_ID = `${SITE}/#dr-deepa-tewari`;
 const clinicId = (b: BranchId) => `${urlFor(CLINIC_PAGE_FOR[b])}#clinic`;
+
+const serviceId = (page: ServicePageId) => `${urlFor(page)}#service`;
 
 const clinicSchema = (b: BranchId) => {
   const c = BRANCHES[b];
@@ -177,6 +182,10 @@ const clinicSchema = (b: BranchId) => {
     ],
     areaServed: { '@type': 'City', name: 'Kanpur' },
     medicalSpecialty: 'Ophthalmology',
+    // Cataract surgery is done at Anmol Eye Clinic, Yashoda Nagar (Kidwai Nagar: consultation only)
+    ...(b === CATARACT_SURGERY_BRANCH
+      ? { availableService: { '@type': 'MedicalProcedure', '@id': serviceId('cataract'), name: SERVICE_CONTENT.cataract.schema.name } }
+      : {}),
     member: { '@id': PHYSICIAN_ID },
   };
 };
@@ -210,6 +219,7 @@ const serviceSchema = (page: ServicePageId) => {
   const c = SERVICE_CONTENT[page];
   return {
     '@type': c.schema.type,
+    '@id': serviceId(page),
     name: c.schema.name,
     ...(c.schema.alternateName ? { alternateName: c.schema.alternateName } : {}),
     description: c.answer,
@@ -290,6 +300,7 @@ export const llmsTxt = () => {
     '',
     '## Services',
     ...SERVICE_PAGES.map(p => `- ${SERVICE_CONTENT[p].h1}: ${urlFor(p)}`),
+    '- Cataract surgery is done at Anmol Eye Clinic, Yashoda Nagar; Hemlata Clinic, Kidwai Nagar offers cataract consultation.',
     '- Treatment and surgery for nasoor (tear-duct infection), nakhuna (pterygium) and parwal (in-turned eyelashes)',
     '- CGHS and all TPA (mediclaim) are accepted.',
     '',
