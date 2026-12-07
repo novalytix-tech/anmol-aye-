@@ -47,12 +47,13 @@ const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 type T = TFunction;
 
 /**
- * Verified consultation schedules (confirmed by the clinic): Yashoda Nagar Mon–Sat 11 AM–2 PM, closed Sunday;
+ * Verified consultation schedules (confirmed by the clinic): Yashoda Nagar Saturday to Thursday 11 AM–2 PM,
+ * closed Friday (open on Sunday);
  * Kidwai Nagar Mon–Fri 6 PM–8 PM, closed Saturday and Sunday. These closed days always apply; the backend's
  * Settings tab can close more days (e.g. a holiday weekday) but cannot reopen these.
  */
 export const SCHEDULE_FALLBACK: Record<BranchId, { start: string; end: string; startLabel: string; endLabel: string; closed: string[] }> = {
-  yashoda: { start: '11:00', end: '14:00', startLabel: '11:00 AM', endLabel: '2:00 PM', closed: ['Sunday'] },
+  yashoda: { start: '11:00', end: '14:00', startLabel: '11:00 AM', endLabel: '2:00 PM', closed: ['Friday'] },
   kidwai: { start: '18:00', end: '20:00', startLabel: '6:00 PM', endLabel: '8:00 PM', closed: ['Saturday', 'Sunday'] },
 };
 
@@ -61,6 +62,28 @@ export function closedDaysFor(branchId: BranchId, data: LocationsData | null): s
   const fromBackend = data?.locations.find(l => l.id === branchId)?.closedDays ?? [];
   const names = new Set([...SCHEDULE_FALLBACK[branchId].closed, ...fromBackend].map(d => d.trim().toLowerCase()));
   return WEEK.filter(d => names.has(d.toLowerCase()));
+}
+
+/**
+ * Open days grouped into runs of consecutive days, wrapping round the week:
+ * Friday closed -> [["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"]];
+ * Saturday and Sunday closed -> [["Monday", ..., "Friday"]].
+ */
+export function openRuns(closedDays: string[]): string[][] {
+  const closed = new Set(closedDays.map(d => d.trim().toLowerCase()));
+  const open = WEEK.filter(d => !closed.has(d.toLowerCase()));
+  const runs: string[][] = [];
+  open.forEach(day => {
+    const last = runs[runs.length - 1];
+    if (last && WEEK.indexOf(last[last.length - 1]) === WEEK.indexOf(day) - 1) last.push(day);
+    else runs.push([day]);
+  });
+  // A run ending on Sunday continues into one starting on Monday (e.g. Saturday to Thursday)
+  if (runs.length > 1 && runs[0][0] === 'Monday' && runs[runs.length - 1].slice(-1)[0] === 'Sunday') {
+    const tail = runs.pop()!;
+    runs[0] = [...tail, ...runs[0]];
+  }
+  return runs;
 }
 
 /**
@@ -77,12 +100,7 @@ export function describeDays(closedDays: string[], t: T) {
   if (open.length === 7) return { short: t('schedule.everyDay'), long: t('schedule.everyDayLong'), closedText: '' };
   if (open.length === 0) return { short: t('schedule.status.closed'), long: t('schedule.closedForNow'), closedText: '' };
 
-  const runs: string[][] = [];
-  open.forEach(day => {
-    const last = runs[runs.length - 1];
-    if (last && WEEK.indexOf(last[last.length - 1]) === WEEK.indexOf(day) - 1) last.push(day);
-    else runs.push([day]);
-  });
+  const runs = openRuns(closedList);
   const fmt = (run: string[], longForm: boolean) => {
     const name = longForm ? long : short;
     if (run.length === 1) return name(run[0]);

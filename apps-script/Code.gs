@@ -82,8 +82,8 @@ const USER_TEXT_COLUMNS = {
 // SlotMinutes can be changed at any time (e.g. 15 -> 10). Bookings made on the old grid stay listed for
 // reception (offGrid in listBookings) and can be moved; new bookings are only taken on the current grid.
 const DEFAULT_LOCATIONS = [
-  ['yashoda', 'Yashoda Nagar', '11:00', '14:00', 10, true, 'Sunday'],
-  ['kidwai', 'Hemlata Clinic, Kidwai Nagar', '18:00', '20:00', 10, true, 'Sunday'],
+  ['yashoda', 'Yashoda Nagar', '11:00', '14:00', 10, true, 'Friday'],
+  ['kidwai', 'Hemlata Clinic, Kidwai Nagar', '18:00', '20:00', 10, true, 'Saturday, Sunday'],
 ];
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
