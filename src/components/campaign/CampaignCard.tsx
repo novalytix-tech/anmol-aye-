@@ -292,7 +292,7 @@ export const CampaignCard: React.FC = () => {
               </h3>
               <p className="mt-0.5 text-[13.5px] sm:text-[14px] text-[#26364D] leading-snug">{tCard('campaignCard.cataractLead')}</p>
               {popup.imageUrl ? (
-                <img src={popup.imageUrl} alt={popupText?.title ?? ''} className="mt-2 w-full rounded-xl border border-[#D7E4F5]" />
+                <img src={popup.imageUrl} alt={popupText?.title ?? ''} loading="lazy" decoding="async" className="mt-2 w-full rounded-xl border border-[#D7E4F5]" />
               ) : (
                 chips.length > 0 && (
                   <ul className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-1.5 mt-2">

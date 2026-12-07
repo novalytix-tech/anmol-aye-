@@ -28,6 +28,7 @@ export const ContactSection: React.FC = () => {
       <div className="site-container">
         <div id="contact-heading">
           <SectionHeader
+            level={1}
             eyebrow={t('location.eyebrow')}
             title={t('location.title', { doctor: doctor.name })}
             description={t('location.description')}

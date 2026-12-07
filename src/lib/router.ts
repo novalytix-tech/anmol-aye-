@@ -3,31 +3,65 @@ import { useEffect, useState } from 'react';
 
 /**
  * Tiny client-side router for the public site (no library). The home page is the hero and the booking
- * form; everything else has its own path. vercel.json already serves index.html for every path, so deep
- * links and reloads work. /dashboard is handled separately in main.tsx.
+ * form; everything else has its own path. Every path below is prerendered to its own HTML file at build
+ * time (scripts/prerender.mjs); an unknown path is the 404 page. /dashboard is handled in main.tsx.
  */
-export type PageId = 'home' | 'about' | 'services' | 'gallery' | 'locations' | 'faq' | 'contact';
+export type PageId =
+  | 'home'
+  | 'about'
+  | 'services'
+  | 'gallery'
+  | 'locations'
+  | 'faq'
+  | 'contact'
+  | 'cataract'
+  | 'eyeTest'
+  | 'glaucoma'
+  | 'retina'
+  | 'squint'
+  | 'yashodaClinic'
+  | 'kidwaiClinic'
+  | 'book'
+  | 'notFound';
 
 export const PAGE_PATHS: Record<PageId, string> = {
   home: '/',
-  about: '/about',
+  // The doctor's page (was /about; vercel.json redirects /about here)
+  about: '/dr-deepa-tewari',
   services: '/services',
   gallery: '/gallery',
   locations: '/locations',
   faq: '/faq',
   contact: '/contact',
+  cataract: '/cataract-surgery-kanpur',
+  eyeTest: '/eye-test-kanpur',
+  glaucoma: '/glaucoma-treatment-kanpur',
+  retina: '/retina-diabetic-eye-checkup-kanpur',
+  squint: '/squint-treatment-kanpur',
+  yashodaClinic: '/eye-clinic-yashoda-nagar-kanpur',
+  kidwaiClinic: '/eye-clinic-kidwai-nagar-kanpur',
+  book: '/book-appointment',
+  notFound: '/404',
 };
 
 const NAV_EVENT = 'app:navigate';
 
+/** Path being rendered at build time (no window there); set by src/entry-server.tsx */
+let serverPath = '/';
+export const setServerPath = (path: string) => {
+  serverPath = path;
+};
+const currentPath = () => (typeof window === 'undefined' ? serverPath : window.location.pathname);
+
 export const pageFromPath = (path: string): PageId => {
   const clean = path.replace(/\/+$/, '') || '/';
-  return (Object.keys(PAGE_PATHS) as PageId[]).find(k => PAGE_PATHS[k] === clean) ?? 'home';
+  if (clean === '/index.html') return 'home';
+  return (Object.keys(PAGE_PATHS) as PageId[]).find(k => k !== 'notFound' && PAGE_PATHS[k] === clean) ?? 'notFound';
 };
 
 /** The page for the current URL; updates on in-app navigation and on Back / Forward */
 export const usePage = (): PageId => {
-  const [page, setPage] = useState(() => pageFromPath(window.location.pathname));
+  const [page, setPage] = useState(() => pageFromPath(currentPath()));
   useEffect(() => {
     const update = () => setPage(pageFromPath(window.location.pathname));
     window.addEventListener('popstate', update);
@@ -52,6 +86,11 @@ const scrollToId = (id: string, smooth: boolean) =>
  */
 export const navigate = (page: PageId, sectionId?: string) => {
   const same = pageFromPath(window.location.pathname) === page;
+  // Booking from the 404 page (or any page without the form) goes to the booking page
+  if (sectionId === 'appointment' && page === 'home' && !same && pageFromPath(window.location.pathname) === 'book') {
+    scrollToId(sectionId, true);
+    return;
+  }
   if (!same) {
     window.history.pushState(null, '', PAGE_PATHS[page]);
     window.dispatchEvent(new Event(NAV_EVENT));

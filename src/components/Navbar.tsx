@@ -24,7 +24,9 @@ const useIsDesktop = () =>
       mq.addEventListener('change', onChange);
       return () => mq.removeEventListener('change', onChange);
     },
-    () => window.matchMedia(DESKTOP_QUERY).matches
+    () => window.matchMedia(DESKTOP_QUERY).matches,
+    // Build-time render (prerender): no window; the phone layout is the safe default
+    () => false
   );
 
 /** Header links (desktop): one per page; the brand links home (addresses are in the hero) */

@@ -16,6 +16,7 @@ import { DateStrip, weekHeading, weekStart } from './booking/DateStrip';
 import { TimeGrid } from './booking/TimeGrid';
 import { AnalogClock } from './booking/AnalogClock';
 import { primeChime, startCelebration } from '../lib/chime';
+import { gaEvent } from '../lib/ga';
 import { bookingProgress, bookingTrack, nextNeed, type Need } from '../lib/bookingProgress';
 import { AlertCircle, Check, Gift, Hourglass, Loader2, MapPin, Phone, RefreshCw, CalendarPlus, CalendarDays } from 'lucide-react';
 
@@ -434,6 +435,8 @@ export const AppointmentSection: React.FC = () => {
         // Success is shown only for a confirmed backend response
         setResult(res);
         setSubmittedData(snapshot);
+        // GA4 (only if configured): the clinic and status, never the patient's details
+        gaEvent('book_appointment', { location: res.locationId, booking_status: res.status });
         setErrors({});
         refresh({ silent: true });
         return;

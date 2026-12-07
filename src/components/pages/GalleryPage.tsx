@@ -14,7 +14,8 @@ export const GalleryPage: React.FC = () => {
     <section id="gallery" aria-labelledby="gallery-title" className="py-10 sm:py-12 lg:py-16 bg-white">
       <div className="site-container">
         <div id="gallery-title">
-          <SectionHeader title={t('pages.gallery.title')} description={t('pages.gallery.intro')} />
+          <SectionHeader
+            level={1} title={t('pages.gallery.title')} description={t('pages.gallery.intro')} />
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
           {BRANCHES.map(id => {

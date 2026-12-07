@@ -7,7 +7,21 @@ import { clinicFor, useDoctor } from '../context/BranchContext';
 import { useLang } from '../lib/i18n';
 import { BOOKING_HREF, goToBooking, hrefFor, linkTo, type PageId } from '../lib/router';
 import { useBranchSchedule } from '../lib/schedule';
+import { ROUTE_META } from '../seo/meta';
 import { Phone, MapPin, Clock, CalendarPlus } from 'lucide-react';
+
+/** Treatment, clinic and booking pages: linked from every page (English page names, like those pages) */
+const CARE_PAGES: PageId[] = [
+  'cataract',
+  'eyeTest',
+  'glaucoma',
+  'retina',
+  'squint',
+  'yashodaClinic',
+  'kidwaiClinic',
+  'about',
+  'book',
+];
 
 const HEADING = 'font-display font-bold text-[13.5px] uppercase tracking-wider text-heading mb-3 sm:mb-4';
 
@@ -57,7 +71,7 @@ export const Footer: React.FC = () => {
 
           {/* B. The clinic */}
           <div className="min-w-0 text-[14px] text-body">
-            <h4 className={HEADING}>{t('footer.clinicTitle')}</h4>
+            <h2 className={HEADING}>{t('footer.clinicTitle')}</h2>
             <ul className="space-y-3.5">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-blue shrink-0 mt-1" aria-hidden="true" />
@@ -96,7 +110,7 @@ export const Footer: React.FC = () => {
           {/* C. Quick links and social media */}
           <div className="min-w-0">
             <nav aria-label={t('footer.navigation')}>
-              <h4 className={HEADING}>{t('footer.navigation')}</h4>
+              <h2 className={HEADING}>{t('footer.navigation')}</h2>
               <ul className="grid grid-cols-2 gap-x-6 gap-y-0.5 text-[14.5px] font-medium max-w-[300px]">
                 {links.map(link => (
                   <li key={link.page} className="min-w-0">
@@ -107,10 +121,23 @@ export const Footer: React.FC = () => {
                 ))}
               </ul>
             </nav>
-            <h4 className={`${HEADING} mt-6`}>{t('footer.follow')}</h4>
+            <h2 className={`${HEADING} mt-6`}>{t('footer.follow')}</h2>
             <SocialIcons />
           </div>
         </div>
+
+        {/* Eye care pages */}
+        <nav aria-label="Eye care in Kanpur" lang="en" className="py-6 border-b border-blue-rule">
+          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[14px] font-medium">
+            {CARE_PAGES.map(p => (
+              <li key={p}>
+                <a href={hrefFor(p)} onClick={linkTo(p)} className="inline-block py-1.5 hover:text-blue transition-colors">
+                  {ROUTE_META[p].crumb}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         {/* Copyright and Staff Login */}
         <div className="pt-6 sm:pt-7 flex flex-col md:flex-row items-center justify-between gap-3 text-[13.5px] text-body text-center md:text-left">

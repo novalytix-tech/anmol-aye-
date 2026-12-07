@@ -26,6 +26,9 @@ export const DoctorBrand: React.FC<DoctorBrandProps> = ({ variant = 'nav', class
             src={DOCTOR.photo}
             alt=""
             aria-hidden="true"
+            width={48}
+            height={48}
+            decoding="async"
             className="w-full h-full object-cover object-top scale-[1.55] origin-[50%_10%]"
           />
         )}

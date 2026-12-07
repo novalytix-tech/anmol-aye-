@@ -4,7 +4,8 @@ import type { ApiError, AvailabilityData } from '../../types';
 import { bookableCount } from '../../lib/slots';
 import { apiErrorMessage } from '../../lib/apiErrors';
 import { useLang } from '../../lib/i18n';
-import { useLocationsData } from '../../lib/schedule';
+import { closedDaysFor, useLocationsData } from '../../lib/schedule';
+import type { BranchId } from '../../data/clinicData';
 
 const DAYS_SHOWN = 7;
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -51,7 +52,7 @@ type DayState = 'selected' | 'open' | 'closed' | 'unavailable';
  * Seven day cards: today and the next six days, each with its weekday, date and free times left (worked out
  * live, never hard-coded; the month and year are in the card heading, see weekHeading).
  * A day can be picked only when the backend lists it with something bookable, so the booking window
- * (DaysAhead) is never extended. Sundays and the clinic's weekly closed days are red and cannot be picked;
+ * (DaysAhead) is never extended. The clinic's weekly closed days are red and cannot be picked;
  * full or not-yet-open days are grey. There is no navigation to other weeks.
  */
 export const DateStrip: React.FC<DateStripProps> = ({
@@ -72,9 +73,10 @@ export const DateStrip: React.FC<DateStripProps> = ({
   const start = weekStart(data);
   const dates = Array.from({ length: DAYS_SHOWN }, (_, i) => addDays(start, i));
 
-  const closedNames = (locations?.locations.find(l => l.id === locationId)?.closedDays ?? []).map(d => d.trim().toLowerCase());
-  // Sunday: the clinics are closed (always red and never selectable); plus this clinic's own closed days
-  const isClosed = (date: string) => weekdayOf(date) === 0 || closedNames.includes(WEEKDAYS[weekdayOf(date)].toLowerCase());
+  // The clinic's weekly closed days (verified hours plus any the backend adds) are red and never selectable:
+  // Friday at Yashoda Nagar, Saturday and Sunday at Kidwai Nagar
+  const closedNames = closedDaysFor(locationId as BranchId, locations).map(d => d.toLowerCase());
+  const isClosed = (date: string) => closedNames.includes(WEEKDAYS[weekdayOf(date)].toLowerCase());
 
   if (status === 'error') {
     return (

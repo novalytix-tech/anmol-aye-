@@ -47,6 +47,7 @@ export const AboutDoctor: React.FC = () => {
       <div className="site-container">
         <div id="about-doctor-title">
           <SectionHeader
+            level={1}
             eyebrow={t('doctor.eyebrow')}
             title={doctor.name}
             description={t('doctor.description', { credentials: doctor.credentials })}
