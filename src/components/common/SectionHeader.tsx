@@ -7,6 +7,8 @@ interface SectionHeaderProps {
   align?: 'left' | 'center';
   theme?: 'dark' | 'light';
   className?: string;
+  /** 1 when this is the page's main heading (each standalone page has exactly one H1) */
+  level?: 1 | 2;
 }
 
 export const SectionHeader: React.FC<SectionHeaderProps> = ({
@@ -15,8 +17,10 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   description,
   align = 'left',
   theme = 'light',
-  className = ''
+  className = '',
+  level = 2,
 }) => {
+  const Heading = level === 1 ? 'h1' : 'h2';
   const isCenter = align === 'center';
   const isDark = theme === 'dark';
 
@@ -32,13 +36,13 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
         </div>
       )}
 
-      <h2
+      <Heading
         className={`font-display text-[25px] sm:text-[30px] lg:text-[36px] font-bold tracking-tight text-balance leading-tight ${
           isDark ? 'text-white' : 'text-heading'
         }`}
       >
         {title}
-      </h2>
+      </Heading>
 
       {description && (
         <p

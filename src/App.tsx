@@ -17,6 +17,12 @@ import { GalleryPage } from './components/pages/GalleryPage';
 import { ContactPage } from './components/pages/ContactPage';
 import { BranchProvider } from './context/BranchContext';
 import { usePage, useInitialHashScroll, type PageId } from './lib/router';
+import { ServicePage } from './components/pages/seo/ServicePage';
+import { ClinicPage } from './components/pages/seo/ClinicPage';
+import { BookPage } from './components/pages/seo/BookPage';
+import { NotFoundPage } from './components/pages/seo/NotFoundPage';
+import { useRouteMeta } from './seo/useRouteMeta';
+import { useGaPageViews } from './lib/ga';
 
 /** Every page except home is one existing section (content unchanged, just moved off the home page) */
 const PAGES: Record<Exclude<PageId, 'home'>, React.FC> = {
@@ -26,11 +32,24 @@ const PAGES: Record<Exclude<PageId, 'home'>, React.FC> = {
   locations: ContactSection,
   faq: FaqSection,
   contact: ContactPage,
+  cataract: () => <ServicePage page="cataract" />,
+  eyeTest: () => <ServicePage page="eyeTest" />,
+  glaucoma: () => <ServicePage page="glaucoma" />,
+  retina: () => <ServicePage page="retina" />,
+  squint: () => <ServicePage page="squint" />,
+  yashodaClinic: () => <ClinicPage page="yashodaClinic" />,
+  kidwaiClinic: () => <ClinicPage page="kidwaiClinic" />,
+  book: BookPage,
+  notFound: NotFoundPage,
 };
 
 export const App: React.FC = () => {
   const page = usePage();
   useInitialHashScroll();
+  // Title, description and canonical for the page shown (the prerendered HTML already has them)
+  useRouteMeta(page);
+  // GA4 page_view on every page change (only when VITE_GA_ID is set)
+  useGaPageViews(page);
   // The header's menu drawer
   const [menuOpen, setMenuOpen] = useState(false);
 

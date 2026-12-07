@@ -38,6 +38,7 @@ export const FaqSection: React.FC = () => {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div id="faq-title">
           <SectionHeader
+            level={1}
             eyebrow={t('faq.eyebrow')}
             title={t('faq.title')}
             description={t('faq.description', { area: clinic.area })}

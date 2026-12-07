@@ -62,23 +62,21 @@ const readStoredBranch = (): BranchId => {
 
 export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [branchId, setBranchId] = useState<BranchId>(readStoredBranch);
-  const { t, lang } = useLang();
+  const { lang } = useLang();
 
   const value = useMemo(
     () => ({ clinic: buildClinic(branchId, lang), branchId, setBranch: setBranchId }),
     [branchId, lang]
   );
 
-  // Remember the choice and keep the tab title in sync (in the visitor's language)
+  // Remember the choice (each page sets its own tab title: src/seo/useRouteMeta.ts)
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, branchId);
     } catch {
       // Storage unavailable (private mode) - the toggle still works for this visit
     }
-    const c = buildClinic(branchId, lang);
-    document.title = t('meta.title', { doctor: c.doctor.name, clinic: c.name, area: c.area });
-  }, [branchId, lang, t]);
+  }, [branchId]);
 
   return <BranchContext.Provider value={value}>{children}</BranchContext.Provider>;
 };

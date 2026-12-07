@@ -4,25 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
-    <!-- Primary Meta Tags -->
-    <title>Dr. Deepa Tewari | Eye Surgeon &amp; Phaco Specialist</title>
-    <meta name="title" content="Dr. Deepa Tewari | Eye Surgeon &amp; Phaco Specialist" />
+    <!-- Per-page SEO tags: title, description, canonical, Open Graph, Twitter and JSON-LD.
+         At build time scripts/prerender.mjs replaces everything between the markers for each page
+         (src/seo/meta.ts headHtml); in the browser src/seo/useRouteMeta.ts keeps them in step. -->
+    <!--seo:start-->
+    <title>Dr. Deepa Tewari | Eye Surgeon &amp; Phaco Specialist in Kanpur</title>
     <meta name="description" content="Dr. Deepa Tewari (MBBS, DNB), Eye Surgeon and Phaco Specialist in Kanpur." />
-    <meta name="keywords" content="Anmol Eye Clinic, Dr Deepa Tewari, Eye Surgeon Kanpur, Phaco Specialist Kanpur, Yashoda Nagar Eye Clinic, Kidwai Nagar Eye Clinic" />
+    <link rel="canonical" href="https://www.drdeepatewari.com/" />
+    <meta property="og:url" content="https://www.drdeepatewari.com/" />
+    <meta property="og:title" content="Dr. Deepa Tewari" />
+    <meta property="og:description" content="Dr. Deepa Tewari (MBBS, DNB), Eye Surgeon and Phaco Specialist in Kanpur." />
+    <!--seo:end-->
     <meta name="author" content="Anmol Eye Clinic" />
     <meta name="theme-color" content="#0866E9" />
     <!-- Always the light theme, also on phones set to dark mode -->
     <meta name="color-scheme" content="light" />
-
     <!-- Production address: drdeepatewari.com and http:// redirect (308) to https://www.drdeepatewari.com/ -->
-    <link rel="canonical" href="https://www.drdeepatewari.com/" />
 
-    <!-- Open Graph (WhatsApp, Facebook, LinkedIn, Telegram...): a text-only preview, so no og:image -->
-    <meta property="og:type" content="medical.business" />
-    <meta property="og:url" content="https://www.drdeepatewari.com/" />
-    <meta property="og:title" content="Dr. Deepa Tewari" />
-    <meta property="og:description" content="Dr. Deepa Tewari (MBBS, DNB), Eye Surgeon and Phaco Specialist in Kanpur." />
-    
     <!-- Hero image preloads, added by script so link-preview crawlers (which do not run JavaScript) find
          no image in this page: without og:image some of them pick a preloaded image, so the hero's
          large eye graphic could appear as the shared link's picture. Browsers still start the downloads
@@ -68,74 +66,9 @@
     </script>
 
     <!-- No portrait (or any photo) as the tab icon or link-preview picture: an empty icon, so browsers do
-         not ask for /favicon.ico either. The Open Graph tags above carry no image (there are no Twitter tags). -->
+         not ask for /favicon.ico either. The Open Graph and Twitter tags carry no image. -->
     <link rel="icon" href="data:," />
 
-    <!-- Structured Data (JSON-LD) for Local Medical Practice -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "Physician",
-          "@id": "https://www.drdeepatewari.com/#dr-deepa-tewari",
-          "name": "Dr. Deepa Tewari",
-          "jobTitle": "Eye Surgeon",
-          "honorificPrefix": "Dr.",
-          "honorificSuffix": "MBBS, DNB",
-          "medicalSpecialty": "Ophthalmology"
-        },
-        {
-          "@type": "MedicalClinic",
-          "name": "Anmol Eye Clinic",
-          "description": "Eye clinic of Dr. Deepa Tewari (MBBS, DNB), Eye Surgeon and Phaco Specialist, in Yashoda Nagar, Kanpur.",
-          "url": "https://www.drdeepatewari.com/",
-          "telephone": "+919454077294",
-          "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "Shukla Bakery, near Central Bank",
-            "addressLocality": "Yashoda Nagar, Kanpur",
-            "addressRegion": "Uttar Pradesh",
-            "addressCountry": "IN"
-          },
-          "medicalSpecialty": "Ophthalmology",
-          "physician": { "@id": "https://www.drdeepatewari.com/#dr-deepa-tewari" },
-          "openingHoursSpecification": [
-            {
-              "@type": "OpeningHoursSpecification",
-              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-              "opens": "11:00",
-              "closes": "14:00"
-            }
-          ]
-        },
-        {
-          "@type": "MedicalClinic",
-          "name": "Hemlata Clinic",
-          "description": "Eye clinic of Dr. Deepa Tewari (MBBS, DNB), Eye Surgeon and Phaco Specialist, in Kidwai Nagar, Kanpur.",
-          "url": "https://www.drdeepatewari.com/",
-          "telephone": "+919454077294",
-          "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "Hemlata Clinic, Side No. 1",
-            "addressLocality": "Kidwai Nagar, Kanpur",
-            "addressRegion": "Uttar Pradesh",
-            "addressCountry": "IN"
-          },
-          "medicalSpecialty": "Ophthalmology",
-          "physician": { "@id": "https://www.drdeepatewari.com/#dr-deepa-tewari" },
-          "openingHoursSpecification": [
-            {
-              "@type": "OpeningHoursSpecification",
-              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-              "opens": "18:00",
-              "closes": "20:00"
-            }
-          ]
-        }
-      ]
-    }
-    </script>
   </head>
   <body class="bg-page text-body font-sans antialiased selection:bg-blue selection:text-white">
     <div id="root"></div>

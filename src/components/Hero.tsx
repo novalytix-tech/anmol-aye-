@@ -1,4 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+
+/** useLayoutEffect in the browser; useEffect in the build-time prerender (which runs neither) */
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 import { Phone, ShieldCheck, Sparkles } from 'lucide-react';
 import { useClinic, useDoctor } from '../context/BranchContext';
 import { DOCTOR } from '../data/clinicData';
@@ -73,7 +76,7 @@ export const Hero: React.FC = () => {
   const hasStrip = !!offer;
 
   // Desktop portrait box: depends on the hero's size, so it is recomputed when that changes
-  useLayoutEffect(() => {
+  useIsoLayoutEffect(() => {
     const section = sectionRef.current;
     const grid = gridRef.current;
     const textCol = textColRef.current;

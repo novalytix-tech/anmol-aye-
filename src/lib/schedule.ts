@@ -47,7 +47,7 @@ const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 type T = TFunction;
 
 /** Verified consultation schedules: Yashoda Nagar daily 11 AM–2 PM; Kidwai Nagar Mon–Fri 6 PM–8 PM */
-const FALLBACK: Record<BranchId, { start: string; end: string; startLabel: string; endLabel: string; closed: string[] }> = {
+export const SCHEDULE_FALLBACK: Record<BranchId, { start: string; end: string; startLabel: string; endLabel: string; closed: string[] }> = {
   yashoda: { start: '11:00', end: '14:00', startLabel: '11:00 AM', endLabel: '2:00 PM', closed: [] },
   kidwai: { start: '18:00', end: '20:00', startLabel: '6:00 PM', endLabel: '8:00 PM', closed: ['Saturday', 'Sunday'] },
 };
@@ -137,7 +137,7 @@ export interface BranchSchedule {
 }
 
 export function scheduleFor(branchId: BranchId, data: LocationsData | null, t: T, now = new Date()): BranchSchedule {
-  const fb = FALLBACK[branchId];
+  const fb = SCHEDULE_FALLBACK[branchId];
   const loc = data?.locations.find(l => l.id === branchId);
   const start = loc?.startTime || fb.start;
   const end = loc?.endTime || fb.end;

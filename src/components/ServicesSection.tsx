@@ -54,6 +54,7 @@ export const ServicesSection: React.FC = () => {
       <div className="site-container">
         <div id="services-title">
           <SectionHeader
+            level={1}
             eyebrow={t('services.eyebrow')}
             title={t('services.title')}
             description={t('services.description', { clinic: clinic.name, area: clinic.area })}

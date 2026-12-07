@@ -51,7 +51,8 @@ export const ContactPage: React.FC = () => {
     <section id="contact" aria-labelledby="contact-title" className="py-10 sm:py-12 lg:py-16 bg-white">
       <div className="site-container max-w-4xl">
         <div id="contact-title">
-          <SectionHeader title={t('pages.contact.title')} description={t('pages.contact.intro')} />
+          <SectionHeader
+            level={1} title={t('pages.contact.title')} description={t('pages.contact.intro')} />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
