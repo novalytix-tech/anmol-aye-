@@ -46,11 +46,22 @@ const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 /** Translator: i18next's t() (the strings live in src/locales, section "schedule") */
 type T = TFunction;
 
-/** Verified consultation schedules: Yashoda Nagar daily 11 AM–2 PM; Kidwai Nagar Mon–Fri 6 PM–8 PM */
+/**
+ * Verified consultation schedules (confirmed by the clinic): Yashoda Nagar Mon–Sat 11 AM–2 PM, closed Sunday;
+ * Kidwai Nagar Mon–Fri 6 PM–8 PM, closed Saturday and Sunday. These closed days always apply; the backend's
+ * Settings tab can close more days (e.g. a holiday weekday) but cannot reopen these.
+ */
 export const SCHEDULE_FALLBACK: Record<BranchId, { start: string; end: string; startLabel: string; endLabel: string; closed: string[] }> = {
-  yashoda: { start: '11:00', end: '14:00', startLabel: '11:00 AM', endLabel: '2:00 PM', closed: [] },
+  yashoda: { start: '11:00', end: '14:00', startLabel: '11:00 AM', endLabel: '2:00 PM', closed: ['Sunday'] },
   kidwai: { start: '18:00', end: '20:00', startLabel: '6:00 PM', endLabel: '8:00 PM', closed: ['Saturday', 'Sunday'] },
 };
+
+/** A branch's weekly closed days: the verified ones above plus any extra the backend lists */
+export function closedDaysFor(branchId: BranchId, data: LocationsData | null): string[] {
+  const fromBackend = data?.locations.find(l => l.id === branchId)?.closedDays ?? [];
+  const names = new Set([...SCHEDULE_FALLBACK[branchId].closed, ...fromBackend].map(d => d.trim().toLowerCase()));
+  return WEEK.filter(d => names.has(d.toLowerCase()));
+}
 
 /**
  * Groups the open days into runs, in the visitor's language:
@@ -143,7 +154,7 @@ export function scheduleFor(branchId: BranchId, data: LocationsData | null, t: T
   const end = loc?.endTime || fb.end;
   const startLabel = loc?.startLabel || fb.startLabel;
   const endLabel = loc?.endLabel || fb.endLabel;
-  const closed = loc?.closedDays ?? fb.closed;
+  const closed = closedDaysFor(branchId, data);
   const d = describeDays(closed, t);
   const hours = t('schedule.hours', { start: startLabel, end: endLabel });
 

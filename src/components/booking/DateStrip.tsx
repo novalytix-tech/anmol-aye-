@@ -4,7 +4,8 @@ import type { ApiError, AvailabilityData } from '../../types';
 import { bookableCount } from '../../lib/slots';
 import { apiErrorMessage } from '../../lib/apiErrors';
 import { useLang } from '../../lib/i18n';
-import { useLocationsData } from '../../lib/schedule';
+import { closedDaysFor, useLocationsData } from '../../lib/schedule';
+import type { BranchId } from '../../data/clinicData';
 
 const DAYS_SHOWN = 7;
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -72,8 +73,9 @@ export const DateStrip: React.FC<DateStripProps> = ({
   const start = weekStart(data);
   const dates = Array.from({ length: DAYS_SHOWN }, (_, i) => addDays(start, i));
 
-  const closedNames = (locations?.locations.find(l => l.id === locationId)?.closedDays ?? []).map(d => d.trim().toLowerCase());
-  // Sunday: the clinics are closed (always red and never selectable); plus this clinic's own closed days
+  // The clinic's weekly closed days (verified hours plus any the backend adds) are red and never selectable.
+  // Sunday is closed at both clinics.
+  const closedNames = closedDaysFor(locationId as BranchId, locations).map(d => d.toLowerCase());
   const isClosed = (date: string) => weekdayOf(date) === 0 || closedNames.includes(WEEKDAYS[weekdayOf(date)].toLowerCase());
 
   if (status === 'error') {
