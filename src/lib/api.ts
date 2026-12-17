@@ -79,7 +79,10 @@ export const getLocations = () => call<LocationsData>('getLocations');
 
 export const getAvailability = (locationId: string) => call<AvailabilityData>('getAvailability', { locationId });
 
-export const book = (payload: BookingPayload) => call<BookingResult>('book', payload);
+/** Opened from the clinic's QR table tent (?src=qr). Read once on page load, so language switches and in-app navigation keep it. */
+export const fromQr = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('src') === 'qr';
+
+export const book = (payload: BookingPayload) => call<BookingResult>('book', fromQr ? { ...payload, src: 'qr' } : payload);
 
 export const getCampaigns = () => call<CampaignsData>('getCampaigns');
 

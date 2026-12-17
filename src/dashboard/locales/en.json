@@ -95,6 +95,7 @@
     "noMatches": "No bookings match the filters.",
     "noSlots": "No slots are set up for this clinic.",
     "blocked": "Blocked",
+    "unavailable": "Not available",
     "timeOver": "Time over",
     "free": "Free",
     "addHere": "Add here",

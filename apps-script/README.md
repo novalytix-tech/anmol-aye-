@@ -102,6 +102,9 @@ The `/exec` URL stays the same, so the website needs no change.
 | WaitlistCapPerSlot | 3 | Maximum waitlisted patients per slot |
 | SessionHours | 12 | How long a reception login lasts |
 | ClinicWhatsApp | 919454077294 | Clinic WhatsApp number (country code, no `+`) |
+| QREmails | *(blank)* | Who gets an email for each QR table-tent booking, comma-separated. Blank = no email |
+
+**QR table-tent bookings:** the QR code opens `/book-appointment?src=qr`. Those bookings are saved with Source `QR`, hold their slot like any booking, and are **never shown in the reception dashboard** (the slot shows as "Not available", with no patient details, and no dashboard action can find them). Instead, one email goes to the `QREmails` addresses. Website, walk-in and phone bookings never send email. Sending email needs the `script.send_mail` permission in `appsscript.json`; approve it when you next run `setup()`.
 
 **Campaigns tab:** website banners and pop-ups. Edit the text and dates here; no code change or redeploy is needed. The website shows a campaign while **Active** is `TRUE` and today (India time) is between **StartDate** and **EndDate** (`yyyy-MM-dd`, inclusive).
 

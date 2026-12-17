@@ -215,6 +215,8 @@ export interface BlockedEntry {
   slotTime: string | null;
   wholeDay: boolean;
   reason: string;
+  /** A slot held by a booking reception does not see (QR table tent): not a real block, so it cannot be unblocked */
+  taken?: boolean;
 }
 
 export interface BookingListData {

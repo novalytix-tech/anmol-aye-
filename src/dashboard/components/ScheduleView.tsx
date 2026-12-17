@@ -74,10 +74,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, date, filt
     row.block ? (
       <span className="flex flex-wrap items-center gap-2 text-sm">
         <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
-          <Ban className="w-3.5 h-3.5" aria-hidden="true" /> {t('schedule.blocked')}
+          <Ban className="w-3.5 h-3.5" aria-hidden="true" /> {t(row.block.taken ? 'schedule.unavailable' : 'schedule.blocked')}
         </span>
         {row.block.reason && <span className="text-body">{row.block.reason}</span>}
-        {!row.block.wholeDay && unblockButton(row.time, t('schedule.unblockSlot', { time: row.label }))}
+        {!row.block.wholeDay && !row.block.taken && unblockButton(row.time, t('schedule.unblockSlot', { time: row.label }))}
       </span>
     ) : row.ended ? (
       <span className="text-sm font-medium text-muted">{t('schedule.timeOver')}</span>
