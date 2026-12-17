@@ -130,6 +130,7 @@ const DEFAULT_CONFIG = [
   ['WaitlistCapPerSlot', 3, 'Maximum waitlisted patients per slot'],
   ['SessionHours', 12, 'How long a reception login stays valid'],
   ['ClinicWhatsApp', '919454077294', 'Clinic WhatsApp number with country code, no +'],
+  ['QREmails', '', 'Emails told about each QR table-tent booking, comma-separated (blank = no email)'],
 ];
 
 const STATUS = {
@@ -147,7 +148,10 @@ const OCCUPYING = [STATUS.CONFIRMED, STATUS.ARRIVED, STATUS.COMPLETED, STATUS.NO
 const ACTIVE = [STATUS.CONFIRMED, STATUS.WAITLISTED];
 // Statuses reception can set with setStatus. "Confirmed" is only an undo for Arrived/Completed/NoShow.
 const SETTABLE_STATUSES = [STATUS.ARRIVED, STATUS.COMPLETED, STATUS.NOSHOW, STATUS.CANCELLED, STATUS.CONFIRMED];
-const SOURCES = ['Online', 'WalkIn', 'Reception'];
+const SOURCES = ['Online', 'WalkIn', 'Reception', 'QR'];
+// QR table-tent bookings (website opened with ?src=qr): they hold their slot like any booking, but reception
+// never sees them (isQr_). The clinic hears about them by email instead (emailQrBooking_).
+const QR_SOURCE = 'QR';
 
 const REASON_MAX = 500;            // reason for visit (online form sends its notes here)
 const PHONE_DAILY_LIMIT = 3;       // active bookings per phone per date, both clinics together
@@ -351,7 +355,50 @@ function apiBook_(p, ctx) {
   if (str_(p.website) !== '') fail_('We could not process this request. Please call the clinic.', 'REJECTED');
   const phone = normalizePhone_(p.phone);
   if (!ctx.test) checkRateLimit_(phone, ctx); // counts every attempt, successful or not
-  return createBooking_(p, ctx, { source: 'Online', adminMode: false, bypassPhoneLimit: false, tagOffer: true });
+  const source = str_(p.src).toLowerCase() === 'qr' ? QR_SOURCE : 'Online';
+  const res = createBooking_(p, ctx, { source: source, adminMode: false, bypassPhoneLimit: false, tagOffer: true });
+  if (source === QR_SOURCE) emailQrBooking_(res, p, ctx); // after the lock is released; never throws
+  return res;
+}
+
+/** One email per QR booking to Config QREmails. Any failure is only logged: the booking is already saved. */
+function emailQrBooking_(res, p, ctx) {
+  try {
+    const to = str_(ctx.cfg.QREmails).split(/[,;\s]+/).filter(Boolean).join(',');
+    if (!to || ctx.test) return;
+    const name = validateName_(p.name);
+    const phone = normalizePhone_(p.phone);
+    const reason = cleanText_(p.reason, REASON_MAX, 'Reason for visit', false, 'reason');
+    const lines = [
+      ['Booking ID', res.bookingId],
+      ['Name', name],
+      ['Phone', phone],
+      reason ? ['Reason', reason] : null,
+      ['Clinic', res.locationName],
+      ['Date', res.dateLabel],
+      ['Slot', res.slotLabel + (res.status === STATUS.WAITLISTED ? ' (waitlist #' + res.waitlistPos + ')' : '')],
+      ['Booked at', fmt_(ctx.now, 'd MMM yyyy, h:mm a')],
+    ].filter(Boolean);
+    const html = lines.map(l => '<b>' + l[0] + ':</b> ' +
+      (l[0] === 'Phone' ? '<a href="tel:+91' + esc_(l[1]) + '">' + esc_(l[1]) + '</a>' : esc_(l[1]))).join('<br>');
+    MailApp.sendEmail({
+      to: to,
+      subject: 'New QR booking – ' + res.locationName + ' – ' + res.dateLabel + ' ' + res.slotLabel,
+      body: lines.map(l => l[0] + ': ' + l[1]).join('\n'),
+      htmlBody: html,
+    });
+  } catch (err) {
+    console.error('QR booking email failed for ' + (res && res.bookingId) + ': ' + (err && err.stack ? err.stack : err));
+  }
+}
+
+function esc_(v) {
+  return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/** The one rule for hiding QR bookings from reception; every dashboard path that reads bookings uses it. */
+function isQr_(r) {
+  return r.Source === QR_SOURCE;
 }
 
 // ---------------------------------------------------------------------------
@@ -413,10 +460,15 @@ function apiListBookings_(p, ctx) {
   const statusFilter = p.status ? str_(p.status) : '';
   if (statusFilter && ALL_STATUSES.indexOf(statusFilter) === -1) fail_('Unknown status filter.', 'VALIDATION');
 
-  const dayRows = loadTable_(SHEET.BOOKINGS).rows
+  const allDayRows = loadTable_(SHEET.BOOKINGS).rows
     .filter(r => r.Date === date && (!locFilter || r.LocationID === locFilter));
+  const dayRows = allDayRows.filter(r => !isQr_(r));
+  // A QR patient's seat reaches the dashboard only as an unavailable slot: no name, no counts, no actions.
+  const qrTaken = allDayRows.filter(r => isQr_(r) && OCCUPYING.indexOf(r.Status) !== -1)
+    .map(r => ({ LocationID: r.LocationID, Date: r.Date, SlotTime: r.SlotTime, Reason: '', qr: true }));
   const blockedRows = loadTable_(SHEET.BLOCKED).rows
-    .filter(r => r.Date === date && (!locFilter || r.LocationID === locFilter));
+    .filter(r => r.Date === date && (!locFilter || r.LocationID === locFilter))
+    .concat(qrTaken); // real blocks first, so a real block on the same slot stays the one the dashboard shows
   const blockIdx = indexBlocked_(blockedRows);
 
   // offGrid: the booking's time is not on its clinic's current slot grid (SlotMinutes was changed after it
@@ -444,6 +496,7 @@ function apiListBookings_(p, ctx) {
       slotTime: r.SlotTime || null,
       wholeDay: !r.SlotTime,
       reason: r.Reason,
+      ...(r.qr ? { taken: true } : {}),
     })),
   };
 }
@@ -585,7 +638,7 @@ function apiBlockSlot_(p, ctx) {
 
     // Patients already booked in the blocked range, so reception can contact them.
     const affected = loadTable_(SHEET.BOOKINGS).rows
-      .filter(r => r.LocationID === loc.id && r.Date === date && (!slot || r.SlotTime === slot) && ACTIVE.indexOf(r.Status) !== -1)
+      .filter(r => r.LocationID === loc.id && r.Date === date && (!slot || r.SlotTime === slot) && ACTIVE.indexOf(r.Status) !== -1 && !isQr_(r))
       .sort(compareBookings_)
       .map(publicBooking_);
 
@@ -791,7 +844,7 @@ function settleSlot_(bookings, locId, date, slot, ctx, blockIdx) {
     first.WaitlistPos = '';
     touch_(first, ctx);
     saveRow_(bookings, first);
-    promoted = publicBooking_(first);
+    promoted = isQr_(first) ? null : publicBooking_(first);
   }
   waitlist.forEach((r, i) => {
     if (Number(r.WaitlistPos) !== i + 1) {
@@ -805,7 +858,8 @@ function settleSlot_(bookings, locId, date, slot, ctx, blockIdx) {
 
 function findBooking_(table, bookingId) {
   const id = str_(bookingId).toUpperCase();
-  const b = id ? table.rows.find(r => r.BookingID === id) : null;
+  // Only reception actions look bookings up by ID, so a QR booking is "not found" for them.
+  const b = id ? table.rows.find(r => r.BookingID === id && !isQr_(r)) : null;
   if (!b) fail_('Booking not found. Please check the Booking ID.', 'NOT_FOUND');
   return b;
 }
@@ -1974,6 +2028,21 @@ function testAll() {
     check('offer: a booking created before the offer period is not tagged', before.offer === null, before);
     const after = apiBook_(patient('Test Offer After', '9999900033', slots[4], { date: addDays_(ctxAfter, 0) }), ctxAfter);
     check('offer: a booking created after the offer period is not tagged', after.offer === null, after);
+
+    // --- QR table-tent bookings -----------------------------------------------------------------
+    const qrDate = addDays_(ctx, 2);
+    const qr = apiBook_(patient('Test QR Guest', '9999900050', slots[6], { date: qrDate, src: 'qr' }), ctx);
+    check('qr: src=qr saves Source QR', qr.source === 'QR', qr);
+    const qrList = apiListBookings_({ date: qrDate, locationId: loc.id }, ctx);
+    check('qr: listBookings never lists the QR booking', !qrList.bookings.some(x => x.source === 'QR'), qrList.bookings);
+    check('qr: the dashboard sees its slot as taken, without patient details',
+      qrList.blocked.some(x => x.slotTime === slots[6] && x.taken === true && x.reason === ''), qrList.blocked);
+    check('qr: getAvailability shows the slot as unavailable', apiGetAvailability_({ locationId: loc.id }, ctx).days
+      .find(x => x.date === qrDate).slots.find(x => x.time === slots[6]).status !== 'available');
+    expectError('qr: nobody else can take the slot',
+      () => apiAddWalkIn_(patient('Test QR Clash', '9999900051', slots[6], { date: qrDate }), ctx), 'SLOT_FULL');
+    expectError('qr: reception actions cannot find it by ID',
+      () => apiSetStatus_({ bookingId: qr.bookingId, status: 'Arrived' }, ctx), 'NOT_FOUND');
   } catch (e) {
     check('testAll stopped early', false, (e.code || 'internal') + ': ' + e.message);
   } finally {

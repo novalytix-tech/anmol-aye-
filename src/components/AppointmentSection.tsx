@@ -3,7 +3,7 @@ import { Trans } from 'react-i18next';
 import { BranchId } from '../data/clinicData';
 import { clinicFor, useBranch } from '../context/BranchContext';
 import type { ApiError, ApiErrorField, AppointmentFormData, AvailabilitySlot, BookingPayload, BookingResult } from '../types';
-import { book } from '../lib/api';
+import { book, fromQr } from '../lib/api';
 import { bookableCount, slotMode } from '../lib/slots';
 import { useAvailability, useLocations } from '../hooks/useBookingApi';
 import { offerCampaign, useCampaigns } from '../lib/campaigns';
@@ -436,7 +436,7 @@ export const AppointmentSection: React.FC = () => {
         setResult(res);
         setSubmittedData(snapshot);
         // GA4 (only if configured): the clinic and status, never the patient's details
-        gaEvent('book_appointment', { location: res.locationId, booking_status: res.status });
+        gaEvent('book_appointment', { location: res.locationId, booking_status: res.status, ...(fromQr ? { source: 'qr' } : {}) });
         setErrors({});
         refresh({ silent: true });
         return;
