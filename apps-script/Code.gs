@@ -365,7 +365,7 @@ function apiBook_(p, ctx) {
 function emailQrBooking_(res, p, ctx) {
   try {
     const to = str_(ctx.cfg.QREmails).split(/[,;\s]+/).filter(Boolean).join(',');
-    if (!to || ctx.test) return;
+    if (ctx.test || !to) return; // testAll never emails
     const name = validateName_(p.name);
     const phone = normalizePhone_(p.phone);
     const reason = cleanText_(p.reason, REASON_MAX, 'Reason for visit', false, 'reason');
@@ -2030,17 +2030,22 @@ function testAll() {
     check('offer: a booking created after the offer period is not tagged', after.offer === null, after);
 
     // --- QR table-tent bookings -----------------------------------------------------------------
-    const qrDate = addDays_(ctx, 2);
-    const qr = apiBook_(patient('Test QR Guest', '9999900050', slots[6], { date: qrDate, src: 'qr' }), ctx);
+    // Earlier checks fill many slots, so take whichever slot is still free (never a fixed date/time).
+    const freeDay = apiGetAvailability_({ locationId: loc.id }, ctx).days.find(x => x.slots.some(y => y.status === 'available'));
+    if (!freeDay) throw new Error('qr: no free slot left in the test window');
+    const qrDate = freeDay.date;
+    const qrSlot = freeDay.slots.find(y => y.status === 'available').time;
+    // ctx.test is true, so emailQrBooking_ returns before sending anything.
+    const qr = apiBook_(patient('Test QR Guest', '9999900050', qrSlot, { date: qrDate, src: 'qr' }), ctx);
     check('qr: src=qr saves Source QR', qr.source === 'QR', qr);
     const qrList = apiListBookings_({ date: qrDate, locationId: loc.id }, ctx);
     check('qr: listBookings never lists the QR booking', !qrList.bookings.some(x => x.source === 'QR'), qrList.bookings);
     check('qr: the dashboard sees its slot as taken, without patient details',
-      qrList.blocked.some(x => x.slotTime === slots[6] && x.taken === true && x.reason === ''), qrList.blocked);
+      qrList.blocked.some(x => x.slotTime === qrSlot && x.taken === true && x.reason === ''), qrList.blocked);
     check('qr: getAvailability shows the slot as unavailable', apiGetAvailability_({ locationId: loc.id }, ctx).days
-      .find(x => x.date === qrDate).slots.find(x => x.time === slots[6]).status !== 'available');
+      .find(x => x.date === qrDate).slots.find(x => x.time === qrSlot).status !== 'available');
     expectError('qr: nobody else can take the slot',
-      () => apiAddWalkIn_(patient('Test QR Clash', '9999900051', slots[6], { date: qrDate }), ctx), 'SLOT_FULL');
+      () => apiAddWalkIn_(patient('Test QR Clash', '9999900051', qrSlot, { date: qrDate }), ctx), 'SLOT_FULL');
     expectError('qr: reception actions cannot find it by ID',
       () => apiSetStatus_({ bookingId: qr.bookingId, status: 'Arrived' }, ctx), 'NOT_FOUND');
   } catch (e) {
